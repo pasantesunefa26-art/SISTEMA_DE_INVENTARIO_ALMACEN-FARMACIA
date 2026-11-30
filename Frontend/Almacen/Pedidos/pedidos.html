@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Pedidos de Almacén del Sistema Institucional de Inventario Hospitalario. Registro y seguimiento de solicitudes de insumos por departamento y servicio, sin descontar existencias ni generar salidas o despachos automáticos."
+    />
+    <title>Almacén / Pedidos</title>
+    <link rel="stylesheet" href="../../Compartidos/CSS/base.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/componentes.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/formularios.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/tablas.css" />
+    <link rel="stylesheet" href="pedidos.css" />
+  </head>
+  <body>
+    <div class="app-almacen-pedidos-pagina">
+      <div class="app-almacen-pedidos-contenido">
+        <!-- Encabezado -->
+        <header class="app-almacen-pedidos-encabezado" aria-label="Encabezado del módulo de pedidos de Almacén">
+          <div class="app-almacen-pedidos-encabezado-texto">
+            <div class="app-almacen-pedidos-identidad">
+              <span class="app-almacen-pedidos-identidad-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="8" y1="13" x2="16" y2="13"></line>
+                  <line x1="8" y1="17" x2="13" y2="17"></line>
+                </svg>
+              </span>
+              <div class="app-almacen-pedidos-identidad-copia">
+                <p class="app-almacen-pedidos-modulo">Almacén</p>
+                <h1 class="app-almacen-pedidos-titulo">Pedidos</h1>
+                <p class="app-almacen-pedidos-descripcion">
+                  Registro y seguimiento de las solicitudes de insumos médicos realizadas por los departamentos y servicios del hospital. El pedido es una solicitud: no descuenta existencias, no reserva inventario, no genera lotes, despachos ni salidas F-15-6C.
+                </p>
+                <p class="app-almacen-pedidos-ruta" aria-label="Ruta del módulo">
+                  <span class="app-almacen-pedidos-ruta-modulo">Almacén</span>
+                  <span class="app-almacen-pedidos-ruta-separador">/</span>
+                  <span class="app-almacen-pedidos-ruta-vista">Pedidos</span>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="app-almacen-pedidos-encabezado-acciones" role="group" aria-label="Acciones y accesos del módulo de pedidos">
+            <button type="button" id="btn-nuevo-pedido" class="app-btn app-btn--primario" data-app-accion="nuevo-pedido">
+              Nuevo pedido
+            </button>
+            <a class="app-btn app-btn--secundario" id="acceso-inventario-general-pedidos" href="../Inventario_General/inventario.html">
+              Acceso a Inventario General
+            </a>
+            <button type="button" class="app-btn app-btn--secundario" id="acceso-despachos-pedidos" data-app-accion="consultar-despachos" data-app-origen="backend">
+              Acceso a Despachos
+            </button>
+            <a class="app-btn app-btn--secundario" id="acceso-salidas-f15-6c-pedidos" href="../Salidas_F15_6C/salidas.html">
+              Acceso a Salidas F-15-6C
+            </a>
+          </div>
+        </header>
+
+        <div class="app-almacen-pedidos-ambito" role="status" data-app-origen="backend">
+          <span class="app-almacen-pedidos-ambito-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </span>
+          <p class="app-almacen-pedidos-ambito-texto">
+            <strong class="app-almacen-pedidos-ambito-etiqueta">Regla de inventario:</strong>
+            crear, guardar o consultar un pedido no modifica el inventario. La existencia se descuenta únicamente cuando el backend confirma la salida F-15-6C que atiende el despacho correspondiente. No se implementan reservas, aprobaciones, prioridades ni estados que el backend no informe.
+          </p>
+        </div>
+
+        <p class="app-almacen-pedidos-seguridad" data-app-acceso="ALMACEN,SUPERADMIN" data-app-rechazar="FARMACIA" data-app-contexto-backend="true">
+          Acceso para usuarios autorizados de Almacén y SuperAdmin con contexto de Almacén confirmado por el backend. La autorización definitiva, los permisos de creación y consulta, la identidad del solicitante y la validación de insumos y cantidades se comprueban en el servidor.
+        </p>
+
+        <!-- Mensajes -->
+        <section class="app-almacen-pedidos-mensajes" aria-label="Mensajes del módulo de pedidos">
+          <div id="mensaje-pedido" class="app-almacen-pedidos-mensaje-contenedor" role="status" aria-live="polite" aria-atomic="true"></div>
+        </section>
+
+        <!-- Tarjetas de resumen -->
+        <section class="app-almacen-pedidos-resumen" aria-labelledby="titulo-resumen-pedidos">
+          <div class="app-almacen-pedidos-resumen-cabecera">
+            <div class="app-almacen-pedidos-resumen-texto">
+              <h2 id="titulo-resumen-pedidos" class="app-almacen-pedidos-resumen-titulo">Resumen de pedidos</h2>
+              <p class="app-almacen-pedidos-resumen-nota">Indicadores devueltos por el backend; cada tarjeta sólo se llena si el estado existe en el proceso institucional.</p>
+            </div>
+            <p class="app-almacen-pedidos-resumen-actualizado" id="resumen-pedidos-actualizado" aria-live="polite">Sin datos cargados</p>
+          </div>
+
+          <div class="app-almacen-pedidos-estadisticas" role="list" aria-label="Tarjetas de resumen de pedidos">
+            <article class="app-card app-card--estadistica app-almacen-pedidos-tarjeta" role="listitem" data-app-indicador="total">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Total de pedidos</p>
+                  <p class="app-card__valor" id="resumen-total-pedidos" aria-live="polite">—</p>
+                  <p class="app-almacen-pedidos-tarjeta-detalle">Registros reales del sistema</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="5 12 12 19 19 12"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-pedidos-tarjeta" role="listitem" data-app-indicador="pendiente" data-app-estado-condicionado="true">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Pedidos pendientes</p>
+                  <p class="app-card__valor" id="resumen-pedidos-pendientes" aria-live="polite">—</p>
+                  <p class="app-almacen-pedidos-tarjeta-detalle">Cuando el backend informe el estado</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-pedidos-tarjeta" role="listitem" data-app-indicador="atendido" data-app-estado-condicionado="true">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Pedidos atendidos</p>
+                  <p class="app-card__valor" id="resumen-pedidos-atendidos" aria-live="polite">—</p>
+                  <p class="app-almacen-pedidos-tarjeta-detalle">Cuando el backend informe el estado</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-pedidos-tarjeta" role="listitem" data-app-indicador="despachado" data-app-estado-condicionado="true">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Pedidos despachados</p>
+                  <p class="app-card__valor" id="resumen-pedidos-despachados" aria-live="polite">—</p>
+                  <p class="app-almacen-pedidos-tarjeta-detalle">Cuando el backend informe el estado</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-pedidos-tarjeta" role="listitem" data-app-indicador="finalizado" data-app-estado-condicionado="true">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Pedidos finalizados</p>
+                  <p class="app-card__valor" id="resumen-pedidos-finalizados" aria-live="polite">—</p>
+                  <p class="app-almacen-pedidos-tarjeta-detalle">Cuando el backend informe el estado</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-pedidos-tarjeta" role="listitem" data-app-indicador="anulado" data-app-estado-condicionado="true">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Pedidos anulados</p>
+                  <p class="app-card__valor" id="resumen-pedidos-anulados" aria-live="polite">—</p>
+                  <p class="app-almacen-pedidos-tarjeta-detalle">Cuando el backend informe el estado</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                </span>
+              </div>
+            </article>
+          </div>
+          <p class="app-almacen-pedidos-resumen-nota-pie">
+            Los valores se consultan al backend. No se cuentan pedidos simulados, no se inventan estados y no se duplican líneas ya consolidadas por el procedimiento institucional.
+          </p>
+        </section>
+
+        <div class="app-almacen-pedidos-disposicion">
+          <main class="app-almacen-pedidos-principal">
+            <!-- Formulario de nuevo pedido -->
+            <section class="app-almacen-pedidos-seccion" aria-labelledby="titulo-formulario-pedido">
+              <div class="app-almacen-pedidos-seccion-cabecera">
+                <div class="app-almacen-pedidos-seccion-texto">
+                  <h2 id="titulo-formulario-pedido" class="app-almacen-pedidos-seccion-titulo">Nuevo pedido</h2>
+                  <p class="app-almacen-pedidos-seccion-descripcion">
+                    Capture la solicitud con departamento, servicio, insumos y cantidades reales. El solicitante se toma de la sesión autorizada y no puede suplantarse escribiendo otro nombre.
+                  </p>
+                </div>
+              </div>
+
+              <div class="app-almacen-pedidos-seccion-cuerpo">
+                <form
+                  id="form-pedido"
+                  class="app-formulario"
+                  novalidate
+                  autocomplete="off"
+                  data-app-origen="backend"
+                  data-app-operacion="SOLICITUD_PEDIDO"
+                  data-app-descontar-existencias="false"
+                  data-app-reservar-inventario="false"
+                  data-app-generar-salida="false"
+                  data-app-generar-despacho="false"
+                  data-app-generar-lote="false"
+                  data-app-aprobaciones-inventadas="false"
+                >
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Origen de la solicitud</h3>
+                      <p class="app-formulario__seccion-descripcion">Seleccione el departamento y, cuando aplique, el servicio relacionado. Las opciones se consultan al backend y sólo incluyen registros habilitados.</p>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-departamento-pedido">
+                        <span class="app-campo__etiqueta">Departamento solicitante <span class="app-campo__obligatorio" aria-hidden="true">*</span></span>
+                        <div
+                          id="campo-departamento-pedido"
+                          class="app-lista-buscable app-almacen-pedidos-lista-buscable"
+                          data-app-lista-tipo="departamento"
+                          data-app-origen="backend"
+                          data-app-buscar-por="nombre"
+                          data-app-solo-habilitados="true"
+                          data-app-requerido="true"
+                          data-app-control-dependencia="campo-servicio-pedido"
+                          aria-label="Departamento solicitante registrado y habilitado"
+                        ></div>
+                        <p class="app-campo__ayuda">Búsqueda por nombre sobre el catálogo registrado. No se muestran departamentos estáticos.</p>
+                        <p class="app-campo__mensaje" id="error-departamento-pedido" role="alert" aria-live="polite"></p>
+                      </div>
+
+                      <div class="app-campo" id="grupo-servicio-pedido">
+                        <span class="app-campo__etiqueta">Servicio solicitante <span class="app-campo__opcional">(cuando corresponda)</span></span>
+                        <div
+                          id="campo-servicio-pedido"
+                          class="app-lista-buscable app-almacen-pedidos-lista-buscable"
+                          data-app-lista-tipo="servicio"
+                          data-app-origen="backend"
+                          data-app-buscar-por="nombre"
+                          data-app-solo-habilitados="true"
+                          data-app-dependencia="campo-departamento-pedido"
+                          data-app-requerido="condicional"
+                          aria-label="Servicio solicitante registrado y habilitado"
+                        ></div>
+                        <p class="app-campo__ayuda">Si el servicio depende del departamento, primero seleccione el departamento; al cambiarlo se limpia y vuelve a consultar esta lista.</p>
+                        <p class="app-campo__mensaje" id="error-servicio-pedido" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo">
+                        <span class="app-campo__etiqueta">Solicitante autenticado</span>
+                        <output
+                          id="campo-solicitante-pedido"
+                          class="app-campo__control app-campo__control--solo-lectura"
+                          aria-readonly="true"
+                          data-app-origen="backend"
+                          data-app-identidad-bloqueada="true"
+                        >—</output>
+                        <p class="app-campo__ayuda">La identidad la informa el backend conforme a la sesión autorizada.</p>
+                      </div>
+                      <div class="app-campo" id="grupo-fecha-pedido">
+                        <label class="app-campo__etiqueta" for="campo-fecha-pedido">Fecha efectiva del pedido <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                        <input
+                          type="date"
+                          id="campo-fecha-pedido"
+                          name="fechaPedido"
+                          class="app-campo__control"
+                          aria-describedby="ayuda-fecha-pedido"
+                          data-app-fecha-retroactiva="true"
+                          data-app-fecha-minima="false"
+                          data-app-fecha-registro-separada="true"
+                        />
+                        <p class="app-campo__ayuda" id="ayuda-fecha-pedido">Puede registrar fechas anteriores cuando corresponda. No se fija la fecha actual como mínimo. La fecha y hora reales de registro las conserva el backend por separado.</p>
+                        <p class="app-campo__mensaje" id="error-fecha-pedido" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Insumos solicitados</h3>
+                      <p class="app-formulario__seccion-descripcion">Agregue una o varias líneas desde el catálogo real. La cantidad solicitada no implica disponibilidad, reserva ni despacho.</p>
+                    </div>
+
+                    <div
+                      id="contenedor-lineas-pedido"
+                      class="app-almacen-pedidos-lineas"
+                      data-app-lineas="true"
+                      data-app-origen="backend"
+                      data-app-consolidar-lineas="true"
+                      data-app-no-duplicar-insumo="true"
+                      aria-label="Líneas de insumos solicitados"
+                    >
+                      <article class="app-almacen-pedidos-linea" data-app-linea="1" data-app-estado-linea="captura">
+                        <div class="app-almacen-pedidos-linea-cabecera">
+                          <h4 class="app-almacen-pedidos-linea-titulo">Línea 1</h4>
+                          <p class="app-almacen-pedidos-linea-nota">Insumo registrado, cantidad y unidad informada por el backend.</p>
+                        </div>
+                        <div class="app-almacen-pedidos-linea-cuerpo">
+                          <div class="app-campo" id="grupo-insumo-pedido">
+                            <span class="app-campo__etiqueta">Insumo <span class="app-campo__obligatorio" aria-hidden="true">*</span></span>
+                            <div class="app-campo__con-accion">
+                              <div
+                                id="campo-insumo-pedido"
+                                class="app-lista-buscable app-almacen-pedidos-lista-buscable"
+                                data-app-lista-tipo="insumo"
+                                data-app-origen="backend"
+                                data-app-buscar-por="nombre,descripcion,codigo"
+                                data-app-solo-existentes="true"
+                                data-app-requerido="true"
+                                data-app-linea="1"
+                                aria-label="Insumo registrado de la línea 1"
+                              ></div>
+                              <button
+                                type="button"
+                                id="btn-agregar-insumo-pedido"
+                                class="app-btn app-btn--sm app-btn--secundario app-campo__accion"
+                                data-app-accion="crear-insumo-autorizado"
+                                data-app-linea="1"
+                                hidden
+                                aria-hidden="true"
+                              >
+                                + Agregar insumo
+                              </button>
+                            </div>
+                            <p class="app-campo__ayuda">Busque por nombre, descripción o código. Crear un insumo requiere el proceso autorizado de Catálogos y no genera existencia.</p>
+                            <p class="app-campo__mensaje" id="error-insumo-pedido" role="alert" aria-live="polite"></p>
+                          </div>
+
+                          <div class="app-campo">
+                            <span class="app-campo__etiqueta">Código del insumo</span>
+                            <output id="detalle-codigo-insumo-pedido-1" class="app-campo__control app-campo__control--solo-lectura" aria-readonly="true">—</output>
+                          </div>
+
+                          <div class="app-campo">
+                            <span class="app-campo__etiqueta">Unidad de medida</span>
+                            <output id="detalle-unidad-insumo-pedido-1" class="app-campo__control app-campo__control--solo-lectura" aria-readonly="true">—</output>
+                          </div>
+
+                          <div class="app-campo" id="grupo-cantidad-pedido">
+                            <label class="app-campo__etiqueta" for="campo-cantidad-pedido">Cantidad solicitada <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                            <input
+                              type="number"
+                              id="campo-cantidad-pedido"
+                              name="cantidadSolicitada"
+                              class="app-campo__control"
+                              step="any"
+                              inputmode="decimal"
+                              placeholder="Cantidad solicitada"
+                              aria-describedby="ayuda-cantidad-pedido"
+                              data-app-validacion="numero-positivo"
+                              data-app-linea="1"
+                            />
+                            <p class="app-campo__ayuda" id="ayuda-cantidad-pedido">Debe ser numérica y positiva, acorde con la unidad del insumo. No representa saldo disponible ni cantidad despachada.</p>
+                            <p class="app-campo__mensaje" id="error-cantidad-pedido" role="alert" aria-live="polite"></p>
+                          </div>
+
+                          <div class="app-campo app-almacen-pedidos-linea-observacion">
+                            <label class="app-campo__etiqueta" for="campo-observacion-linea-pedido-1">Observaciones de la línea <span class="app-campo__opcional">(si corresponde)</span></label>
+                            <input
+                              type="text"
+                              id="campo-observacion-linea-pedido-1"
+                              name="observacionLinea1"
+                              class="app-campo__control"
+                              autocomplete="off"
+                              placeholder="Observación de la línea"
+                              data-app-linea="1"
+                            />
+                          </div>
+                        </div>
+                      </article>
+                    </div>
+
+                    <div class="app-almacen-pedidos-lineas-acciones">
+                      <button type="button" id="btn-agregar-linea-pedido" class="app-btn app-btn--sm app-btn--secundario" data-app-accion="agregar-linea" data-app-no-duplicar-linea="true">
+                        + Agregar otra línea de insumo
+                      </button>
+                      <p class="app-almacen-pedidos-nota">Si el procedimiento exige consolidar un mismo insumo, el backend o la lógica autorizada evita agregar dos líneas equivalentes.</p>
+                    </div>
+
+                    <template id="plantilla-linea-pedido" data-app-plantilla-linea="true">
+                      <article class="app-almacen-pedidos-linea" data-app-linea="" data-app-estado-linea="captura">
+                        <div class="app-almacen-pedidos-linea-cabecera">
+                          <h4 class="app-almacen-pedidos-linea-titulo">Línea</h4>
+                          <button type="button" class="app-btn app-btn--sm app-btn--secundario" data-app-accion="quitar-linea">Quitar línea</button>
+                        </div>
+                        <div class="app-almacen-pedidos-linea-cuerpo">
+                          <div class="app-campo" data-app-grupo="insumo">
+                            <span class="app-campo__etiqueta">Insumo <span class="app-campo__obligatorio" aria-hidden="true">*</span></span>
+                            <div class="app-campo__con-accion">
+                              <div class="app-lista-buscable app-almacen-pedidos-lista-buscable" data-app-lista-tipo="insumo" data-app-origen="backend" data-app-buscar-por="nombre,descripcion,codigo" data-app-solo-existentes="true" data-app-requerido="true"></div>
+                              <button type="button" class="app-btn app-btn--sm app-btn--secundario app-campo__accion" data-app-accion="crear-insumo-autorizado" hidden aria-hidden="true">+ Agregar insumo</button>
+                            </div>
+                            <p class="app-campo__mensaje" role="alert" aria-live="polite"></p>
+                          </div>
+                          <div class="app-campo">
+                            <span class="app-campo__etiqueta">Código del insumo</span>
+                            <output class="app-campo__control app-campo__control--solo-lectura" aria-readonly="true">—</output>
+                          </div>
+                          <div class="app-campo">
+                            <span class="app-campo__etiqueta">Unidad de medida</span>
+                            <output class="app-campo__control app-campo__control--solo-lectura" aria-readonly="true">—</output>
+                          </div>
+                          <div class="app-campo" data-app-grupo="cantidad">
+                            <label class="app-campo__etiqueta">Cantidad solicitada <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                            <input type="number" class="app-campo__control" step="any" inputmode="decimal" placeholder="Cantidad solicitada" data-app-validacion="numero-positivo" />
+                            <p class="app-campo__mensaje" role="alert" aria-live="polite"></p>
+                          </div>
+                          <div class="app-campo app-almacen-pedidos-linea-observacion">
+                            <label class="app-campo__etiqueta">Observaciones de la línea <span class="app-campo__opcional">(si corresponde)</span></label>
+                            <input type="text" class="app-campo__control" autocomplete="off" placeholder="Observación de la línea" />
+                          </div>
+                        </div>
+                      </article>
+                    </template>
+                  </div>
+
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Observaciones generales</h3>
+                      <p class="app-formulario__seccion-descripcion">Sólo información relevante de la solicitud definida por el proceso institucional.</p>
+                    </div>
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div class="app-campo">
+                        <label class="app-campo__etiqueta" for="campo-observaciones-pedido">Observaciones <span class="app-campo__opcional">(opcional)</span></label>
+                        <textarea
+                          id="campo-observaciones-pedido"
+                          name="observacionesPedido"
+                          class="app-campo__control app-campo__control--textarea"
+                          rows="3"
+                          placeholder="Observaciones de la solicitud"
+                        ></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__acciones" role="group" aria-label="Acciones del formulario de pedido">
+                    <button type="button" id="btn-cancelar-pedido" class="app-btn app-btn--secundario" data-app-accion="cancelar-pedido">Cancelar</button>
+                    <button type="submit" id="btn-guardar-pedido" class="app-btn app-btn--primario" data-app-accion="guardar-pedido">Guardar pedido</button>
+                  </div>
+                  <p class="app-formulario__nota-pie">
+                    El guardado crea únicamente la solicitud. No descuenta existencias, no reserva inventario, no crea lotes, despachos ni salidas F-15-6C. El backend valida permisos, departamento, servicio, insumos y cantidades.
+                  </p>
+                </form>
+              </div>
+            </section>
+
+            <!-- Historial de pedidos -->
+            <section class="app-almacen-pedidos-seccion" aria-labelledby="titulo-tabla-pedidos">
+              <div class="app-almacen-pedidos-seccion-cabecera">
+                <div class="app-almacen-pedidos-seccion-texto">
+                  <h2 id="titulo-tabla-pedidos" class="app-almacen-pedidos-seccion-titulo">Pedidos registrados</h2>
+                  <p class="app-almacen-pedidos-seccion-descripcion">Historial consultado del backend. La fecha efectiva y la fecha real de registro se conservan por separado.</p>
+                </div>
+                <div class="app-almacen-pedidos-seccion-acciones">
+                  <button type="button" id="btn-actualizar-pedidos" class="app-btn app-btn--sm app-btn--secundario" data-app-accion="actualizar-pedidos">Actualizar pedidos</button>
+                </div>
+              </div>
+
+              <div class="app-almacen-pedidos-seccion-cuerpo">
+                <form id="form-filtros-pedidos" class="app-formulario app-formulario--plano" novalidate data-app-origen="backend">
+                  <div class="app-almacen-pedidos-filtros" role="group" aria-label="Búsqueda y filtros de pedidos">
+                    <div class="app-campo app-almacen-pedidos-filtro-busqueda">
+                      <label class="app-campo__etiqueta" for="busqueda-pedidos">Buscar</label>
+                      <span class="app-campo__busqueda">
+                        <span class="app-campo__busqueda-icono" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        </span>
+                        <input type="search" id="busqueda-pedidos" name="busqueda" class="app-campo__control" placeholder="Identificador, insumo, servicio o usuario" autocomplete="off" />
+                      </span>
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-departamento-pedido">Departamento</label>
+                      <select id="filtro-departamento-pedido" name="departamento" class="app-campo__control app-campo__control--select" data-app-origen="backend">
+                        <option value="">Todos los departamentos registrados</option>
+                      </select>
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-servicio-pedido">Servicio</label>
+                      <select id="filtro-servicio-pedido" name="servicio" class="app-campo__control app-campo__control--select" data-app-origen="backend" data-app-dependencia="filtro-departamento-pedido">
+                        <option value="">Todos los servicios registrados</option>
+                      </select>
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-insumo-pedido">Insumo</label>
+                      <input type="text" id="filtro-insumo-pedido" name="insumo" class="app-campo__control" placeholder="Nombre del insumo" autocomplete="off" data-app-buscar-por="nombre,descripcion" />
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-codigo-pedido">Código</label>
+                      <input type="text" id="filtro-codigo-pedido" name="codigo" class="app-campo__control" placeholder="Código del insumo" autocomplete="off" />
+                    </div>
+
+                    <div id="filtro-fecha-pedido" class="app-almacen-pedidos-filtro-fechas" role="group" aria-label="Filtro por rango de fechas efectivas del pedido">
+                      <div class="app-campo">
+                        <label class="app-campo__etiqueta" for="filtro-fecha-inicial-pedido">Fecha inicial</label>
+                        <input type="date" id="filtro-fecha-inicial-pedido" name="fechaInicial" class="app-campo__control" />
+                      </div>
+                      <div class="app-campo">
+                        <label class="app-campo__etiqueta" for="filtro-fecha-final-pedido">Fecha final</label>
+                        <input type="date" id="filtro-fecha-final-pedido" name="fechaFinal" class="app-campo__control" />
+                      </div>
+                      <p class="app-campo__ayuda">Puede consultar períodos anteriores; no se limita al día actual.</p>
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-estado-pedido">Estado</label>
+                      <select id="filtro-estado-pedido" name="estado" class="app-campo__control app-campo__control--select" data-app-origen="backend" data-app-solo-estados-definidos="true">
+                        <option value="">Todos los estados informados por el backend</option>
+                      </select>
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-usuario-pedido">Usuario solicitante</label>
+                      <input type="text" id="filtro-usuario-pedido" name="usuario" class="app-campo__control" placeholder="Nombre o usuario" autocomplete="off" data-app-origen="backend" />
+                    </div>
+
+                    <div class="app-almacen-pedidos-filtros-acciones">
+                      <button type="submit" id="btn-buscar-pedidos" class="app-btn app-btn--primario">Buscar</button>
+                      <button type="reset" id="btn-limpiar-filtros-pedidos" class="app-btn app-btn--secundario">Limpiar filtros</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+              <div class="app-almacen-pedidos-seccion-cuerpo app-almacen-pedidos-seccion-cuerpo--sin-relleno">
+                <div class="app-almacen-pedidos-tabla-marco" tabindex="0" aria-label="Tabla de pedidos registrados con desplazamiento horizontal">
+                  <table class="app-tabla app-tabla--amplia app-almacen-pedidos-tabla" id="tabla-pedidos" data-app-origen="backend" data-app-operacion="CONSULTAR_PEDIDOS">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Historial de pedidos de Almacén registrados en el sistema</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Identificador del pedido</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha efectiva</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha y hora real de registro</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Departamento solicitante</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Servicio solicitante</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Usuario responsable</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad de líneas</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Estado</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Referencia de despacho</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="10" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">No hay pedidos para mostrar</p>
+                            <p class="app-tabla__estado-vacio-texto">Use la búsqueda y los filtros para consultar los pedidos registrados por el backend.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="app-almacen-pedidos-tabla-desplazamiento">
+                  <span class="app-almacen-pedidos-tabla-desplazamiento-icono" aria-hidden="true">↔</span>
+                  Desplácese horizontalmente para ver todas las columnas del historial.
+                </p>
+                <div id="paginacion-pedidos" class="app-almacen-pedidos-filtros-acciones" data-app-paginacion="pedidos" aria-label="Paginación del historial de pedidos"></div>
+              </div>
+
+              <div class="app-almacen-pedidos-seccion-pie">
+                <p class="app-almacen-pedidos-nota">La atención parcial se muestra únicamente si el backend la informa. Este módulo no asume aprobaciones, prioridades ni un único despacho por pedido.</p>
+              </div>
+            </section>
+          </main>
+
+          <aside class="app-almacen-pedidos-lateral" aria-label="Panel de seguimiento del pedido">
+            <section class="app-almacen-pedidos-detalle" id="panel-detalle-pedido" aria-labelledby="titulo-panel-detalle-pedido" data-app-panel-detalle="true">
+              <div class="app-almacen-pedidos-detalle-cabecera">
+                <div>
+                  <h2 id="titulo-panel-detalle-pedido" class="app-almacen-pedidos-detalle-titulo">Detalle del pedido</h2>
+                  <p class="app-almacen-pedidos-detalle-subtitulo">Información consultada del backend</p>
+                </div>
+                <span class="app-badge app-badge--neutro" id="panel-detalle-pedido-estado">—</span>
+              </div>
+              <div class="app-almacen-pedidos-detalle-cuerpo">
+                <dl class="app-almacen-pedidos-resumen-lista" aria-label="Resumen del pedido consultado">
+                  <div class="app-almacen-pedidos-resumen-item">
+                    <dt>Identificador</dt>
+                    <dd id="panel-detalle-pedido-id">—</dd>
+                  </div>
+                  <div class="app-almacen-pedidos-resumen-item">
+                    <dt>Departamento</dt>
+                    <dd id="panel-detalle-pedido-departamento">—</dd>
+                  </div>
+                  <div class="app-almacen-pedidos-resumen-item">
+                    <dt>Servicio</dt>
+                    <dd id="panel-detalle-pedido-servicio">—</dd>
+                  </div>
+                  <div class="app-almacen-pedidos-resumen-item">
+                    <dt>Solicitante</dt>
+                    <dd id="panel-detalle-pedido-solicitante">—</dd>
+                  </div>
+                  <div class="app-almacen-pedidos-resumen-item">
+                    <dt>Fecha efectiva</dt>
+                    <dd id="panel-detalle-pedido-fecha">—</dd>
+                  </div>
+                  <div class="app-almacen-pedidos-resumen-item">
+                    <dt>Fecha real de registro</dt>
+                    <dd id="panel-detalle-pedido-fecha-registro">—</dd>
+                  </div>
+                  <div class="app-almacen-pedidos-resumen-item">
+                    <dt>Líneas solicitadas</dt>
+                    <dd id="panel-detalle-pedido-lineas">—</dd>
+                  </div>
+                  <div class="app-almacen-pedidos-resumen-item">
+                    <dt>Atención o despacho relacionado</dt>
+                    <dd id="panel-detalle-pedido-despacho">—</dd>
+                  </div>
+                </dl>
+                <p class="app-almacen-pedidos-nota">
+                  Para consultar insumos, cantidades y observaciones completas, use la acción «Ver detalle» en el historial.
+                </p>
+              </div>
+            </section>
+
+            <section class="app-almacen-pedidos-seccion" aria-labelledby="titulo-seguimiento-pedido">
+              <div class="app-almacen-pedidos-seccion-cabecera">
+                <div class="app-almacen-pedidos-seccion-texto">
+                  <h2 id="titulo-seguimiento-pedido" class="app-almacen-pedidos-seccion-titulo">Seguimiento</h2>
+                  <p class="app-almacen-pedidos-seccion-descripcion">Sólo se muestran estados y relaciones informados por el backend.</p>
+                </div>
+              </div>
+              <div class="app-almacen-pedidos-seccion-cuerpo">
+                <p class="app-almacen-pedidos-nota">
+                  La relación con despachos o salidas F-15-6C aparece cuando existe. Crear o consultar este pedido nunca genera esas operaciones ni modifica el inventario.
+                </p>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de detalle del pedido -->
+    <div id="modal-detalle-pedido" class="app-modal" hidden aria-hidden="true">
+      <div class="app-modal__dialogo" role="dialog" aria-modal="true" aria-labelledby="modal-detalle-pedido-titulo" aria-describedby="modal-detalle-pedido-descripcion">
+        <div class="app-modal__encabezado">
+          <div>
+            <h2 id="modal-detalle-pedido-titulo" class="app-modal__titulo">Detalle del pedido</h2>
+            <p id="modal-detalle-pedido-descripcion" class="app-modal__descripcion">Información registrada del pedido consultado. Los datos provienen del backend.</p>
+          </div>
+          <button type="button" class="app-modal__cerrar" id="modal-detalle-pedido-cerrar" aria-label="Cerrar detalle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="app-modal__cuerpo">
+          <dl class="app-almacen-pedidos-resumen-lista" aria-label="Datos del pedido">
+            <div class="app-almacen-pedidos-resumen-item">
+              <dt>Identificador</dt>
+              <dd id="modal-detalle-pedido-id">—</dd>
+            </div>
+            <div class="app-almacen-pedidos-resumen-item">
+              <dt>Departamento solicitante</dt>
+              <dd id="modal-detalle-pedido-departamento">—</dd>
+            </div>
+            <div class="app-almacen-pedidos-resumen-item">
+              <dt>Servicio solicitante</dt>
+              <dd id="modal-detalle-pedido-servicio">—</dd>
+            </div>
+            <div class="app-almacen-pedidos-resumen-item">
+              <dt>Solicitante</dt>
+              <dd id="modal-detalle-pedido-solicitante">—</dd>
+            </div>
+            <div class="app-almacen-pedidos-resumen-item">
+              <dt>Fecha efectiva</dt>
+              <dd id="modal-detalle-pedido-fecha">—</dd>
+            </div>
+            <div class="app-almacen-pedidos-resumen-item">
+              <dt>Fecha y hora real de registro</dt>
+              <dd id="modal-detalle-pedido-fecha-registro">—</dd>
+            </div>
+            <div class="app-almacen-pedidos-resumen-item">
+              <dt>Estado</dt>
+              <dd id="modal-detalle-pedido-estado">—</dd>
+            </div>
+            <div class="app-almacen-pedidos-resumen-item">
+              <dt>Observaciones</dt>
+              <dd id="modal-detalle-pedido-observaciones">—</dd>
+            </div>
+            <div class="app-almacen-pedidos-resumen-item">
+              <dt>Atención o despacho relacionado</dt>
+              <dd id="modal-detalle-pedido-despacho">—</dd>
+            </div>
+          </dl>
+
+          <h3 class="app-almacen-pedidos-modal-subtitulo">Insumos solicitados</h3>
+          <div class="app-almacen-pedidos-tabla-marco" tabindex="0" aria-label="Líneas de insumos del pedido">
+            <table class="app-tabla app-tabla--amplia app-almacen-pedidos-tabla" id="modal-detalle-pedido-tabla-lineas" data-app-origen="backend">
+              <caption class="app-tabla__titulo app-tabla__titulo--oculto">Líneas de insumos solicitados en el pedido</caption>
+              <thead class="app-tabla__encabezado">
+                <tr class="app-tabla__fila">
+                  <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                  <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Código</th>
+                  <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Unidad</th>
+                  <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad solicitada</th>
+                  <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Observaciones</th>
+                </tr>
+              </thead>
+              <tbody class="app-tabla__cuerpo">
+                <tr class="app-tabla__fila">
+                  <td colspan="5" class="app-tabla__celda app-tabla__celda--estado">
+                    <div class="app-tabla__estado-vacio">
+                      <p class="app-tabla__estado-vacio-titulo">Sin líneas cargadas</p>
+                      <p class="app-tabla__estado-vacio-texto">Las líneas se consultan al abrir el detalle del pedido.</p>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p id="modal-detalle-pedido-estado-carga" class="app-almacen-pedidos-modal-estado" role="status" aria-live="polite"></p>
+        </div>
+        <div class="app-modal__pie">
+          <div class="app-modal__acciones">
+            <button type="button" id="modal-detalle-pedido-aceptar" class="app-btn app-btn--primario">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="pedidos.js"></script>
+  </body>
+</html>

@@ -1,0 +1,876 @@
+/**
+ * ============================================================================
+ * SISTEMA INSTITUCIONAL DE INVENTARIO HOSPITALARIO
+ * Archivo: Frontend/Farmacia/Donaciones/donaciones.css
+ * ----------------------------------------------------------------------------
+ * Estilos específicos de la pantalla de Donaciones de Farmacia.
+ *
+ * Esta hoja NO redefine la identidad institucional ni la paleta general.
+ * Utiliza los tokens de ../../Compartidos/CSS/base.css y reutiliza los
+ * componentes de componentes.css, formularios.css y tablas.css.
+ *
+ * CONTENIDO
+ *   1. Alcance y estructura de la pantalla
+ *   2. Encabezado, ruta y descripción
+ *   3. Mensajes y validaciones visuales
+ *   4. Tarjetas estadísticas
+ *   5. Sumatoria de medicamentos y donaciones
+ *   6. Secciones, formulario y organización de campos
+ *   7. Selectores buscables y botón Agregar medicamento
+ *   8. Campos de lote y existencia relacionada
+ *   9. Procedencia, entidad donante, documento y observaciones
+ *  10. Filtros e historial de donaciones
+ *  11. Detalle de donación y ventanas de confirmación
+ *  12. Estados visuales
+ *  13. Ajustes adaptables (responsive)
+ *  14. Accesibilidad, foco, contraste y movimiento reducido
+ *
+ * NOMENCLATURA
+ *   Todas las clases propias de esta pantalla comienzan con el prefijo
+ *   app-farmacia-donaciones-. No se usan selectores globales.
+ * ============================================================================
+ */
+
+/* ============================================================================
+   1. ALCANCE Y ESTRUCTURA DE LA PANTALLA
+   ============================================================================ */
+
+.app-farmacia-donaciones-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  min-width: 0;
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+}
+
+.app-farmacia-donaciones-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  width: 100%;
+  max-width: var(--ancho-contenedor);
+  min-width: 0;
+  margin-inline: auto;
+  padding: var(--espacio-pagina);
+}
+
+.app-farmacia-donaciones-disposicion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-5);
+  align-items: start;
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-principal,
+.app-farmacia-donaciones-lateral {
+  display: grid;
+  gap: var(--espacio-5);
+  align-content: start;
+  min-width: 0;
+}
+
+/* ============================================================================
+   2. ENCABEZADO, RUTA Y DESCRIPCIÓN
+   ============================================================================ */
+
+.app-farmacia-donaciones-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+  min-width: 0;
+  padding: clamp(var(--espacio-4), 3vw, var(--espacio-6));
+  background:
+    linear-gradient(135deg, var(--color-exito-fondo) 0%, var(--color-primario-suave) 48%, transparent 82%),
+    var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-inline-start: 4px solid var(--color-exito);
+  border-radius: var(--radio-xl);
+  box-shadow: var(--sombra-sm);
+}
+
+.app-farmacia-donaciones-encabezado-texto {
+  flex: 1 1 32rem;
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-ruta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: 0 0 var(--espacio-2);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-negrita);
+  line-height: 1.4;
+  color: var(--color-primario);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio, 0.08em);
+}
+
+.app-farmacia-donaciones-titulo {
+  margin: 0;
+  font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.85rem);
+  font-weight: var(--peso-negrita);
+  line-height: 1.25;
+  color: var(--color-texto);
+}
+
+.app-farmacia-donaciones-descripcion {
+  margin: var(--espacio-2) 0 0;
+  max-width: 82ch;
+  font-size: var(--texto-sm);
+  line-height: 1.6;
+  color: var(--color-texto-secundario);
+}
+
+.app-farmacia-donaciones-encabezado-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--espacio-3);
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-seccion-titulo-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================================
+   3. MENSAJES Y VALIDACIONES VISUALES
+   ============================================================================ */
+
+.app-farmacia-donaciones-mensajes {
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-mensaje-contenedor {
+  display: grid;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-mensaje-contenedor:empty {
+  display: none;
+}
+
+/* ============================================================================
+   4. TARJETAS ESTADÍSTICAS
+   ============================================================================ */
+
+.app-farmacia-donaciones-resumen {
+  display: grid;
+  gap: var(--espacio-4);
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--espacio-4);
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-tarjeta {
+  position: relative;
+  min-width: 0;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-xs);
+  overflow: hidden;
+}
+
+.app-farmacia-donaciones-tarjeta .app-tarjeta__cuerpo {
+  display: grid;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-tarjeta-etiqueta {
+  margin: 0;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-medio);
+  line-height: 1.4;
+  color: var(--color-texto-secundario);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio, 0.08em);
+}
+
+.app-farmacia-donaciones-tarjeta-valor {
+  margin: 0;
+  font-size: clamp(1.45rem, 1.15rem + 0.8vw, 2rem);
+  font-weight: var(--peso-negrita);
+  line-height: 1.15;
+  color: var(--color-texto);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.app-farmacia-donaciones-tarjeta-ayuda {
+  margin: 0;
+  font-size: var(--texto-xs);
+  line-height: 1.5;
+  color: var(--color-texto-tenue);
+}
+
+.app-farmacia-donaciones-resumen-nota {
+  margin: 0;
+  font-size: var(--texto-sm);
+  line-height: 1.5;
+  color: var(--color-texto-secundario);
+}
+
+/* Énfasis sutil por tarjeta para jerarquía visual, sin redefinir la paleta. */
+.app-farmacia-donaciones-tarjeta:nth-child(1) { border-inline-start: 3px solid var(--color-primario); }
+.app-farmacia-donaciones-tarjeta:nth-child(2) { border-inline-start: 3px solid var(--color-info); }
+.app-farmacia-donaciones-tarjeta:nth-child(3) { border-inline-start: 3px solid var(--color-exito); }
+.app-farmacia-donaciones-tarjeta:nth-child(4) { border-inline-start: 3px solid var(--color-advertencia); }
+.app-farmacia-donaciones-tarjeta:nth-child(5) { border-inline-start: 3px solid var(--color-exito); }
+.app-farmacia-donaciones-tarjeta:nth-child(6) { border-inline-start: 3px solid var(--color-advertencia); }
+
+/* ============================================================================
+   5. SUMATORIA DE MEDICAMENTOS Y DONACIONES
+   ---------------------------------------------------------------------------
+   Los tres componentes se distinguen visualmente para evitar contar dos veces
+   una donación vinculada a un movimiento de entrada.
+   ============================================================================ */
+
+.app-farmacia-donaciones-sumatoria {
+  background:
+    linear-gradient(90deg, var(--color-exito-fondo) 0%, transparent 60%),
+    var(--color-superficie);
+  border-inline-start: 4px solid var(--color-exito);
+}
+
+.app-farmacia-donaciones-sumatoria-lista {
+  gap: var(--espacio-3);
+}
+
+.app-farmacia-donaciones-sumatoria-lista .app-farmacia-donaciones-resumen-item {
+  padding: var(--espacio-3) var(--espacio-4);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+}
+
+.app-farmacia-donaciones-resumen-item--destacado {
+  background: var(--color-exito-fondo) !important;
+  border-color: var(--color-exito-borde) !important;
+  box-shadow: var(--sombra-xs);
+}
+
+.app-farmacia-donaciones-resumen-item--destacado dd {
+  color: var(--color-exito-texto);
+  font-size: var(--texto-lg);
+  font-weight: var(--peso-negrita);
+}
+
+/* ============================================================================
+   6. SECCIONES, FORMULARIO Y ORGANIZACIÓN DE CAMPOS
+   ============================================================================ */
+
+.app-farmacia-donaciones-seccion {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-xl);
+  box-shadow: var(--sombra-sm);
+  overflow: hidden;
+}
+
+.app-farmacia-donaciones-seccion-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4) var(--espacio-5);
+  background: var(--color-superficie-alterna);
+  border-bottom: 1px solid var(--color-borde-suave);
+}
+
+.app-farmacia-donaciones-seccion-texto {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-seccion-titulo {
+  margin: 0;
+  font-size: var(--texto-lg);
+  font-weight: var(--peso-negrita);
+  line-height: 1.35;
+  color: var(--color-texto);
+}
+
+.app-farmacia-donaciones-seccion-descripcion {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-sm);
+  line-height: 1.55;
+  color: var(--color-texto-secundario);
+}
+
+.app-farmacia-donaciones-seccion-cuerpo {
+  padding: var(--espacio-5);
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-seccion-cuerpo--sin-relleno {
+  padding: 0;
+}
+
+.app-farmacia-donaciones-seccion .app-formulario {
+  gap: var(--espacio-5);
+}
+
+.app-farmacia-donaciones-seccion .app-formulario__seccion {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.app-farmacia-donaciones-seccion .app-formulario__seccion + .app-formulario__seccion {
+  padding-top: var(--espacio-4);
+  border-top: 1px solid var(--color-borde-suave);
+}
+
+.app-farmacia-donaciones-seccion .app-campo__control {
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-seccion .app-campo__control[type="number"],
+.app-farmacia-donaciones-seccion .app-campo__control[type="date"] {
+  font-variant-numeric: tabular-nums;
+}
+
+.app-farmacia-donaciones-seccion .app-campo__control--solo-lectura {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: var(--espacio-2) var(--espacio-3);
+  color: var(--color-texto-secundario);
+  background-color: var(--color-fondo-secundario);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  font-size: var(--texto-sm);
+  line-height: 1.5;
+}
+
+.app-farmacia-donaciones-seccion .app-formulario__nota-pie {
+  margin-bottom: 0;
+  color: var(--color-texto-tenue);
+}
+
+/* ============================================================================
+   7. SELECTORES BUSCABLES Y BOTÓN AGREGAR MEDICAMENTO
+   ============================================================================ */
+
+.app-farmacia-donaciones-lista-buscable {
+  min-width: 0;
+  width: 100%;
+}
+
+.app-farmacia-donaciones-seccion .app-campo__con-accion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+}
+
+.app-farmacia-donaciones-seccion .app-campo__con-accion > .app-lista-buscable,
+.app-farmacia-donaciones-seccion .app-campo__con-accion > .app-farmacia-donaciones-lista-buscable {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-seccion .app-campo__con-accion > .app-campo__accion {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  white-space: nowrap;
+}
+
+/* Estados de carga/vacío/error aplicables por JS a la lista buscable. */
+.app-farmacia-donaciones-lista-buscable.app-farmacia-donaciones--cargando {
+  opacity: 0.85;
+}
+
+.app-farmacia-donaciones-lista-buscable.app-farmacia-donaciones--vacio {
+  border-color: var(--color-borde);
+}
+
+.app-farmacia-donaciones-lista-buscable.app-farmacia-donaciones--error {
+  border-color: var(--color-error-borde);
+}
+
+/* ============================================================================
+   8. CAMPOS DE LOTE Y EXISTENCIA RELACIONADA
+   ============================================================================ */
+
+.app-farmacia-donaciones-lote-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-4);
+  margin: var(--espacio-2) 0 var(--espacio-3);
+}
+
+.app-farmacia-donaciones-lote-opciones .app-opcion-seleccion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-width: 0;
+  font-size: var(--texto-sm);
+  line-height: 1.5;
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+.app-farmacia-donaciones-lote-bloque {
+  display: grid;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-2);
+  padding: var(--espacio-4);
+  background: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-lote-bloque[hidden] {
+  display: none !important;
+}
+
+.app-farmacia-donaciones-seccion #existencia-relacionada-lote-donacion {
+  margin: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  background: var(--color-info-fondo);
+  border: 1px solid var(--color-info-borde);
+  border-radius: var(--radio-md);
+  color: var(--color-info-texto);
+}
+
+.app-farmacia-donaciones-seccion #existencia-lote-donacion {
+  font-weight: var(--peso-seminegrita);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* ============================================================================
+   9. PROCEDENCIA, ENTIDAD DONANTE, DOCUMENTO Y OBSERVACIONES
+   ============================================================================ */
+
+.app-farmacia-donaciones-seccion #grupo-entidad-donante-donacion,
+.app-farmacia-donaciones-seccion #grupo-documento-donacion {
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-seccion #grupo-entidad-donante-donacion {
+  padding-inline-start: var(--espacio-3);
+  border-inline-start: 2px solid var(--color-exito-borde);
+}
+
+.app-farmacia-donaciones-seccion #campo-observaciones-donacion {
+  resize: vertical;
+  min-height: 5rem;
+  line-height: 1.55;
+}
+
+.app-farmacia-donaciones-seccion #campo-documento-donacion,
+.app-farmacia-donaciones-seccion #campo-numero-documento-donacion {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   10. FILTROS E HISTORIAL DE DONACIONES
+   ============================================================================ */
+
+.app-farmacia-donaciones-filtros {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--espacio-4);
+  align-items: end;
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-filtro-busqueda {
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-filtro-fechas {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-filtro-fechas > .app-campo__ayuda {
+  grid-column: 1 / -1;
+  margin-top: calc(var(--espacio-1) * -1);
+}
+
+.app-farmacia-donaciones-filtros-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  align-items: center;
+}
+
+.app-farmacia-donaciones-tabla-marco {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.app-farmacia-donaciones-tabla {
+  min-width: 70rem;
+}
+
+.app-farmacia-donaciones-tabla .app-tabla__celda {
+  vertical-align: middle;
+}
+
+.app-farmacia-donaciones-tabla .app-tabla__celda--estado {
+  text-align: center;
+}
+
+.app-farmacia-donaciones-tabla-desplazamiento {
+  margin: 0;
+  padding: var(--espacio-3) var(--espacio-5) var(--espacio-4);
+  font-size: var(--texto-xs);
+  line-height: 1.5;
+  color: var(--color-texto-secundario);
+  border-top: 1px solid var(--color-borde-suave);
+  background: var(--color-superficie-alterna);
+}
+
+/* ============================================================================
+   11. DETALLE DE DONACIÓN Y VENTANAS DE CONFIRMACIÓN
+   ---------------------------------------------------------------------------
+   El modal de detalle usa el componente compartido .app-modal. Las reglas de
+   esta sección solo ajustan el contexto propio de Donaciones; la ventana de
+   confirmación reutiliza .app-modal--confirmacion y se distingue con la clase
+   app-farmacia-donaciones-confirmacion cuando el JS la aplica.
+   ============================================================================ */
+
+.app-farmacia-donaciones-resumen-lista {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-resumen-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-1);
+  padding: var(--espacio-2) 0;
+  border-bottom: 1px solid var(--color-borde-suave);
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-resumen-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.app-farmacia-donaciones-resumen-item dt {
+  margin: 0;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-medio);
+  line-height: 1.4;
+  color: var(--color-texto-secundario);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio, 0.08em);
+}
+
+.app-farmacia-donaciones-resumen-item dd {
+  margin: 0;
+  font-size: var(--texto-sm);
+  line-height: 1.5;
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.app-farmacia-donaciones-modal-detalle {
+  min-width: 0;
+}
+
+.app-farmacia-donaciones-modal-estado {
+  margin: var(--espacio-3) 0 0;
+  font-size: var(--texto-sm);
+  line-height: 1.5;
+  color: var(--color-texto-secundario);
+}
+
+#modal-detalle-donacion .app-modal__dialogo {
+  max-width: 46rem;
+  border-inline-start: 4px solid var(--color-exito);
+}
+
+#modal-detalle-donacion .app-modal__cuerpo {
+  overflow-y: auto;
+}
+
+.app-farmacia-donaciones-confirmacion .app-modal__dialogo {
+  max-width: 40rem;
+  border-inline-start: 4px solid var(--color-primario);
+}
+
+.app-farmacia-donaciones-confirmacion .app-modal__pie {
+  background: var(--color-superficie-alterna);
+}
+
+/* ============================================================================
+   12. ESTADOS VISUALES
+   ---------------------------------------------------------------------------
+   Las clases de estado se aplican únicamente con estados reales devueltos por
+   el backend (pendiente, confirmada, anulada, etc.). No se inventan estados.
+   ============================================================================ */
+
+.app-farmacia-donaciones-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  padding: 0.2em 0.65em;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  color: var(--color-texto-secundario);
+  background: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-completo);
+  white-space: nowrap;
+}
+
+.app-farmacia-donaciones-estado--pendiente {
+  color: var(--color-advertencia-texto);
+  background: var(--color-advertencia-fondo);
+  border-color: var(--color-advertencia-borde);
+}
+
+.app-farmacia-donaciones-estado--confirmada,
+.app-farmacia-donaciones-estado--confirmado {
+  color: var(--color-exito-texto);
+  background: var(--color-exito-fondo);
+  border-color: var(--color-exito-borde);
+}
+
+.app-farmacia-donaciones-estado--anulada,
+.app-farmacia-donaciones-estado--anulado {
+  color: var(--color-texto-secundario);
+  background: var(--color-fondo-secundario);
+  border-color: var(--color-borde);
+}
+
+.app-farmacia-donaciones-estado--procesando,
+.app-farmacia-donaciones-estado--en-proceso {
+  color: var(--color-info-texto);
+  background: var(--color-info-fondo);
+  border-color: var(--color-info-borde);
+}
+
+.app-farmacia-donaciones-estado--rechazada,
+.app-farmacia-donaciones-estado--rechazado,
+.app-farmacia-donaciones-estado--error {
+  color: var(--color-error-texto);
+  background: var(--color-error-fondo);
+  border-color: var(--color-error-borde);
+}
+
+.app-farmacia-donaciones--campo-invalido .app-campo__control,
+.app-farmacia-donaciones-seccion .app-campo--error .app-campo__control {
+  border-color: var(--color-error-borde);
+}
+
+.app-farmacia-donaciones--procesando {
+  cursor: progress;
+}
+
+.app-farmacia-donaciones--deshabilitado {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+/* ============================================================================
+   13. AJUSTES ADAPTABLES (RESPONSIVE)
+   ============================================================================ */
+
+@media (min-width: 40rem) {
+  .app-farmacia-donaciones-tarjetas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-farmacia-donaciones-filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-farmacia-donaciones-filtro-fechas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-farmacia-donaciones-resumen-item {
+    grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr);
+    gap: var(--espacio-3);
+    align-items: baseline;
+  }
+
+  .app-farmacia-donaciones-sumatoria-lista .app-farmacia-donaciones-resumen-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espacio-1);
+  }
+}
+
+@media (min-width: 64rem) {
+  .app-farmacia-donaciones-disposicion {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  }
+
+  .app-farmacia-donaciones-tarjetas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .app-farmacia-donaciones-filtros {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .app-farmacia-donaciones-filtro-busqueda {
+    grid-column: span 2;
+  }
+
+  .app-farmacia-donaciones-filtro-fechas {
+    grid-column: span 2;
+  }
+
+  .app-farmacia-donaciones-filtros-acciones {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+@media (min-width: 80rem) {
+  .app-farmacia-donaciones-tarjetas {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .app-farmacia-donaciones-contenido {
+    padding: var(--espacio-3);
+  }
+
+  .app-farmacia-donaciones-encabezado {
+    padding: var(--espacio-4);
+  }
+
+  .app-farmacia-donaciones-seccion-cabecera,
+  .app-farmacia-donaciones-seccion-cuerpo {
+    padding: var(--espacio-4);
+  }
+
+  .app-farmacia-donaciones-encabezado-acciones,
+  .app-farmacia-donaciones-filtros-acciones {
+    width: 100%;
+  }
+
+  .app-farmacia-donaciones-encabezado-acciones .app-btn,
+  .app-farmacia-donaciones-filtros-acciones .app-btn,
+  .app-farmacia-donaciones-seccion .app-formulario__acciones .app-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .app-farmacia-donaciones-seccion .app-campo__con-accion {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .app-farmacia-donaciones-seccion .app-campo__con-accion > .app-campo__accion {
+    width: 100%;
+  }
+
+  .app-farmacia-donaciones-lote-bloque {
+    padding: var(--espacio-3);
+  }
+
+  .app-farmacia-donaciones-tabla {
+    min-width: 68rem;
+  }
+}
+
+/* ============================================================================
+   14. ACCESIBILIDAD, FOCO, CONTRASTE Y MOVIMIENTO REDUCIDO
+   ============================================================================ */
+
+.app-farmacia-donaciones-pagina :focus-visible,
+#modal-detalle-donacion :focus-visible,
+.app-farmacia-donaciones-confirmacion :focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.app-farmacia-donaciones-tabla-marco:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.app-farmacia-donaciones-seccion .app-btn:disabled,
+.app-farmacia-donaciones-seccion .app-campo__control:disabled,
+.app-farmacia-donaciones-seccion .app-campo__control[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.app-farmacia-donaciones-seccion .app-campo__control[readonly] {
+  background-color: var(--color-fondo-secundario);
+  color: var(--color-texto-secundario);
+}
+
+.app-farmacia-donaciones-lote-opciones .app-opcion-seleccion:focus-within {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
+  border-radius: var(--radio-sm);
+}
+
+@media (prefers-contrast: more) {
+  .app-farmacia-donaciones-seccion,
+  .app-farmacia-donaciones-tarjeta,
+  .app-farmacia-donaciones-encabezado,
+  .app-farmacia-donaciones-sumatoria {
+    border-color: var(--color-borde-fuerte);
+  }
+
+  .app-farmacia-donaciones-estado,
+  .app-farmacia-donaciones-resumen-item {
+    border-width: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-farmacia-donaciones-pagina *,
+  .app-farmacia-donaciones-pagina *::before,
+  .app-farmacia-donaciones-pagina *::after,
+  #modal-detalle-donacion *,
+  #modal-detalle-donacion *::before,
+  #modal-detalle-donacion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

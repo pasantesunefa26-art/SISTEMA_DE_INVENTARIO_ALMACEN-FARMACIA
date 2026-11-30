@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Tratamientos de Farmacia del Sistema Institucional de Inventario Hospitalario. Registro y consulta de la información de tratamientos conforme a los formatos y procedimientos autorizados por el departamento."
+    />
+    <title>Farmacia / Tratamientos</title>
+    <link rel="stylesheet" href="../../Compartidos/CSS/base.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/componentes.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/formularios.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/tablas.css" />
+    <link rel="stylesheet" href="tratamientos.css" />
+  </head>
+  <body>
+    <div class="app-farmacia-tratamientos-pagina">
+      <div class="app-farmacia-tratamientos-contenido">
+        <!-- Encabezado -->
+        <header class="app-farmacia-tratamientos-encabezado" aria-label="Encabezado de tratamientos de Farmacia">
+          <div class="app-farmacia-tratamientos-encabezado-texto">
+            <p class="app-farmacia-tratamientos-ruta" aria-label="Ruta del módulo">Farmacia / Tratamientos</p>
+            <h1 class="app-farmacia-tratamientos-titulo">Tratamientos</h1>
+            <p class="app-farmacia-tratamientos-descripcion">
+              Registro y consulta de los tratamientos que Farmacia debe controlar, conforme a los formatos y procedimientos autorizados por el departamento.
+              Los campos del formato institucional, los estados y la información de seguimiento se obtienen del sistema; no se generan prescripciones, dosis,
+              pautas de administración ni datos de pacientes por esta pantalla.
+            </p>
+          </div>
+          <div class="app-farmacia-tratamientos-encabezado-acciones" aria-label="Acciones y accesos relacionados">
+            <button type="button" id="btn-nuevo-tratamiento" class="app-btn app-btn--primario">Nuevo tratamiento</button>
+            <a class="app-btn app-btn--secundario" href="../Inventario_Mayor/mayor.html" id="acceso-medicamentos-tratamientos">Consulta de medicamentos</a>
+            <a class="app-btn app-btn--secundario" href="../Inventario_Detal/detal.html" id="acceso-inventario-tratamientos">Acceso al inventario</a>
+          </div>
+        </header>
+
+        <!-- Mensajes y validaciones visuales -->
+        <section class="app-farmacia-tratamientos-mensajes" aria-label="Mensajes de tratamientos">
+          <div id="mensaje-tratamiento" class="app-farmacia-tratamientos-mensaje-contenedor" role="status" aria-live="polite" aria-atomic="true"></div>
+        </section>
+
+        <!-- Tarjetas de resumen -->
+        <section class="app-farmacia-tratamientos-resumen" aria-labelledby="titulo-resumen-tratamientos">
+          <h2 id="titulo-resumen-tratamientos" class="app-farmacia-tratamientos-seccion-titulo-sr">Resumen de tratamientos</h2>
+          <div class="app-farmacia-tratamientos-tarjetas" role="list">
+            <article class="app-tarjeta app-farmacia-tratamientos-tarjeta" role="listitem" aria-labelledby="tarjeta-total-tratamientos-titulo">
+              <div class="app-tarjeta__cuerpo">
+                <p id="tarjeta-total-tratamientos-titulo" class="app-farmacia-tratamientos-tarjeta-etiqueta">Total de registros</p>
+                <p class="app-farmacia-tratamientos-tarjeta-valor" id="tratamientos-total-registros">—</p>
+                <p class="app-farmacia-tratamientos-tarjeta-ayuda">Registros reales informados por el backend.</p>
+              </div>
+            </article>
+            <article class="app-tarjeta app-farmacia-tratamientos-tarjeta" role="listitem" aria-labelledby="tarjeta-activos-tratamientos-titulo">
+              <div class="app-tarjeta__cuerpo">
+                <p id="tarjeta-activos-tratamientos-titulo" class="app-farmacia-tratamientos-tarjeta-etiqueta">Registros activos</p>
+                <p class="app-farmacia-tratamientos-tarjeta-valor" id="tratamientos-registros-activos">—</p>
+                <p class="app-farmacia-tratamientos-tarjeta-ayuda">Según los estados reales del sistema.</p>
+              </div>
+            </article>
+            <article class="app-tarjeta app-farmacia-tratamientos-tarjeta" role="listitem" aria-labelledby="tarjeta-finalizados-tratamientos-titulo">
+              <div class="app-tarjeta__cuerpo">
+                <p id="tarjeta-finalizados-tratamientos-titulo" class="app-farmacia-tratamientos-tarjeta-etiqueta">Registros finalizados</p>
+                <p class="app-farmacia-tratamientos-tarjeta-valor" id="tratamientos-registros-finalizados">—</p>
+                <p class="app-farmacia-tratamientos-tarjeta-ayuda">Estados confirmados por el backend.</p>
+              </div>
+            </article>
+            <article class="app-tarjeta app-farmacia-tratamientos-tarjeta" role="listitem" aria-labelledby="tarjeta-seguimiento-tratamientos-titulo">
+              <div class="app-tarjeta__cuerpo">
+                <p id="tarjeta-seguimiento-tratamientos-titulo" class="app-farmacia-tratamientos-tarjeta-etiqueta">Pendientes de seguimiento</p>
+                <p class="app-farmacia-tratamientos-tarjeta-valor" id="tratamientos-pendientes-seguimiento">—</p>
+                <p class="app-farmacia-tratamientos-tarjeta-ayuda">Cuando el backend informe la condición de seguimiento.</p>
+              </div>
+            </article>
+            <article class="app-tarjeta app-farmacia-tratamientos-tarjeta" role="listitem" aria-labelledby="tarjeta-alertas-tratamientos-titulo">
+              <div class="app-tarjeta__cuerpo">
+                <p id="tarjeta-alertas-tratamientos-titulo" class="app-farmacia-tratamientos-tarjeta-etiqueta">Registros con alertas</p>
+                <p class="app-farmacia-tratamientos-tarjeta-valor" id="tratamientos-alertas">—</p>
+                <p class="app-farmacia-tratamientos-tarjeta-ayuda">Solo alertas devueltas por una regla aprobada.</p>
+              </div>
+            </article>
+            <article class="app-tarjeta app-farmacia-tratamientos-tarjeta" role="listitem" aria-labelledby="tarjeta-actividad-tratamientos-titulo">
+              <div class="app-tarjeta__cuerpo">
+                <p id="tarjeta-actividad-tratamientos-titulo" class="app-farmacia-tratamientos-tarjeta-etiqueta">Actividad del período</p>
+                <p class="app-farmacia-tratamientos-tarjeta-valor" id="tratamientos-actividad-periodo">—</p>
+                <p class="app-farmacia-tratamientos-tarjeta-ayuda">Actividad del período consultado.</p>
+              </div>
+            </article>
+          </div>
+          <p class="app-farmacia-tratamientos-resumen-nota">
+            Estos valores se muestran únicamente cuando el backend dispone de datos autorizados. No se calculan estadísticas a partir de registros parciales ni se exponen datos personales en los resúmenes.
+          </p>
+        </section>
+
+        <div class="app-farmacia-tratamientos-disposicion">
+          <main class="app-farmacia-tratamientos-principal">
+            <!-- Formulario de registro -->
+            <section class="app-farmacia-tratamientos-seccion" aria-labelledby="titulo-formulario-tratamiento">
+              <div class="app-farmacia-tratamientos-seccion-cabecera">
+                <div class="app-farmacia-tratamientos-seccion-texto">
+                  <h2 id="titulo-formulario-tratamiento" class="app-farmacia-tratamientos-seccion-titulo">Registro de tratamiento</h2>
+                  <p class="app-farmacia-tratamientos-seccion-descripcion">
+                    Complete únicamente los datos contemplados en el formato institucional autorizado. La validación y el guardado definitivo se realizan en el backend.
+                  </p>
+                </div>
+              </div>
+
+              <div class="app-farmacia-tratamientos-seccion-cuerpo">
+                <form id="form-tratamiento" class="app-formulario" novalidate autocomplete="off">
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Identificación del registro</h3>
+                      <p class="app-formulario__seccion-descripcion">El identificador del tratamiento es asignado por el sistema y no se genera desde esta pantalla.</p>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-identificador-tratamiento">
+                        <label class="app-campo__etiqueta" for="campo-identificador-tratamiento">Identificador del registro</label>
+                        <input
+                          type="text"
+                          id="campo-identificador-tratamiento"
+                          name="identificadorTratamiento"
+                          class="app-campo__control"
+                          readonly
+                          placeholder="Asignado por el sistema"
+                          aria-describedby="ayuda-identificador-tratamiento"
+                        />
+                        <p class="app-campo__ayuda" id="ayuda-identificador-tratamiento">Valor asignado por el backend al confirmar el registro.</p>
+                      </div>
+
+                      <div class="app-campo" id="grupo-paciente-tratamiento">
+                        <span class="app-campo__etiqueta">Identificación del paciente <span class="app-campo__opcional">(según el formato autorizado)</span></span>
+                        <div
+                          id="campo-identificador-paciente"
+                          class="app-lista-buscable app-farmacia-tratamientos-lista-buscable"
+                          data-app-lista-tipo="pacientes"
+                          data-requerido="false"
+                          aria-label="Identificación autorizada del paciente"
+                        ></div>
+                        <p class="app-campo__ayuda">
+                          Este dato se solicita solo cuando el formato institucional y el permiso del usuario lo requieren. El backend define el identificador autorizado y los datos visibles; no se introducen datos personales ficticios.
+                        </p>
+                        <p class="app-campo__mensaje" id="error-paciente-tratamiento" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Medicamento y lote</h3>
+                      <p class="app-formulario__seccion-descripcion">
+                        Seleccione exclusivamente medicamentos y lotes registrados en el sistema. La selección de lotes es manual, sin FEFO ni asignación automática.
+                      </p>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div class="app-campo" id="grupo-medicamento-tratamiento">
+                        <label class="app-campo__etiqueta" for="campo-medicamento-tratamiento">Medicamento <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                        <div class="app-campo__con-accion">
+                          <div
+                            id="campo-medicamento-tratamiento"
+                            class="app-lista-buscable app-farmacia-tratamientos-lista-buscable"
+                            data-app-lista-tipo="medicamento"
+                            data-requerido="false"
+                            aria-label="Medicamento relacionado con el tratamiento"
+                          ></div>
+                          <button
+                            type="button"
+                            id="btn-agregar-medicamento-tratamiento"
+                            class="app-btn app-btn--secundario app-campo__accion"
+                            hidden
+                            aria-hidden="true"
+                          >+ Agregar nuevo</button>
+                        </div>
+                        <p class="app-campo__ayuda">
+                          Busque por nombre, código o presentación. Solo se muestran medicamentos existentes. El botón de registro de medicamentos aparece únicamente si el usuario tiene permiso para crearlo.
+                        </p>
+                        <p class="app-campo__mensaje" id="error-medicamento-tratamiento" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div class="app-campo" id="grupo-lote-tratamiento">
+                        <span class="app-campo__etiqueta">Lote <span class="app-campo__opcional">(cuando el procedimiento lo requiera)</span></span>
+                        <div
+                          id="campo-lote-tratamiento"
+                          class="app-lista-buscable app-farmacia-tratamientos-lista-buscable"
+                          data-app-lista-tipo="lote"
+                          data-requerido="false"
+                          aria-label="Lote del medicamento seleccionado"
+                        ></div>
+                        <p class="app-campo__ayuda">
+                          Solo se consultan lotes relacionados con el medicamento seleccionado, con número de lote, fecha de vencimiento, existencia disponible e inventario cuando corresponda. Al cambiar el medicamento se limpia la selección anterior.
+                        </p>
+                        <p class="app-campo__mensaje" id="error-lote-tratamiento" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Datos del formato institucional</h3>
+                      <p class="app-formulario__seccion-descripcion">
+                        Los campos propios del formato de Farmacia se incorporan dinámicamente según la configuración devuelta por el backend. No se definen dosis, prescripciones ni pautas de administración en esta pantalla.
+                      </p>
+                    </div>
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div id="campos-formatos-tratamiento" class="app-farmacia-tratamientos-campos-formato" aria-live="polite">
+                        <p class="app-farmacia-tratamientos-nota">Los campos del formato se mostrarán aquí cuando el backend informe la estructura autorizada.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Fechas y registro</h3>
+                      <p class="app-formulario__seccion-descripcion">
+                        La fecha efectiva del evento y la fecha y hora reales de registro en el sistema son datos distintos. El servidor conserva la fecha real sin reemplazar la fecha introducida.
+                      </p>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-fecha-inicio-tratamiento">
+                        <label class="app-campo__etiqueta" for="campo-fecha-inicio-tratamiento">Fecha de inicio (fecha efectiva) <span class="app-campo__opcional">(según el formato)</span></label>
+                        <input
+                          type="date"
+                          id="campo-fecha-inicio-tratamiento"
+                          name="fechaInicioTratamiento"
+                          class="app-campo__control"
+                          aria-describedby="ayuda-fechas-tratamiento"
+                        />
+                      </div>
+                      <div class="app-campo" id="grupo-fecha-fin-tratamiento">
+                        <label class="app-campo__etiqueta" for="campo-fecha-fin-tratamiento">Fecha de finalización o período de control <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                        <input
+                          type="date"
+                          id="campo-fecha-fin-tratamiento"
+                          name="fechaFinTratamiento"
+                          class="app-campo__control"
+                          aria-describedby="ayuda-fechas-tratamiento"
+                        />
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo">
+                        <label class="app-campo__etiqueta" for="campo-fecha-registro-tratamiento">Fecha y hora real de registro</label>
+                        <input
+                          type="text"
+                          id="campo-fecha-registro-tratamiento"
+                          name="fechaRegistroTratamiento"
+                          class="app-campo__control"
+                          readonly
+                          placeholder="Registrado por el sistema"
+                        />
+                        <p class="app-campo__ayuda">Dato informativo determinado por el servidor al confirmar el registro.</p>
+                      </div>
+                    </div>
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <p class="app-campo__ayuda" id="ayuda-fechas-tratamiento">
+                        Pueden registrarse y consultarse fechas anteriores cuando el procedimiento lo requiera. No se limitan al día actual y no se modifican automáticamente.
+                      </p>
+                      <p class="app-campo__mensaje" id="error-fechas-tratamiento" role="alert" aria-live="polite"></p>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Estado y observaciones</h3>
+                      <p class="app-formulario__seccion-descripcion">Los estados disponibles se consultan al sistema; no se inventan categorías propias.</p>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-estado-tratamiento">
+                        <label class="app-campo__etiqueta" for="campo-estado-tratamiento">Estado del registro <span class="app-campo__opcional">(según el modelo real)</span></label>
+                        <select id="campo-estado-tratamiento" name="estadoTratamiento" class="app-campo__control app-campo__control--select">
+                          <option value="">Seleccione un estado</option>
+                        </select>
+                        <p class="app-campo__mensaje" id="error-estado-tratamiento" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div class="app-campo" id="grupo-observaciones-tratamiento">
+                        <label class="app-campo__etiqueta" for="campo-observaciones-tratamiento">Observaciones <span class="app-campo__opcional">(opcional)</span></label>
+                        <textarea
+                          id="campo-observaciones-tratamiento"
+                          name="observaciones"
+                          class="app-campo__control app-campo__control--textarea"
+                          rows="3"
+                          placeholder="Registre observaciones administrativas del tratamiento"
+                        ></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__acciones" role="group" aria-label="Acciones del formulario de tratamiento">
+                    <button type="button" id="btn-cancelar-tratamiento" class="app-btn app-btn--secundario">Cancelar</button>
+                    <button type="submit" id="btn-guardar-tratamiento" class="app-btn app-btn--primario">Guardar tratamiento</button>
+                  </div>
+                  <p class="app-formulario__nota-pie">
+                    El registro se considera guardado únicamente cuando el backend confirma la operación. No se crean tratamientos, medicamentos, lotes ni datos de pacientes de forma local.
+                  </p>
+                </form>
+              </div>
+            </section>
+
+            <!-- Seguimiento y control de períodos -->
+            <section class="app-farmacia-tratamientos-seccion" aria-labelledby="titulo-seguimiento-tratamientos">
+              <div class="app-farmacia-tratamientos-seccion-cabecera">
+                <div class="app-farmacia-tratamientos-seccion-texto">
+                  <h2 id="titulo-seguimiento-tratamientos" class="app-farmacia-tratamientos-seccion-titulo">Estado y evolución del período</h2>
+                  <p class="app-farmacia-tratamientos-seccion-descripcion">
+                    Consulta del estado y la evolución de los registros según los períodos definidos por Farmacia. Las alertas se muestran solo cuando el backend informa una regla aprobada.
+                  </p>
+                </div>
+              </div>
+              <div class="app-farmacia-tratamientos-seccion-cuerpo">
+                <div id="seguimiento-tratamientos" class="app-farmacia-tratamientos-seguimiento" aria-live="polite">
+                  <p class="app-farmacia-tratamientos-nota">La evolución del período se mostrará cuando el backend proporcione la información autorizada.</p>
+                </div>
+                <div id="indicador-alerta-dia-10-tratamiento" class="app-farmacia-tratamientos-alerta" hidden aria-hidden="true">
+                  <p class="app-farmacia-tratamientos-alerta-titulo">Indicador de seguimiento del día 10</p>
+                  <p id="indicador-alerta-dia-10-detalle" class="app-farmacia-tratamientos-alerta-detalle">—</p>
+                </div>
+                <p class="app-farmacia-tratamientos-nota">
+                  No se asume que todos los tratamientos duran diez días y no se generan alertas clínicas calculadas a partir de una fecha sin una regla aprobada por el departamento.
+                </p>
+              </div>
+            </section>
+          </main>
+
+          <aside class="app-farmacia-tratamientos-lateral" aria-label="Detalle del tratamiento seleccionado">
+            <section class="app-farmacia-tratamientos-seccion" aria-labelledby="titulo-detalle-tratamiento">
+              <div class="app-farmacia-tratamientos-seccion-cabecera">
+                <div class="app-farmacia-tratamientos-seccion-texto">
+                  <h2 id="titulo-detalle-tratamiento" class="app-farmacia-tratamientos-seccion-titulo">Detalle del registro</h2>
+                  <p class="app-farmacia-tratamientos-seccion-descripcion">Datos autorizados del tratamiento seleccionado en la tabla.</p>
+                </div>
+              </div>
+              <div class="app-farmacia-tratamientos-seccion-cuerpo">
+                <dl class="app-farmacia-tratamientos-resumen-lista" aria-label="Datos del tratamiento seleccionado">
+                  <div class="app-farmacia-tratamientos-resumen-item"><dt>Identificador</dt><dd id="detalle-tratamiento-identificador">—</dd></div>
+                  <div class="app-farmacia-tratamientos-resumen-item"><dt>Medicamento</dt><dd id="detalle-tratamiento-medicamento">—</dd></div>
+                  <div class="app-farmacia-tratamientos-resumen-item"><dt>Lote</dt><dd id="detalle-tratamiento-lote">—</dd></div>
+                  <div class="app-farmacia-tratamientos-resumen-item"><dt>Datos del formato</dt><dd id="detalle-tratamiento-formato">—</dd></div>
+                  <div class="app-farmacia-tratamientos-resumen-item"><dt>Fecha de inicio</dt><dd id="detalle-tratamiento-fecha-inicio">—</dd></div>
+                  <div class="app-farmacia-tratamientos-resumen-item"><dt>Fecha de finalización</dt><dd id="detalle-tratamiento-fecha-fin">—</dd></div>
+                  <div class="app-farmacia-tratamientos-resumen-item"><dt>Estado</dt><dd id="detalle-tratamiento-estado">—</dd></div>
+                  <div class="app-farmacia-tratamientos-resumen-item"><dt>Usuario responsable</dt><dd id="detalle-tratamiento-responsable">—</dd></div>
+                  <div class="app-farmacia-tratamientos-resumen-item"><dt>Seguimiento informado</dt><dd id="detalle-tratamiento-seguimiento">—</dd></div>
+                </dl>
+                <div id="detalle-tratamiento-paciente" class="app-farmacia-tratamientos-dato-paciente" hidden aria-hidden="true">
+                  <h3 class="app-farmacia-tratamientos-subtitulo">Identificación del paciente</h3>
+                  <p class="app-campo__ayuda">Información visible únicamente para usuarios autorizados, según lo devuelto por el backend.</p>
+                  <p id="detalle-tratamiento-paciente-referencia" class="app-farmacia-tratamientos-dato-paciente-valor">—</p>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <!-- Historial de tratamientos -->
+        <section class="app-farmacia-tratamientos-seccion" aria-labelledby="titulo-historial-tratamientos">
+          <div class="app-farmacia-tratamientos-seccion-cabecera">
+            <div class="app-farmacia-tratamientos-seccion-texto">
+              <h2 id="titulo-historial-tratamientos" class="app-farmacia-tratamientos-seccion-titulo">Historial de tratamientos</h2>
+              <p class="app-farmacia-tratamientos-seccion-descripcion">
+                Consulte los registros reales, su estado y su detalle. La tabla no expone datos personales innecesarios; la referencia del paciente aparece solo cuando el backend la autoriza.
+              </p>
+            </div>
+          </div>
+
+          <div class="app-farmacia-tratamientos-seccion-cuerpo">
+            <form id="form-filtros-tratamientos" class="app-formulario app-formulario--plano" novalidate>
+              <div class="app-farmacia-tratamientos-filtros" role="group" aria-label="Búsqueda y filtros del historial de tratamientos">
+                <div class="app-campo app-farmacia-tratamientos-filtro-busqueda">
+                  <label class="app-campo__etiqueta" for="busqueda-tratamientos">Buscar</label>
+                  <span class="app-campo__busqueda">
+                    <span class="app-campo__busqueda-icono" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </span>
+                    <input
+                      type="search"
+                      id="busqueda-tratamientos"
+                      name="busqueda"
+                      class="app-campo__control"
+                      placeholder="Identificador, medicamento o código"
+                      autocomplete="off"
+                    />
+                  </span>
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-identificador-tratamiento">Identificador</label>
+                  <input type="text" id="filtro-identificador-tratamiento" name="identificador" class="app-campo__control" placeholder="Identificador del registro" autocomplete="off" />
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-medicamento-tratamiento">Medicamento</label>
+                  <input type="text" id="filtro-medicamento-tratamiento" name="medicamento" class="app-campo__control" placeholder="Nombre del medicamento" autocomplete="off" />
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-codigo-tratamiento">Código</label>
+                  <input type="text" id="filtro-codigo-tratamiento" name="codigo" class="app-campo__control" placeholder="Código del medicamento" autocomplete="off" />
+                </div>
+
+                <div id="filtro-fecha-tratamiento" class="app-farmacia-tratamientos-filtro-fechas" role="group" aria-label="Filtro por rango de fechas">
+                  <div class="app-campo">
+                    <label class="app-campo__etiqueta" for="filtro-fecha-inicio-tratamiento">Fecha inicial</label>
+                    <input type="date" id="filtro-fecha-inicio-tratamiento" name="fechaInicial" class="app-campo__control" />
+                  </div>
+                  <div class="app-campo">
+                    <label class="app-campo__etiqueta" for="filtro-fecha-fin-tratamiento">Fecha final</label>
+                    <input type="date" id="filtro-fecha-fin-tratamiento" name="fechaFinal" class="app-campo__control" />
+                  </div>
+                  <p class="app-campo__ayuda">Se permiten períodos anteriores; el día inicial y el final se incluyen.</p>
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-estado-tratamiento">Estado</label>
+                  <select id="filtro-estado-tratamiento" name="estado" class="app-campo__control app-campo__control--select">
+                    <option value="">Todos</option>
+                  </select>
+                </div>
+
+                <div class="app-farmacia-tratamientos-filtros-acciones">
+                  <button type="submit" id="btn-buscar-tratamientos" class="app-btn app-btn--primario">Buscar</button>
+                  <button type="reset" id="btn-limpiar-filtros-tratamientos" class="app-btn app-btn--secundario">Limpiar filtros</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="app-farmacia-tratamientos-seccion-cuerpo app-farmacia-tratamientos-seccion-cuerpo--sin-relleno">
+            <div class="app-farmacia-tratamientos-tabla-marco" tabindex="0" aria-label="Tabla de historial de tratamientos con desplazamiento horizontal">
+              <table class="app-tabla app-tabla--amplia app-farmacia-tratamientos-tabla" id="tabla-tratamientos">
+                <caption class="app-tabla__titulo app-tabla__titulo--oculto">Historial de tratamientos de Farmacia</caption>
+                <thead class="app-tabla__encabezado">
+                  <tr class="app-tabla__fila">
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Identificador</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Referencia del paciente</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Medicamento</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Información del tratamiento</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha de inicio</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha de finalización</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Estado</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Usuario responsable</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--acciones">Acción</th>
+                  </tr>
+                </thead>
+                <tbody class="app-tabla__cuerpo">
+                  <tr class="app-tabla__fila">
+                    <td colspan="9" class="app-tabla__celda app-tabla__celda--estado">
+                      <div class="app-tabla__estado-vacio">
+                        <p class="app-tabla__estado-vacio-titulo">No hay tratamientos para mostrar</p>
+                        <p class="app-tabla__estado-vacio-texto">Use la búsqueda y los filtros para consultar los registros reales del sistema.</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="app-farmacia-tratamientos-tabla-desplazamiento">
+              <span aria-hidden="true">↔</span> Desplácese horizontalmente para ver todas las columnas del historial.
+            </p>
+            <div id="paginacion-tratamientos" class="app-farmacia-tratamientos-paginacion" aria-label="Paginación del historial de tratamientos"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Modal de detalle de tratamiento -->
+    <div id="modal-detalle-tratamiento" class="app-modal" hidden aria-hidden="true">
+      <div class="app-modal__dialogo" role="dialog" aria-modal="true" aria-labelledby="modal-detalle-tratamiento-titulo" aria-describedby="modal-detalle-tratamiento-descripcion">
+        <div class="app-modal__encabezado">
+          <div>
+            <h2 id="modal-detalle-tratamiento-titulo" class="app-modal__titulo">Detalle del tratamiento</h2>
+            <p id="modal-detalle-tratamiento-descripcion" class="app-modal__descripcion">Datos autorizados del registro consultado. Los registros históricos confirmados no se editan desde esta ventana.</p>
+          </div>
+          <button type="button" class="app-modal__cerrar" id="modal-detalle-tratamiento-cerrar" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="app-modal__cuerpo">
+          <dl class="app-farmacia-tratamientos-resumen-lista" aria-label="Datos del detalle de tratamiento">
+            <div class="app-farmacia-tratamientos-resumen-item"><dt>Identificador</dt><dd id="modal-detalle-tratamiento-identificador">—</dd></div>
+            <div class="app-farmacia-tratamientos-resumen-item"><dt>Medicamento</dt><dd id="modal-detalle-tratamiento-medicamento">—</dd></div>
+            <div class="app-farmacia-tratamientos-resumen-item"><dt>Lote</dt><dd id="modal-detalle-tratamiento-lote">—</dd></div>
+            <div class="app-farmacia-tratamientos-resumen-item"><dt>Datos del formato</dt><dd id="modal-detalle-tratamiento-formato">—</dd></div>
+            <div class="app-farmacia-tratamientos-resumen-item"><dt>Fecha de inicio</dt><dd id="modal-detalle-tratamiento-fecha-inicio">—</dd></div>
+            <div class="app-farmacia-tratamientos-resumen-item"><dt>Fecha de finalización</dt><dd id="modal-detalle-tratamiento-fecha-fin">—</dd></div>
+            <div class="app-farmacia-tratamientos-resumen-item"><dt>Fecha y hora real de registro</dt><dd id="modal-detalle-tratamiento-fecha-registro">—</dd></div>
+            <div class="app-farmacia-tratamientos-resumen-item"><dt>Estado</dt><dd id="modal-detalle-tratamiento-estado">—</dd></div>
+            <div class="app-farmacia-tratamientos-resumen-item"><dt>Responsable</dt><dd id="modal-detalle-tratamiento-responsable">—</dd></div>
+            <div class="app-farmacia-tratamientos-resumen-item"><dt>Seguimiento informado</dt><dd id="modal-detalle-tratamiento-seguimiento">—</dd></div>
+            <div class="app-farmacia-tratamientos-resumen-item"><dt>Observaciones</dt><dd id="modal-detalle-tratamiento-observaciones">—</dd></div>
+          </dl>
+
+          <div id="modal-detalle-tratamiento-paciente" class="app-farmacia-tratamientos-dato-paciente" hidden aria-hidden="true">
+            <h3 class="app-farmacia-tratamientos-subtitulo">Identificación del paciente</h3>
+            <p class="app-campo__ayuda">Información limitada a usuarios autorizados y a los datos definidos por el formato institucional.</p>
+            <p id="modal-detalle-tratamiento-paciente-referencia" class="app-farmacia-tratamientos-dato-paciente-valor">—</p>
+          </div>
+
+          <div class="app-farmacia-tratamientos-historial" aria-labelledby="modal-detalle-tratamiento-historial-titulo">
+            <h3 id="modal-detalle-tratamiento-historial-titulo" class="app-farmacia-tratamientos-subtitulo">Historial de modificaciones autorizadas</h3>
+            <div id="modal-detalle-tratamiento-historial" class="app-farmacia-tratamientos-historial-lista" aria-live="polite">
+              <p class="app-farmacia-tratamientos-nota">El historial se mostrará cuando el backend lo proporcione para este registro.</p>
+            </div>
+          </div>
+
+          <p id="modal-detalle-tratamiento-estado-carga" class="app-farmacia-tratamientos-modal-estado" role="status" aria-live="polite"></p>
+        </div>
+        <div class="app-modal__pie">
+          <div class="app-modal__acciones">
+            <button type="button" id="modal-detalle-tratamiento-aceptar" class="app-btn app-btn--primario">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="tratamientos.js"></script>
+  </body>
+</html>

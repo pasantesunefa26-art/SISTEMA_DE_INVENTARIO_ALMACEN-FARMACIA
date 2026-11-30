@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Reportes de Farmacia del Sistema Institucional de Inventario Hospitalario. Consulta y generación de informes reales de Inventario Mayor, Detal y Consolidado, recepciones, donaciones, transferencias, medicamentos entregados, movimientos, tratamientos, control de insulina y cierres mensuales."
+    />
+    <title>Farmacia / Reportes</title>
+    <link rel="stylesheet" href="../../Compartidos/CSS/base.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/componentes.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/formularios.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/tablas.css" />
+    <link rel="stylesheet" href="reportes.css" />
+  </head>
+  <body>
+    <div class="app-farmacia-reportes-pagina">
+      <div class="app-farmacia-reportes-contenido">
+        <!-- Encabezado -->
+        <header class="app-farmacia-reportes-encabezado" aria-label="Encabezado de Reportes de Farmacia">
+          <div class="app-farmacia-reportes-encabezado-texto">
+            <p class="app-farmacia-reportes-ruta" aria-label="Ruta del módulo">Farmacia / Reportes</p>
+            <h1 class="app-farmacia-reportes-titulo">Reportes</h1>
+            <p class="app-farmacia-reportes-descripcion">
+              Consulta, genera, visualiza y exporta informes construidos exclusivamente con registros reales del sistema, obtenidos mediante el backend de Farmacia.
+              No se muestran datos de demostración, no se crean reportes ficticios y esta pantalla no se conecta directamente a MySQL.
+            </p>
+            <p class="app-farmacia-reportes-nota">
+              El acceso está disponible para usuarios autorizados de Farmacia y para SuperAdmin mediante contexto autorizado. El backend verifica el permiso para cada tipo de reporte, para la vista previa y para cada formato de exportación. Los informes administrativos o sensibles respetan los permisos y muestran sólo la información necesaria.
+            </p>
+          </div>
+          <div class="app-farmacia-reportes-encabezado-acciones" aria-label="Accesos relacionados">
+            <a class="app-btn app-btn--secundario" href="../index.html" id="acceso-panel-farmacia-reportes">Panel de Farmacia</a>
+            <a class="app-btn app-btn--secundario" href="../Inventario_Mayor/mayor.html" id="acceso-inventario-mayor-reportes">Inventario Mayor</a>
+            <a class="app-btn app-btn--secundario" href="../Kardex/kardex.html" id="acceso-kardex-reportes">Kardex</a>
+          </div>
+        </header>
+
+        <!-- Mensajes -->
+        <section class="app-farmacia-reportes-mensajes" aria-label="Mensajes de reportes">
+          <div id="mensaje-reportes" class="app-farmacia-reportes-mensaje-contenedor" role="status" aria-live="polite" aria-atomic="true"></div>
+          <noscript>
+            <p class="app-farmacia-reportes-nota">Este módulo requiere JavaScript para consultar los reportes reales del backend.</p>
+          </noscript>
+        </section>
+
+        <!-- Catálogo de tipos de reporte -->
+        <section class="app-farmacia-reportes-seccion" aria-labelledby="titulo-tipos-reporte">
+          <div class="app-farmacia-reportes-seccion-cabecera">
+            <div class="app-farmacia-reportes-seccion-texto">
+              <h2 id="titulo-tipos-reporte" class="app-farmacia-reportes-seccion-titulo">Tipos de reporte disponibles</h2>
+              <p class="app-farmacia-reportes-seccion-descripcion">
+                Cada informe se genera por un proceso independiente. La disponibilidad real, los campos devueltos y los permisos los determina el backend; esta pantalla no agrega campos inventados.
+              </p>
+            </div>
+          </div>
+          <div class="app-farmacia-reportes-seccion-cuerpo">
+            <div class="app-farmacia-reportes-tipos" role="list" aria-label="Informes de Farmacia">
+              <article class="app-tarjeta app-farmacia-reportes-tipo" id="tipo-reporte-inventario-mayor" role="listitem" aria-labelledby="tipo-reporte-inventario-mayor-titulo" data-app-reportes-tipo="INVENTARIO_MAYOR">
+                <div class="app-tarjeta__cuerpo">
+                  <p class="app-farmacia-reportes-tipo-codigo">A.</p>
+                  <h3 id="tipo-reporte-inventario-mayor-titulo" class="app-farmacia-reportes-tipo-titulo">Inventario Mayor</h3>
+                  <p class="app-farmacia-reportes-tipo-descripcion">
+                    Código, nombre, presentación, existencia total, número de lotes, cantidad disponible por lote, vencimiento, procedencia y estado. Consulta a una fecha o dentro del período que admita el backend.
+                  </p>
+                </div>
+              </article>
+
+              <article class="app-tarjeta app-farmacia-reportes-tipo" id="tipo-reporte-inventario-detal" role="listitem" aria-labelledby="tipo-reporte-inventario-detal-titulo" data-app-reportes-tipo="INVENTARIO_DETAL">
+                <div class="app-tarjeta__cuerpo">
+                  <p class="app-farmacia-reportes-tipo-codigo">B.</p>
+                  <h3 id="tipo-reporte-inventario-detal-titulo" class="app-farmacia-reportes-tipo-titulo">Inventario Detal</h3>
+                  <p class="app-farmacia-reportes-tipo-descripcion">
+                    Misma estructura general del inventario, exclusivamente con registros de Detal. Las cantidades de Mayor no se mezclan con las de Detal.
+                  </p>
+                </div>
+              </article>
+
+              <article class="app-tarjeta app-farmacia-reportes-tipo" id="tipo-reporte-inventario-consolidado" role="listitem" aria-labelledby="tipo-reporte-inventario-consolidado-titulo" data-app-reportes-tipo="INVENTARIO_CONSOLIDADO" data-app-reportes-requiere-backend="consolidada">
+                <div class="app-tarjeta__cuerpo">
+                  <p class="app-farmacia-reportes-tipo-codigo">C.</p>
+                  <h3 id="tipo-reporte-inventario-consolidado-titulo" class="app-farmacia-reportes-tipo-titulo">Inventario Consolidado</h3>
+                  <p class="app-farmacia-reportes-tipo-descripcion">
+                    Existencia total de Farmacia integrando Mayor y Detal sin duplicar cantidades. Las transferencias internas Mayor → Detal no aumentan el inventario consolidado; se distinguen las existencias de cada módulo y el total general.
+                  </p>
+                </div>
+              </article>
+
+              <article class="app-tarjeta app-farmacia-reportes-tipo" id="tipo-reporte-recepciones" role="listitem" aria-labelledby="tipo-reporte-recepciones-titulo" data-app-reportes-tipo="RECEPCIONES">
+                <div class="app-tarjeta__cuerpo">
+                  <p class="app-farmacia-reportes-tipo-codigo">D.</p>
+                  <h3 id="tipo-reporte-recepciones-titulo" class="app-farmacia-reportes-tipo-titulo">Recepciones</h3>
+                  <p class="app-farmacia-reportes-tipo-descripcion">
+                    Medicamento, lote, cantidad recibida, fecha efectiva, procedencia, documento, usuario responsable y estado de las recepciones ordinarias confirmadas.
+                  </p>
+                </div>
+              </article>
+
+              <article class="app-tarjeta app-farmacia-reportes-tipo" id="tipo-reporte-donaciones" role="listitem" aria-labelledby="tipo-reporte-donaciones-titulo" data-app-reportes-tipo="DONACIONES">
+                <div class="app-tarjeta__cuerpo">
+                  <p class="app-farmacia-reportes-tipo-codigo">E.</p>
+                  <h3 id="tipo-reporte-donaciones-titulo" class="app-farmacia-reportes-tipo-titulo">Donaciones</h3>
+                  <p class="app-farmacia-reportes-tipo-descripcion">
+                    Medicamento, lote, cantidad donada y recibida según registros disponibles, procedencia, entidad donante cuando corresponda, documento, fecha efectiva y estado. Las donaciones no se duplican en el informe de entradas generales.
+                  </p>
+                </div>
+              </article>
+
+              <article class="app-tarjeta app-farmacia-reportes-tipo" id="tipo-reporte-transferencias" role="listitem" aria-labelledby="tipo-reporte-transferencias-titulo" data-app-reportes-tipo="TRANSFERENCIAS_MAYOR_DETAL">
+                <div class="app-tarjeta__cuerpo">
+                  <p class="app-farmacia-reportes-tipo-codigo">F.</p>
+                  <h3 id="tipo-reporte-transferencias-titulo" class="app-farmacia-reportes-tipo-titulo">Transferencias Mayor → Detal</h3>
+                  <p class="app-farmacia-reportes-tipo-descripcion">
+                    Identificador, medicamento, lote, cantidad, fecha efectiva, usuario responsable, inventario de origen, inventario de destino y estado. No se contabilizan como entradas externas.
+                  </p>
+                </div>
+              </article>
+
+              <article class="app-tarjeta app-farmacia-reportes-tipo" id="tipo-reporte-medicamentos-entregados" role="listitem" aria-labelledby="tipo-reporte-medicamentos-entregados-titulo" data-app-reportes-tipo="MEDICAMENTOS_ENTREGADOS">
+                <div class="app-tarjeta__cuerpo">
+                  <p class="app-farmacia-reportes-tipo-codigo">G.</p>
+                  <h3 id="tipo-reporte-medicamentos-entregados-titulo" class="app-farmacia-reportes-tipo-titulo">Medicamentos entregados</h3>
+                  <p class="app-farmacia-reportes-tipo-descripcion">
+                    Únicamente medicamentos efectivamente entregados: medicamento, cantidad entregada, fecha de entrega, referencia documental cuando exista, usuario responsable y estado de entrega. No se incluyen operaciones pendientes, anuladas ni no confirmadas.
+                  </p>
+                </div>
+              </article>
+
+              <article class="app-tarjeta app-farmacia-reportes-tipo" id="tipo-reporte-movimientos-kardex" role="listitem" aria-labelledby="tipo-reporte-movimientos-kardex-titulo" data-app-reportes-tipo="MOVIMIENTOS_KARDEX">
+                <div class="app-tarjeta__cuerpo">
+                  <p class="app-farmacia-reportes-tipo-codigo">H.</p>
+                  <h3 id="tipo-reporte-movimientos-kardex-titulo" class="app-farmacia-reportes-tipo-titulo">Movimientos y Kardex</h3>
+                  <p class="app-farmacia-reportes-tipo-descripcion">
+                    Entradas, salidas, transferencias, ajustes, correcciones y anulaciones registradas, con lotes y saldos correspondientes. Consulta de solo lectura: no modifica movimientos confirmados ni altera saldos.
+                  </p>
+                </div>
+              </article>
+
+              <article class="app-tarjeta app-farmacia-reportes-tipo" id="tipo-reporte-tratamientos" role="listitem" aria-labelledby="tipo-reporte-tratamientos-titulo" data-app-reportes-tipo="TRATAMIENTOS" data-app-reportes-sensible="true">
+                <div class="app-tarjeta__cuerpo">
+                  <p class="app-farmacia-reportes-tipo-codigo">I.</p>
+                  <h3 id="tipo-reporte-tratamientos-titulo" class="app-farmacia-reportes-tipo-titulo">Tratamientos</h3>
+                  <p class="app-farmacia-reportes-tipo-descripcion">
+                    Registros permitidos según el procedimiento de Farmacia. No se inventan campos clínicos, no se generan recomendaciones y no se exponen datos personales innecesarios.
+                  </p>
+                </div>
+              </article>
+
+              <article class="app-tarjeta app-farmacia-reportes-tipo" id="tipo-reporte-control-insulina" role="listitem" aria-labelledby="tipo-reporte-control-insulina-titulo" data-app-reportes-tipo="CONTROL_INSULINA" data-app-reportes-sensible="true">
+                <div class="app-tarjeta__cuerpo">
+                  <p class="app-farmacia-reportes-tipo-codigo">J.</p>
+                  <h3 id="tipo-reporte-control-insulina-titulo" class="app-farmacia-reportes-tipo-titulo">Control de Insulina</h3>
+                  <p class="app-farmacia-reportes-tipo-descripcion">
+                    Registros existentes del módulo de Control de Insulina, respetando los campos reales de su formato y los permisos de consulta. No se genera información clínica ni recomendación médica.
+                  </p>
+                </div>
+              </article>
+
+              <article class="app-tarjeta app-farmacia-reportes-tipo" id="tipo-reporte-cierre-mensual" role="listitem" aria-labelledby="tipo-reporte-cierre-mensual-titulo" data-app-reportes-tipo="CIERRE_MENSUAL">
+                <div class="app-tarjeta__cuerpo">
+                  <p class="app-farmacia-reportes-tipo-codigo">K.</p>
+                  <h3 id="tipo-reporte-cierre-mensual-titulo" class="app-farmacia-reportes-tipo-titulo">Cierre mensual</h3>
+                  <p class="app-farmacia-reportes-tipo-descripcion">
+                    Período, inventario inicial, entradas, salidas, ajustes autorizados, existencia final y estado del cierre. La existencia final de un mes es el inventario inicial del mes siguiente: no se muestran dos cantidades independientes para el mismo saldo.
+                  </p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Filtros generales -->
+        <section class="app-farmacia-reportes-seccion" aria-labelledby="titulo-filtros-reportes">
+          <div class="app-farmacia-reportes-seccion-cabecera">
+            <div class="app-farmacia-reportes-seccion-texto">
+              <h2 id="titulo-filtros-reportes" class="app-farmacia-reportes-seccion-titulo">Consultar reporte</h2>
+              <p class="app-farmacia-reportes-seccion-descripcion">
+                Seleccione el tipo de informe y ajuste los filtros. Los campos dependientes se actualizan según el reporte: por ejemplo, el medicamento limita sus lotes relacionados y el inventario Mayor o Detal restringe exclusivamente ese módulo.
+              </p>
+            </div>
+          </div>
+          <div class="app-farmacia-reportes-seccion-cuerpo">
+            <form id="form-filtros-reportes" class="app-formulario app-formulario--plano" novalidate autocomplete="off">
+              <div class="app-farmacia-reportes-filtros" role="group" aria-label="Filtros generales de reportes">
+                <div class="app-campo" id="grupo-tipo-reporte">
+                  <label class="app-campo__etiqueta" for="selector-tipo-reporte">Tipo de reporte <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                  <select
+                    id="selector-tipo-reporte"
+                    name="tipoReporte"
+                    class="app-campo__control app-campo__control--select"
+                    aria-describedby="ayuda-tipo-reporte"
+                    required
+                    aria-required="true"
+                  >
+                    <option value="">Seleccione el tipo de reporte</option>
+                    <optgroup label="Inventarios">
+                      <option value="INVENTARIO_MAYOR">A. Inventario Mayor</option>
+                      <option value="INVENTARIO_DETAL">B. Inventario Detal</option>
+                      <option value="INVENTARIO_CONSOLIDADO" data-app-reportes-requiere-backend="consolidada">C. Inventario Consolidado</option>
+                    </optgroup>
+                    <optgroup label="Operaciones">
+                      <option value="RECEPCIONES">D. Recepciones</option>
+                      <option value="DONACIONES">E. Donaciones</option>
+                      <option value="TRANSFERENCIAS_MAYOR_DETAL">F. Transferencias Mayor → Detal</option>
+                      <option value="MEDICAMENTOS_ENTREGADOS">G. Medicamentos entregados</option>
+                      <option value="MOVIMIENTOS_KARDEX">H. Movimientos y Kardex</option>
+                    </optgroup>
+                    <optgroup label="Informes autorizados de Farmacia">
+                      <option value="TRATAMIENTOS" data-app-reportes-sensible="true">I. Tratamientos</option>
+                      <option value="CONTROL_INSULINA" data-app-reportes-sensible="true">J. Control de Insulina</option>
+                    </optgroup>
+                    <optgroup label="Cierres">
+                      <option value="CIERRE_MENSUAL">K. Cierre mensual</option>
+                    </optgroup>
+                  </select>
+                  <p class="app-campo__ayuda" id="ayuda-tipo-reporte">
+                    El backend confirma qué informes puede consultar el usuario. Los informes sensibles muestran únicamente los campos autorizados.
+                  </p>
+                </div>
+
+                <div class="app-campo" id="grupo-inventario-reporte" data-app-reportes-tipos="INVENTARIO_MAYOR,INVENTARIO_DETAL,INVENTARIO_CONSOLIDADO,MOVIMIENTOS_KARDEX">
+                  <label class="app-campo__etiqueta" for="selector-inventario-reporte">Inventario</label>
+                  <select
+                    id="selector-inventario-reporte"
+                    name="inventario"
+                    class="app-campo__control app-campo__control--select"
+                    aria-describedby="ayuda-inventario-reporte"
+                  >
+                    <option value="MAYOR">Inventario Mayor</option>
+                    <option value="DETAL">Inventario Detal</option>
+                    <option value="CONSOLIDADA" data-app-reportes-requiere-backend="consolidada">Vista consolidada de Farmacia</option>
+                  </select>
+                  <p class="app-campo__ayuda" id="ayuda-inventario-reporte">
+                    Mayor y Detal consultan exclusivamente su inventario. La vista consolidada se ofrece sólo cuando el backend la admite y no duplica las transferencias internas Mayor → Detal.
+                  </p>
+                </div>
+
+                <div class="app-campo app-farmacia-reportes-filtro-medicamento" id="grupo-medicamento-reporte" data-app-reportes-depende-de="selector-tipo-reporte">
+                  <label class="app-campo__etiqueta" for="campo-medicamento-reporte">Medicamento</label>
+                  <div
+                    id="campo-medicamento-reporte"
+                    class="app-lista-buscable app-farmacia-reportes-lista-buscable"
+                    data-app-lista-tipo="medicamento"
+                    data-requerido="false"
+                    aria-label="Medicamento registrado para filtrar el reporte"
+                  ></div>
+                  <p class="app-campo__ayuda" id="ayuda-medicamento-reporte">
+                    Búsqueda real por nombre o código. Al seleccionar un medicamento se actualizan sus lotes relacionados.
+                  </p>
+                </div>
+
+                <div class="app-campo app-farmacia-reportes-filtro-lote" id="grupo-lote-reporte" data-app-reportes-depende-de="campo-medicamento-reporte">
+                  <label class="app-campo__etiqueta" for="campo-lote-reporte">Lote</label>
+                  <div
+                    id="campo-lote-reporte"
+                    class="app-lista-buscable app-farmacia-reportes-lista-buscable"
+                    data-app-lista-tipo="lote"
+                    data-requerido="false"
+                    aria-label="Lote relacionado con el medicamento seleccionado"
+                  ></div>
+                  <p class="app-campo__ayuda" id="ayuda-lote-reporte">
+                    Sólo lotes vinculados al medicamento seleccionado. La selección es manual; no se aplica FEFO ni selección automática.
+                  </p>
+                </div>
+
+                <div class="app-campo" id="grupo-codigo-reporte">
+                  <label class="app-campo__etiqueta" for="campo-codigo-reporte">Código</label>
+                  <input
+                    type="text"
+                    id="campo-codigo-reporte"
+                    name="codigo"
+                    class="app-campo__control"
+                    placeholder="Código del medicamento"
+                    aria-describedby="ayuda-codigo-reporte"
+                  />
+                  <p class="app-campo__ayuda" id="ayuda-codigo-reporte">Filtro complementario; el backend define la coincidencia exacta o parcial.</p>
+                </div>
+
+                <div class="app-campo" id="grupo-procedencia-reporte" data-app-reportes-tipos="INVENTARIO_MAYOR,INVENTARIO_DETAL,INVENTARIO_CONSOLIDADO,RECEPCIONES,DONACIONES">
+                  <label class="app-campo__etiqueta" for="campo-procedencia-reporte">Procedencia</label>
+                  <input
+                    type="text"
+                    id="campo-procedencia-reporte"
+                    name="procedencia"
+                    class="app-campo__control"
+                    placeholder="Procedencia registrada"
+                    aria-describedby="ayuda-procedencia-reporte"
+                  />
+                  <p class="app-campo__ayuda" id="ayuda-procedencia-reporte">Se aplica únicamente a los informes donde la procedencia forma parte del proceso real.</p>
+                </div>
+
+                <div class="app-campo" id="grupo-periodo-reporte">
+                  <label class="app-campo__etiqueta" for="selector-periodo-reporte">Período</label>
+                  <select
+                    id="selector-periodo-reporte"
+                    name="periodo"
+                    class="app-campo__control app-campo__control--select"
+                    aria-describedby="ayuda-periodo-reporte"
+                  >
+                    <option value="DIA">Día específico</option>
+                    <option value="SEMANA" data-app-reportes-requiere-backend="semana">Semana (si el backend la admite)</option>
+                    <option value="MES">Mes</option>
+                    <option value="RANGO" selected>Rango personalizado</option>
+                  </select>
+                  <p class="app-campo__ayuda" id="ayuda-periodo-reporte">
+                    Se permiten períodos anteriores. El primer y último día del período quedan incluidos. La zona horaria institucional y los límites admitidos los aplica el backend.
+                  </p>
+                </div>
+
+                <div class="app-farmacia-reportes-fechas" id="grupo-fechas-reporte" role="group" aria-label="Rango de fechas del reporte">
+                  <div class="app-campo">
+                    <label class="app-campo__etiqueta" for="campo-fecha-inicio-reporte">Fecha inicial</label>
+                    <input
+                      type="date"
+                      id="campo-fecha-inicio-reporte"
+                      name="fechaInicio"
+                      class="app-campo__control"
+                      aria-describedby="ayuda-fechas-reporte"
+                    />
+                  </div>
+                  <div class="app-campo">
+                    <label class="app-campo__etiqueta" for="campo-fecha-fin-reporte">Fecha final</label>
+                    <input
+                      type="date"
+                      id="campo-fecha-fin-reporte"
+                      name="fechaFin"
+                      class="app-campo__control"
+                      aria-describedby="ayuda-fechas-reporte"
+                    />
+                  </div>
+                  <p class="app-campo__ayuda" id="ayuda-fechas-reporte">
+                    Ambas fechas son ingresables. Para día, semana o mes, el procedimiento ajusta los extremos sin desplazarlos automáticamente. No se limita la consulta a la fecha actual.
+                  </p>
+                </div>
+
+                <div class="app-campo" id="grupo-tipo-movimiento-reporte" data-app-reportes-tipos="MOVIMIENTOS_KARDEX,RECEPCIONES,DONACIONES,TRANSFERENCIAS_MAYOR_DETAL,CIERRE_MENSUAL">
+                  <label class="app-campo__etiqueta" for="campo-tipo-movimiento-reporte">Tipo de movimiento</label>
+                  <select
+                    id="campo-tipo-movimiento-reporte"
+                    name="tipoMovimiento"
+                    class="app-campo__control app-campo__control--select"
+                    aria-describedby="ayuda-tipo-movimiento-reporte"
+                  >
+                    <option value="">Todos los movimientos</option>
+                    <option value="ENTRADA">Entrada</option>
+                    <option value="SALIDA">Salida</option>
+                    <option value="TRANSFERENCIA">Transferencia Mayor → Detal</option>
+                    <option value="AJUSTE">Ajuste autorizado</option>
+                    <option value="CORRECCION">Corrección</option>
+                    <option value="ANULACION">Anulación registrada</option>
+                  </select>
+                  <p class="app-campo__ayuda" id="ayuda-tipo-movimiento-reporte">
+                    Las transferencias no se contabilizan como entradas externas; las donaciones conservan su registro independiente.
+                  </p>
+                </div>
+
+                <div class="app-campo" id="grupo-usuario-reporte" data-app-reportes-sensible="true">
+                  <label class="app-campo__etiqueta" for="campo-usuario-reporte">Usuario responsable</label>
+                  <input
+                    type="text"
+                    id="campo-usuario-reporte"
+                    name="usuario"
+                    class="app-campo__control"
+                    placeholder="Referencia autorizada del usuario"
+                    aria-describedby="ayuda-usuario-reporte"
+                  />
+                  <p class="app-campo__ayuda" id="ayuda-usuario-reporte">Se muestra sólo la referencia autorizada por permisos; no se exponen datos personales innecesarios.</p>
+                </div>
+
+                <div class="app-campo" id="grupo-estado-reporte">
+                  <label class="app-campo__etiqueta" for="campo-estado-reporte">Estado</label>
+                  <select
+                    id="campo-estado-reporte"
+                    name="estado"
+                    class="app-campo__control app-campo__control--select"
+                    aria-describedby="ayuda-estado-reporte"
+                  >
+                    <option value="">Todos los estados (según el backend)</option>
+                  </select>
+                  <p class="app-campo__ayuda" id="ayuda-estado-reporte">Las opciones reales se cargan desde el backend para el tipo de reporte seleccionado.</p>
+                </div>
+              </div>
+
+              <div class="app-farmacia-reportes-filtros-acciones">
+                <button
+                  type="button"
+                  id="btn-vista-previa-reporte"
+                  class="app-btn app-btn--secundario"
+                  data-app-reportes-requiere-backend="vista-previa"
+                  aria-controls="modal-vista-previa-reporte"
+                  aria-haspopup="dialog"
+                  hidden
+                  disabled
+                  aria-hidden="true"
+                >
+                  Vista previa
+                </button>
+                <button type="submit" id="btn-generar-reporte" class="app-btn app-btn--primario" aria-controls="area-resultados-reporte">
+                  Generar reporte
+                </button>
+                <button type="reset" id="btn-limpiar-reporte" class="app-btn app-btn--secundario">
+                  Limpiar filtros
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Exportación -->
+        <section class="app-farmacia-reportes-seccion" aria-labelledby="titulo-exportacion-reportes">
+          <div class="app-farmacia-reportes-seccion-cabecera">
+            <div class="app-farmacia-reportes-seccion-texto">
+              <h2 id="titulo-exportacion-reportes" class="app-farmacia-reportes-seccion-titulo">Exportación autorizada</h2>
+              <p class="app-farmacia-reportes-seccion-descripcion">
+                Los formatos se habilitan únicamente cuando el backend los implementa y autoriza para el reporte consultado. No se simulan exportaciones.
+              </p>
+            </div>
+          </div>
+          <div class="app-farmacia-reportes-seccion-cuerpo">
+            <div class="app-farmacia-reportes-exportacion" role="group" aria-label="Formatos de exportación">
+              <button
+                type="button"
+                id="btn-exportar-pdf"
+                class="app-btn app-btn--secundario"
+                data-app-reportes-formato="pdf"
+                aria-controls="area-resultados-reporte"
+                hidden
+                disabled
+                aria-hidden="true"
+              >
+                Exportar PDF
+              </button>
+              <button
+                type="button"
+                id="btn-exportar-excel"
+                class="app-btn app-btn--secundario"
+                data-app-reportes-formato="excel"
+                aria-controls="area-resultados-reporte"
+                hidden
+                disabled
+                aria-hidden="true"
+              >
+                Exportar Excel
+              </button>
+              <button
+                type="button"
+                id="btn-exportar-csv"
+                class="app-btn app-btn--secundario"
+                data-app-reportes-formato="csv"
+                aria-controls="area-resultados-reporte"
+                hidden
+                disabled
+                aria-hidden="true"
+              >
+                Exportar CSV
+              </button>
+              <p class="app-farmacia-reportes-nota" id="ayuda-exportacion-reportes">
+                La exportación respeta los filtros aplicados y el permiso del usuario. La vista previa se ofrece antes de exportar cuando el servicio lo admite.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Área de resultados -->
+        <section class="app-farmacia-reportes-seccion" aria-labelledby="titulo-resultados-reporte">
+          <div class="app-farmacia-reportes-seccion-cabecera">
+            <div class="app-farmacia-reportes-seccion-texto">
+              <h2 id="titulo-resultados-reporte" class="app-farmacia-reportes-seccion-titulo">Resultado del reporte</h2>
+              <p class="app-farmacia-reportes-seccion-descripcion">
+                Los valores, totales, fechas y paginación proceden del backend. Esta pantalla no calcula saldos ni interpreta registros parciales.
+              </p>
+            </div>
+          </div>
+          <div class="app-farmacia-reportes-seccion-cuerpo">
+            <div id="area-resultados-reporte" class="app-farmacia-reportes-resultados" role="status" aria-live="polite" aria-atomic="false">
+              <div class="app-farmacia-reportes-resultados-cabecera">
+                <dl class="app-farmacia-reportes-resultados-metadata" aria-label="Datos generales del reporte generado">
+                  <div class="app-farmacia-reportes-resultados-item">
+                    <dt class="app-farmacia-reportes-resultados-etiqueta">Título</dt>
+                    <dd class="app-farmacia-reportes-resultados-valor" id="reporte-titulo">—</dd>
+                  </div>
+                  <div class="app-farmacia-reportes-resultados-item">
+                    <dt class="app-farmacia-reportes-resultados-etiqueta">Tipo de reporte</dt>
+                    <dd class="app-farmacia-reportes-resultados-valor" id="reporte-tipo">—</dd>
+                  </div>
+                  <div class="app-farmacia-reportes-resultados-item">
+                    <dt class="app-farmacia-reportes-resultados-etiqueta">Período consultado</dt>
+                    <dd class="app-farmacia-reportes-resultados-valor" id="reporte-periodo">—</dd>
+                  </div>
+                  <div class="app-farmacia-reportes-resultados-item">
+                    <dt class="app-farmacia-reportes-resultados-etiqueta">Fecha de generación</dt>
+                    <dd class="app-farmacia-reportes-resultados-valor" id="reporte-fecha-generacion">—</dd>
+                  </div>
+                  <div class="app-farmacia-reportes-resultados-item app-farmacia-reportes-resultados-item--amplio">
+                    <dt class="app-farmacia-reportes-resultados-etiqueta">Parámetros utilizados</dt>
+                    <dd class="app-farmacia-reportes-resultados-valor" id="reporte-parametros">—</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div id="resumen-reporte" class="app-farmacia-reportes-resumen" role="status" aria-live="polite" aria-label="Resumen estadístico del reporte">
+                <p class="app-farmacia-reportes-nota">El resumen se mostrará cuando el backend devuelva el reporte solicitado.</p>
+              </div>
+
+              <div class="app-farmacia-reportes-tabla-marco" tabindex="0" aria-label="Tabla de resultados del reporte con desplazamiento horizontal">
+                <table class="app-tabla app-tabla--amplia app-farmacia-reportes-tabla" id="tabla-resultados-reporte">
+                  <caption class="app-tabla__titulo app-tabla__titulo--oculto">Resultados del reporte de Farmacia</caption>
+                  <thead class="app-tabla__encabezado" id="encabezado-resultados-reporte">
+                    <tr class="app-tabla__fila">
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Concepto</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Detalle</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Cantidad</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Responsable</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody class="app-tabla__cuerpo">
+                    <tr class="app-tabla__fila">
+                      <td colspan="6" class="app-tabla__celda app-tabla__celda--estado">
+                        <div class="app-tabla__estado-vacio">
+                          <p class="app-tabla__estado-vacio-titulo">No hay reporte generado</p>
+                          <p class="app-tabla__estado-vacio-texto">Seleccione un tipo de reporte, ajuste los filtros y consulte los registros reales del sistema.</p>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="app-farmacia-reportes-tabla-desplazamiento">
+                <span aria-hidden="true">↔</span> Desplácese horizontalmente para ver todas las columnas del resultado.
+              </p>
+
+              <div id="totales-reporte" class="app-farmacia-reportes-totales" role="status" aria-live="polite" aria-label="Totales del reporte">
+                <p class="app-farmacia-reportes-nota">Los totales se mostrarán cuando el backend los proporcione para el reporte consultado.</p>
+              </div>
+              <div id="paginacion-reporte" class="app-farmacia-reportes-paginacion" aria-label="Paginación de resultados" aria-live="polite"></div>
+
+              <p class="app-farmacia-reportes-nota">
+                En cierres mensuales, la existencia final de un período es el inventario inicial del siguiente. No se presentan dos cantidades independientes para el mismo saldo.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Historial de reportes generados -->
+        <section
+          id="seccion-historial-reportes"
+          class="app-farmacia-reportes-seccion"
+          aria-labelledby="titulo-historial-reportes"
+          data-app-reportes-requiere-backend="historial"
+          hidden
+          aria-hidden="true"
+        >
+          <div class="app-farmacia-reportes-seccion-cabecera">
+            <div class="app-farmacia-reportes-seccion-texto">
+              <h2 id="titulo-historial-reportes" class="app-farmacia-reportes-seccion-titulo">Historial de reportes generados</h2>
+              <p class="app-farmacia-reportes-seccion-descripcion">
+                Esta sección se habilita únicamente cuando el backend proporciona la funcionalidad. Las acciones de consulta o descarga se muestran sólo si están autorizadas.
+              </p>
+            </div>
+          </div>
+          <div class="app-farmacia-reportes-seccion-cuerpo">
+            <div class="app-farmacia-reportes-tabla-marco" tabindex="0" aria-label="Tabla de historial de reportes con desplazamiento horizontal">
+              <table class="app-tabla app-tabla--amplia app-farmacia-reportes-tabla" id="tabla-historial-reportes">
+                <caption class="app-tabla__titulo app-tabla__titulo--oculto">Historial de reportes generados por Farmacia</caption>
+                <thead class="app-tabla__encabezado">
+                  <tr class="app-tabla__fila">
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Identificador</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Tipo de reporte</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Período</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha de generación</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Usuario</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Formato</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Estado</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--acciones">Acción</th>
+                  </tr>
+                </thead>
+                <tbody class="app-tabla__cuerpo">
+                  <tr class="app-tabla__fila">
+                    <td colspan="8" class="app-tabla__celda app-tabla__celda--estado">
+                      <div class="app-tabla__estado-vacio">
+                        <p class="app-tabla__estado-vacio-titulo">Historial no disponible</p>
+                        <p class="app-tabla__estado-vacio-texto">El historial se mostrará cuando el backend informe los reportes generados autorizados.</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="app-farmacia-reportes-tabla-desplazamiento">
+              <span aria-hidden="true">↔</span> Desplácese horizontalmente para ver todas las columnas del historial.
+            </p>
+            <div id="paginacion-historial-reportes" class="app-farmacia-reportes-paginacion" aria-label="Paginación del historial" aria-live="polite"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Modal de vista previa del reporte -->
+    <div id="modal-vista-previa-reporte" class="app-modal" hidden aria-hidden="true">
+      <div class="app-modal__dialogo app-modal__dialogo--lg" role="dialog" aria-modal="true" aria-labelledby="modal-vista-previa-titulo" aria-describedby="modal-vista-previa-descripcion">
+        <div class="app-modal__encabezado">
+          <div>
+            <h2 id="modal-vista-previa-titulo" class="app-modal__titulo">Vista previa del reporte</h2>
+            <p id="modal-vista-previa-descripcion" class="app-modal__descripcion">
+              Información autorizada del reporte consultado. La vista previa no modifica registros ni genera una exportación por sí sola.
+            </p>
+          </div>
+          <button type="button" class="app-modal__cerrar" id="modal-vista-previa-cerrar" aria-label="Cerrar vista previa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="app-modal__cuerpo">
+          <p id="modal-vista-previa-estado-carga" class="app-farmacia-reportes-modal-estado" role="status" aria-live="polite"></p>
+          <div id="vista-previa-reporte-contenido" class="app-farmacia-reportes-vista-previa" aria-live="polite">
+            <p class="app-farmacia-reportes-nota">La vista previa se mostrará cuando el backend la proporcione para el reporte consultado.</p>
+          </div>
+        </div>
+        <div class="app-modal__pie">
+          <div class="app-modal__acciones">
+            <button type="button" id="modal-vista-previa-aceptar" class="app-btn app-btn--primario">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="reportes.js"></script>
+  </body>
+</html>

@@ -1,0 +1,1342 @@
+/**
+ * ============================================================================
+ * SISTEMA INSTITUCIONAL DE INVENTARIO HOSPITALARIO
+ * Archivo: Frontend/Almacen/Entradas_F15/entradas.css
+ * ----------------------------------------------------------------------------
+ * Estilos específicos de la pantalla Entradas F-15 de Almacén.
+ *
+ * Esta hoja NO redefine la paleta institucional ni los componentes compartidos.
+ * Trabaja sobre los tokens de ../../Compartidos/CSS/base.css y reutiliza
+ * componentes.css, formularios.css y tablas.css. Sólo ajusta la distribución y
+ * los estados propios del formulario F-15, la etiqueta por lote y su impresión.
+ *
+ * CONTENIDO
+ *   1. Alcance y estructura
+ *   2. Encabezado Almacén / Entradas F-15
+ *   3. Avisos, mensajes y tarjetas de resumen
+ *   4. Estructura principal y panel lateral
+ *   5. Secciones del formulario F-15
+ *   6. Selectores buscables e insumo nuevo
+ *   7. Campos de lote, fechas, cantidades y documentos
+ *   8. Código de barras y vista previa de etiqueta
+ *   9. Tabla de lotes e historial de entradas
+ *  10. Filtros del historial
+ *  11. Detalle, confirmación e indicadores de estado
+ *  12. Accesibilidad, contraste y movimiento reducido
+ *  13. Ajustes adaptables
+ *  14. Impresión de la etiqueta del lote
+ *
+ * NOMENCLATURA
+ *   Todas las clases propias comienzan con app-almacen-entradas-. Los ajustes
+ *   a componentes compartidos siempre se colocan dentro de un contenedor con
+ *   ese prefijo. No se usan selectores globales.
+ * ============================================================================
+ */
+
+/* ============================================================================
+   1. ALCANCE Y ESTRUCTURA
+   ============================================================================ */
+
+.app-almacen-entradas-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  min-width: 0;
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+}
+
+.app-almacen-entradas-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  width: 100%;
+  max-width: var(--ancho-contenedor);
+  min-width: 0;
+  margin-inline: auto;
+  padding: var(--espacio-pagina);
+}
+
+/* Los elementos ocultos por permisos o por ausencia de confirmación deben
+   permanecer ocultos aunque un componente compartido defina display propio. */
+.app-almacen-entradas-pagina [hidden] {
+  display: none !important;
+}
+
+/* ============================================================================
+   2. ENCABEZADO ALMACÉN / ENTRADAS F-15
+   ============================================================================ */
+
+.app-almacen-entradas-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+  min-width: 0;
+  padding: clamp(var(--espacio-4), 3vw, var(--espacio-6));
+  background:
+    linear-gradient(135deg, var(--color-primario-suave) 0%, transparent 58%),
+    var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-xl);
+  box-shadow: var(--sombra-sm);
+}
+
+.app-almacen-entradas-encabezado-texto {
+  flex: 1 1 34rem;
+  min-width: 0;
+}
+
+.app-almacen-entradas-identidad {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-4);
+  min-width: 0;
+}
+
+.app-almacen-entradas-identidad-icono {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 3.25rem;
+  height: 3.25rem;
+  color: var(--color-texto-inverso);
+  background: linear-gradient(145deg, var(--color-primario) 0%, var(--color-secundario) 100%);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-md);
+}
+
+.app-almacen-entradas-identidad-icono > svg,
+.app-almacen-entradas-identidad-icono > img {
+  width: var(--tamano-icono-lg);
+  height: var(--tamano-icono-lg);
+}
+
+.app-almacen-entradas-identidad-copia {
+  min-width: 0;
+}
+
+.app-almacen-entradas-modulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: 0 0 var(--espacio-1);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-negrita);
+  line-height: 1.4;
+  color: var(--color-info-texto);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio);
+}
+
+.app-almacen-entradas-modulo::before {
+  content: "";
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  background-color: var(--color-primario);
+  border-radius: var(--radio-completo);
+}
+
+.app-almacen-entradas-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-h2);
+  font-weight: var(--peso-negrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  letter-spacing: var(--espaciado-letras-titulos);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-entradas-descripcion {
+  max-width: var(--ancho-lectura);
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-entradas-ruta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  margin-block-start: var(--espacio-3);
+  padding: 0.3rem 0.7rem;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-completo);
+  box-shadow: var(--sombra-xs);
+}
+
+.app-almacen-entradas-ruta-modulo {
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-entradas-ruta-separador {
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-entradas-ruta-vista {
+  font-weight: var(--peso-negrita);
+  color: var(--color-primario);
+}
+
+.app-almacen-entradas-encabezado-acciones {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+}
+
+.app-almacen-entradas-encabezado-acciones .app-btn {
+  min-height: var(--altura-control-compacto);
+}
+
+/* ============================================================================
+   3. AVISOS, MENSAJES Y TARJETAS DE RESUMEN
+   ============================================================================ */
+
+.app-almacen-entradas-ambito {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+  min-width: 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  color: var(--color-info-texto);
+  background-color: var(--color-info-fondo);
+  border: 1px solid var(--color-info-borde);
+  border-inline-start-width: 4px;
+  border-inline-start-color: var(--color-info);
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-entradas-ambito-icono {
+  flex: 0 0 auto;
+  width: var(--tamano-icono);
+  height: var(--tamano-icono);
+  margin-block-start: 0.1rem;
+}
+
+.app-almacen-entradas-ambito-icono > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.app-almacen-entradas-ambito-texto {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+}
+
+.app-almacen-entradas-ambito-etiqueta {
+  font-weight: var(--peso-negrita);
+  color: var(--color-info-texto);
+}
+
+.app-almacen-entradas-seguridad {
+  margin: 0;
+  padding-inline: var(--espacio-1);
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+  border-inline-start: 2px solid var(--color-borde);
+}
+
+.app-almacen-entradas-mensaje-contenedor {
+  display: grid;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.app-almacen-entradas-mensaje-contenedor:empty {
+  display: none;
+}
+
+.app-almacen-entradas-resumen {
+  min-width: 0;
+  padding: clamp(var(--espacio-4), 2.5vw, var(--espacio-6));
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-xs);
+}
+
+.app-almacen-entradas-resumen-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  min-width: 0;
+  margin-block-end: var(--espacio-4);
+}
+
+.app-almacen-entradas-resumen-texto {
+  flex: 1 1 26rem;
+  min-width: 0;
+}
+
+.app-almacen-entradas-resumen-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-h3);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  letter-spacing: var(--espaciado-letras-titulos);
+}
+
+.app-almacen-entradas-resumen-nota,
+.app-almacen-entradas-resumen-nota-pie {
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-entradas-resumen-nota-pie {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-entradas-resumen-actualizado {
+  flex: 0 1 auto;
+  margin: 0;
+  padding: var(--espacio-1) var(--espacio-3);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto-tenue);
+  background-color: var(--color-fondo-secundario);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-completo);
+}
+
+.app-almacen-entradas-estadisticas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: var(--espacio-3);
+  align-items: stretch;
+}
+
+.app-almacen-entradas-tarjeta {
+  min-width: 0;
+  border-inline-start-width: 3px;
+  border-inline-start-style: solid;
+  border-inline-start-color: var(--color-primario);
+}
+
+.app-almacen-entradas-tarjeta:nth-child(2) {
+  border-inline-start-color: var(--color-info);
+}
+
+.app-almacen-entradas-tarjeta:nth-child(3) {
+  border-inline-start-color: var(--color-exito);
+}
+
+.app-almacen-entradas-tarjeta:nth-child(4) {
+  border-inline-start-color: var(--verde-500);
+}
+
+.app-almacen-entradas-tarjeta:nth-child(5) {
+  border-inline-start-color: var(--ambar-500);
+}
+
+.app-almacen-entradas-tarjeta:nth-child(6) {
+  border-inline-start-color: var(--color-exito);
+}
+
+.app-almacen-entradas-tarjeta:nth-child(7) {
+  border-inline-start-color: var(--color-advertencia);
+}
+
+.app-almacen-entradas-tarjeta-detalle {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+/* ============================================================================
+   4. ESTRUCTURA PRINCIPAL Y PANEL LATERAL
+   ============================================================================ */
+
+.app-almacen-entradas-disposicion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-5);
+  align-items: start;
+  min-width: 0;
+}
+
+.app-almacen-entradas-principal,
+.app-almacen-entradas-lateral {
+  display: grid;
+  gap: var(--espacio-5);
+  align-content: start;
+  min-width: 0;
+}
+
+/* ============================================================================
+   5. SECCIONES DEL FORMULARIO F-15
+   ============================================================================ */
+
+.app-almacen-entradas-seccion,
+.app-almacen-entradas-detalle {
+  min-width: 0;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-xs);
+}
+
+.app-almacen-entradas-seccion {
+  padding: clamp(var(--espacio-4), 2.5vw, var(--espacio-6));
+}
+
+.app-almacen-entradas-seccion-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  min-width: 0;
+  margin-block-end: var(--espacio-4);
+}
+
+.app-almacen-entradas-seccion-texto {
+  flex: 1 1 26rem;
+  min-width: 0;
+}
+
+.app-almacen-entradas-seccion-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-h3);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  letter-spacing: var(--espaciado-letras-titulos);
+}
+
+.app-almacen-entradas-seccion-descripcion {
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-entradas-seccion-acciones {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+}
+
+.app-almacen-entradas-seccion-cuerpo {
+  min-width: 0;
+}
+
+.app-almacen-entradas-seccion-cuerpo--sin-relleno {
+  margin-inline: calc(-1 * clamp(var(--espacio-4), 2.5vw, var(--espacio-6)));
+  margin-block-end: calc(-1 * clamp(var(--espacio-4), 2.5vw, var(--espacio-6)));
+  padding-inline: clamp(var(--espacio-4), 2.5vw, var(--espacio-6));
+}
+
+.app-almacen-entradas-seccion-pie {
+  margin-block-start: var(--espacio-3);
+  padding-block-start: var(--espacio-3);
+  border-block-start: 1px solid var(--color-borde-suave);
+}
+
+.app-almacen-entradas-nota {
+  margin: var(--espacio-3) 0 0;
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-entradas-principal .app-formulario__seccion {
+  margin-block-start: var(--espacio-4);
+}
+
+.app-almacen-entradas-principal .app-formulario__seccion:first-child {
+  margin-block-start: 0;
+}
+
+.app-almacen-entradas-principal .app-formulario__acciones {
+  margin-block-start: var(--espacio-5);
+}
+
+.app-almacen-entradas-principal .app-formulario__nota-pie {
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-entradas-principal .app-campo__control--solo-lectura {
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   6. SELECTORES BUSCABLES E INSUMO NUEVO
+   ----------------------------------------------------------------------------
+   El componente .app-lista-buscable no define estilos en la carpeta compartida.
+   Se ajusta aquí únicamente dentro del contenedor con prefijo de esta pantalla,
+   sin crear un componente nuevo ni duplicar estilos globales.
+   ============================================================================ */
+
+.app-almacen-entradas-lista-buscable {
+  position: relative;
+  min-width: 0;
+}
+
+.app-almacen-entradas-lista-buscable .app-lista-buscable__wrapper {
+  position: relative;
+  min-width: 0;
+}
+
+.app-almacen-entradas-lista-buscable .app-lista-buscable__fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--espacio-1);
+  min-width: 0;
+}
+
+.app-almacen-entradas-lista-buscable .app-lista-buscable__input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--altura-control);
+  padding: var(--espacio-2) var(--espacio-3);
+  font-family: var(--fuente-base);
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto);
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  transition: border-color var(--transicion-rapida), box-shadow var(--transicion-rapida);
+}
+
+.app-almacen-entradas-lista-buscable .app-lista-buscable__input::placeholder {
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-entradas-lista-buscable .app-lista-buscable__input:focus-visible,
+.app-almacen-entradas-lista-buscable .app-lista-buscable__toggle:focus-visible,
+.app-almacen-entradas-lista-buscable .app-lista-buscable__lista:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--desplazamiento-foco);
+}
+
+.app-almacen-entradas-lista-buscable .app-lista-buscable__toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: var(--altura-control);
+  min-height: var(--altura-control);
+  padding: 0 var(--espacio-2);
+  color: var(--color-texto-secundario);
+  background-color: var(--color-fondo-secundario);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+}
+
+.app-almacen-entradas-lista-buscable .app-lista-buscable__toggle:hover {
+  color: var(--color-primario);
+  background-color: var(--color-primario-suave);
+  border-color: var(--color-primario-borde);
+}
+
+.app-almacen-entradas-lista-buscable .app-lista-buscable__lista {
+  position: absolute;
+  z-index: var(--z-menu);
+  inset-block-start: calc(100% + 0.2rem);
+  inset-inline: 0;
+  max-height: 20rem;
+  margin: 0;
+  padding: var(--espacio-1);
+  overflow: auto;
+  list-style: none;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-lg);
+}
+
+.app-almacen-entradas-lista-buscable .app-lista-buscable__lista.is-hidden {
+  display: none;
+}
+
+.app-almacen-entradas-lista-buscable .app-lista-buscable__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  color: var(--color-texto);
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+}
+
+.app-almacen-entradas-lista-buscable .app-lista-buscable__item:hover,
+.app-almacen-entradas-lista-buscable .app-lista-buscable__item.is-focus {
+  background-color: var(--color-fondo-secundario);
+}
+
+.app-almacen-entradas-lista-buscable .app-lista-buscable__item.is-selected {
+  color: var(--color-primario);
+  background-color: var(--color-primario-suave);
+}
+
+.app-almacen-entradas-lista-buscable .app-lista-buscable__titulo {
+  min-width: 0;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-entradas-lista-buscable .app-lista-buscable__codigo,
+.app-almacen-entradas-lista-buscable .app-lista-buscable__detalle {
+  min-width: 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-entradas-lista-buscable .app-lista-buscable__codigo {
+  font-family: var(--fuente-monoespaciada);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-entradas-lista-buscable .app-lista-buscable__vacio,
+.app-almacen-entradas-lista-buscable .app-lista-buscable__estado {
+  min-width: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-entradas-lista-buscable .app-lista-buscable__vacio {
+  text-align: center;
+}
+
+.app-almacen-entradas-lista-buscable.is-loading .app-lista-buscable__input {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-primario-suave) 50%,
+    transparent 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.app-almacen-entradas-lista-buscable .app-lista-buscable__estado.is-error {
+  color: var(--color-error-texto);
+}
+
+.app-almacen-entradas-lista-buscable.is-error .app-lista-buscable__input {
+  border-color: var(--color-error-borde);
+  background-color: var(--color-error-fondo);
+}
+
+.app-almacen-entradas-lista-buscable.is-disabled .app-lista-buscable__input,
+.app-almacen-entradas-lista-buscable.is-disabled .app-lista-buscable__toggle {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  cursor: not-allowed;
+}
+
+.app-almacen-entradas-principal .app-campo__accion .app-btn {
+  min-height: var(--altura-control);
+  white-space: nowrap;
+}
+
+.app-almacen-entradas-principal .app-campo__accion .app-btn:disabled,
+.app-almacen-entradas-principal .app-campo__accion .app-btn[aria-disabled="true"] {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ============================================================================
+   7. CAMPOS DE LOTE, FECHAS, CANTIDADES Y DOCUMENTOS
+   ============================================================================ */
+
+.app-almacen-entradas-principal input[type="date"],
+.app-almacen-entradas-principal input[inputmode="numeric"] {
+  font-variant-numeric: tabular-nums;
+}
+
+.app-almacen-entradas-principal input[type="date"] {
+  min-width: 0;
+}
+
+.app-almacen-entradas-principal .app-campo__ayuda {
+  display: block;
+  font-size: var(--texto-xs);
+  line-height: 1.45;
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-entradas-principal .app-campo__mensaje:not(:empty) {
+  display: block;
+  margin-block-start: var(--espacio-1);
+  padding: var(--espacio-1) var(--espacio-2);
+  font-size: var(--texto-xs);
+  color: var(--color-error-texto);
+  background-color: var(--color-error-fondo);
+  border: 1px solid var(--color-error-borde);
+  border-radius: var(--radio-sm);
+}
+
+.app-almacen-entradas-principal [data-app-procedencia-donacion="true"] .app-formulario__seccion-encabezado {
+  border-inline-start: 3px solid var(--color-info);
+  padding-inline-start: var(--espacio-3);
+}
+
+/* ============================================================================
+   8. CÓDIGO DE BARRAS Y VISTA PREVIA DE ETIQUETA
+   ----------------------------------------------------------------------------
+   CSS no dibuja ni genera códigos de barras. Sólo reserva espacio, ordena los
+   datos y prepara la salida impresa de la etiqueta confirmada por el backend.
+   ============================================================================ */
+
+.app-almacen-entradas-seccion#seccion-codigo-barras {
+  border-inline-start-width: 3px;
+  border-inline-start-style: solid;
+  border-inline-start-color: var(--color-info);
+}
+
+.app-almacen-entradas-seccion#seccion-codigo-barras .app-codigo-barras {
+  min-width: 0;
+  background-color: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-entradas-seccion#seccion-codigo-barras .app-codigo-barras__imagen-envoltura {
+  min-height: 4.5rem;
+  padding: var(--espacio-3);
+  background-color: var(--color-superficie);
+}
+
+.app-almacen-entradas-seccion#seccion-codigo-barras .app-codigo-barras__imagen {
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.app-almacen-entradas-seccion#seccion-codigo-barras .app-codigo-barras__valor {
+  margin: 0 0 var(--espacio-2);
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  color: var(--color-texto);
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-entradas-etiqueta {
+  min-width: 0;
+  margin-block-start: var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-4);
+  background-color: var(--color-superficie);
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-entradas-etiqueta-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--espacio-2) var(--espacio-4);
+  min-width: 0;
+  margin: 0;
+}
+
+.app-almacen-entradas-etiqueta-item {
+  min-width: 0;
+  padding-block-end: var(--espacio-1);
+  border-block-end: 1px solid var(--color-borde-suave);
+}
+
+.app-almacen-entradas-etiqueta-item dt {
+  margin: 0;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio);
+}
+
+.app-almacen-entradas-etiqueta-item dd {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-entradas-etiqueta-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin-block-start: var(--espacio-3);
+}
+
+.app-almacen-entradas-etiqueta-acciones .app-btn:disabled,
+.app-almacen-entradas-etiqueta-acciones .app-btn[aria-disabled="true"] {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ============================================================================
+   9. TABLA DE LOTES E HISTORIAL DE ENTRADAS
+   ============================================================================ */
+
+.app-almacen-entradas-tabla-marco {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.app-almacen-entradas-tabla {
+  width: 100%;
+  min-width: 62rem;
+}
+
+.app-almacen-entradas-tabla .app-tabla__celda--numero {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.app-almacen-entradas-tabla .app-tabla__celda--estado-vacio,
+.app-almacen-entradas-tabla .app-tabla__estado-vacio {
+  min-width: 18rem;
+}
+
+.app-almacen-entradas-tabla-desplazamiento {
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-entradas-tabla-desplazamiento-icono {
+  margin-inline-end: var(--espacio-1);
+  font-size: var(--texto-sm);
+}
+
+.app-almacen-entradas-tabla-marco:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--desplazamiento-foco);
+}
+
+.app-almacen-entradas-tabla-marco::-webkit-scrollbar {
+  height: 0.55rem;
+}
+
+.app-almacen-entradas-tabla-marco::-webkit-scrollbar-track {
+  background-color: var(--color-fondo-secundario);
+}
+
+.app-almacen-entradas-tabla-marco::-webkit-scrollbar-thumb {
+  background-color: var(--color-borde);
+  border-radius: var(--radio-completo);
+}
+
+/* ============================================================================
+   10. FILTROS DEL HISTORIAL
+   ============================================================================ */
+
+.app-almacen-entradas-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--espacio-3) var(--espacio-4);
+  align-items: start;
+  min-width: 0;
+  padding: var(--espacio-4);
+  background-color: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-entradas-filtro-busqueda {
+  grid-column: 1 / -1;
+}
+
+.app-almacen-entradas-filtro-fechas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--espacio-3);
+  align-items: start;
+  min-width: 0;
+  padding: var(--espacio-3);
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-sm);
+}
+
+.app-almacen-entradas-filtro-fechas .app-campo__ayuda {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-entradas-filtros .app-campo__ayuda {
+  display: block;
+  margin-block-start: var(--espacio-1);
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-entradas-filtros-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espacio-2);
+  grid-column: 1 / -1;
+}
+
+/* ============================================================================
+   11. DETALLE, CONFIRMACIÓN E INDICADORES DE ESTADO
+   ============================================================================ */
+
+.app-almacen-entradas-detalle-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  min-width: 0;
+  padding: var(--espacio-4);
+  border-block-end: 1px solid var(--color-borde-suave);
+}
+
+.app-almacen-entradas-detalle-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-h4);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  letter-spacing: var(--espaciado-letras-titulos);
+}
+
+.app-almacen-entradas-detalle-subtitulo {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-entradas-detalle-cuerpo {
+  min-width: 0;
+  padding: var(--espacio-4);
+}
+
+.app-almacen-entradas-resumen-lista {
+  display: grid;
+  gap: var(--espacio-2);
+  min-width: 0;
+  margin: 0;
+}
+
+.app-almacen-entradas-resumen-item {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+  padding-block-end: var(--espacio-2);
+  border-block-end: 1px dashed var(--color-borde-suave);
+}
+
+.app-almacen-entradas-resumen-item:last-child {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+.app-almacen-entradas-resumen-item dt {
+  margin: 0;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-entradas-resumen-item dd {
+  margin: 0;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+#modal-detalle-entrada .app-almacen-entradas-resumen-lista {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--espacio-3) var(--espacio-4);
+}
+
+#modal-detalle-entrada .app-almacen-entradas-modal-estado {
+  min-height: 1.25rem;
+  margin: var(--espacio-3) 0 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+/* Los nombres de estado se aplican sólo cuando el backend informa ese valor
+   mediante data-app-estado; no se crean estados nuevos en la interfaz. */
+.app-almacen-entradas-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  max-width: 100%;
+  padding: 0.2rem 0.55rem;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  color: var(--color-texto-secundario);
+  background-color: var(--color-fondo-secundario);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-completo);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-entradas-estado::before {
+  content: "•";
+  flex: 0 0 auto;
+  font-family: var(--fuente-base);
+  font-weight: var(--peso-negrita);
+  line-height: 1;
+}
+
+.app-almacen-entradas-pagina [data-app-estado="EN_PROCESO"],
+.app-almacen-entradas-pagina [data-app-estado="PENDIENTE_DE_REVISION"] {
+  color: var(--color-advertencia-texto);
+  background-color: var(--color-advertencia-fondo);
+  border-color: var(--color-advertencia-borde);
+  border-style: dashed;
+}
+
+.app-almacen-entradas-pagina [data-app-estado="EN_PROCESO"]::before,
+.app-almacen-entradas-pagina [data-app-estado="PENDIENTE_DE_REVISION"]::before {
+  content: "◷";
+}
+
+.app-almacen-entradas-pagina [data-app-estado="CONFIRMADO"] {
+  color: var(--color-exito-texto);
+  background-color: var(--color-exito-fondo);
+  border-color: var(--color-exito-borde);
+}
+
+.app-almacen-entradas-pagina [data-app-estado="CONFIRMADO"]::before {
+  content: "●";
+}
+
+.app-almacen-entradas-pagina [data-app-estado="ANULADO"] {
+  color: var(--color-texto-tenue);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  border-style: dotted;
+}
+
+.app-almacen-entradas-pagina [data-app-estado="ANULADO"]::before {
+  content: "○";
+}
+
+.app-almacen-entradas-pagina [data-app-estado="FALLIDO"] {
+  color: var(--color-error-texto);
+  background-color: var(--color-error-fondo);
+  border-color: var(--color-error-borde);
+  border-style: double;
+  border-width: 2px;
+}
+
+.app-almacen-entradas-pagina [data-app-estado="FALLIDO"]::before {
+  content: "✕";
+}
+
+/* ============================================================================
+   12. ACCESIBILIDAD, CONTRASTE Y MOVIMIENTO REDUCIDO
+   ============================================================================ */
+
+.app-almacen-entradas-encabezado-acciones .app-btn:focus-visible,
+.app-almacen-entradas-seccion-acciones .app-btn:focus-visible,
+.app-almacen-entradas-filtros-acciones .app-btn:focus-visible,
+.app-almacen-entradas-etiqueta-acciones .app-btn:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--desplazamiento-foco);
+}
+
+.app-almacen-entradas-encabezado-acciones .app-btn[aria-disabled="true"],
+.app-almacen-entradas-seccion-acciones .app-btn[aria-disabled="true"],
+.app-almacen-entradas-filtros-acciones .app-btn[aria-disabled="true"] {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+@media (prefers-contrast: more) {
+  .app-almacen-entradas-resumen,
+  .app-almacen-entradas-seccion,
+  .app-almacen-entradas-detalle,
+  .app-almacen-entradas-etiqueta,
+  .app-almacen-entradas-filtro-fechas {
+    border-color: var(--color-borde-fuerte);
+  }
+
+  .app-almacen-entradas-estado {
+    border-width: 2px;
+  }
+
+  .app-almacen-entradas-lista-buscable .app-lista-buscable__input,
+  .app-almacen-entradas-lista-buscable .app-lista-buscable__toggle {
+    border-color: var(--color-borde-fuerte);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-almacen-entradas-pagina .app-btn,
+  .app-almacen-entradas-pagina .app-tabla__celda,
+  .app-almacen-entradas-lista-buscable .app-lista-buscable__input {
+    transition: none !important;
+  }
+}
+
+/* ============================================================================
+   13. AJUSTES ADAPTABLES
+   ============================================================================ */
+
+@media (min-width: 1200px) {
+  .app-almacen-entradas-disposicion {
+    grid-template-columns: minmax(0, 1fr) var(--ancho-panel);
+  }
+}
+
+@media (max-width: 960px) {
+  .app-almacen-entradas-encabezado {
+    padding: var(--espacio-4);
+  }
+
+  .app-almacen-entradas-encabezado-acciones {
+    justify-content: flex-start;
+  }
+
+  .app-almacen-entradas-filtros {
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .app-almacen-entradas-contenido {
+    gap: var(--espacio-4);
+  }
+
+  .app-almacen-entradas-identidad {
+    gap: var(--espacio-3);
+  }
+
+  .app-almacen-entradas-identidad-icono {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .app-almacen-entradas-estadisticas {
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  }
+
+  .app-almacen-entradas-seccion-cuerpo--sin-relleno {
+    margin-inline: calc(-1 * var(--espacio-4));
+    padding-inline: var(--espacio-4);
+  }
+
+  .app-almacen-entradas-seccion#seccion-codigo-barras .app-codigo-barras {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 520px) {
+  .app-almacen-entradas-encabezado-acciones,
+  .app-almacen-entradas-seccion-acciones,
+  .app-almacen-entradas-filtros-acciones,
+  .app-almacen-entradas-etiqueta-acciones {
+    width: 100%;
+  }
+
+  .app-almacen-entradas-encabezado-acciones .app-btn,
+  .app-almacen-entradas-seccion-acciones .app-btn,
+  .app-almacen-entradas-filtros-acciones .app-btn,
+  .app-almacen-entradas-etiqueta-acciones .app-btn {
+    flex: 1 1 100%;
+  }
+
+  .app-almacen-entradas-estadisticas,
+  .app-almacen-entradas-filtros,
+  .app-almacen-entradas-filtro-fechas,
+  .app-almacen-entradas-etiqueta-lista,
+  .app-almacen-entradas-resumen-lista {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-almacen-entradas-tabla-marco {
+    border: 1px solid var(--color-borde-suave);
+  }
+}
+
+/* ============================================================================
+   14. IMPRESIÓN DE LA ETIQUETA DEL LOTE
+   ----------------------------------------------------------------------------
+   Sólo se imprime la etiqueta confirmada. No se genera ni se transforma un
+   código de barras mediante CSS: se representa el identificador registrado por
+   el backend o la imagen que él proporcione.
+   ============================================================================ */
+
+@media print {
+  @page {
+    size: auto;
+    margin: 12mm;
+  }
+
+  .app-almacen-entradas-contenido {
+    max-width: none;
+    gap: 0;
+    padding: 0;
+  }
+
+  .app-almacen-entradas-pagina {
+    gap: 0;
+    background-color: var(--color-superficie);
+  }
+
+  .app-almacen-entradas-contenido > .app-almacen-entradas-encabezado,
+  .app-almacen-entradas-contenido > .app-almacen-entradas-ambito,
+  .app-almacen-entradas-contenido > .app-almacen-entradas-seguridad,
+  .app-almacen-entradas-contenido > .app-almacen-entradas-mensajes,
+  .app-almacen-entradas-contenido > .app-almacen-entradas-resumen,
+  .app-almacen-entradas-contenido > .app-almacen-entradas-seccion,
+  .app-almacen-entradas-disposicion > .app-almacen-entradas-lateral,
+  .app-almacen-entradas-principal > .app-almacen-entradas-seccion:not(#seccion-codigo-barras),
+  #modal-detalle-entrada {
+    display: none !important;
+  }
+
+  .app-almacen-entradas-seccion#seccion-codigo-barras {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .app-almacen-entradas-seccion#seccion-codigo-barras .app-almacen-entradas-seccion-cabecera,
+  .app-almacen-entradas-seccion#seccion-codigo-barras .app-almacen-entradas-nota,
+  .app-almacen-entradas-seccion#seccion-codigo-barras .app-almacen-entradas-etiqueta-acciones {
+    display: none !important;
+  }
+
+  .app-almacen-entradas-seccion#seccion-codigo-barras .app-almacen-entradas-seccion-cuerpo {
+    margin: 0;
+    padding: 0;
+  }
+
+  .app-almacen-entradas-seccion#seccion-codigo-barras .app-codigo-barras,
+  .app-almacen-entradas-etiqueta {
+    color: var(--color-texto);
+    background-color: var(--color-superficie);
+    border: 2px solid var(--color-texto);
+    border-radius: 0;
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .app-almacen-entradas-seccion#seccion-codigo-barras .app-codigo-barras {
+    align-items: center;
+    flex-direction: row;
+    gap: 4mm;
+    padding: 3mm;
+  }
+
+  .app-almacen-entradas-seccion#seccion-codigo-barras .app-codigo-barras__imagen-envoltura {
+    min-height: 16mm;
+    padding: 2mm;
+    border: 0;
+  }
+
+  .app-almacen-entradas-seccion#seccion-codigo-barras .app-codigo-barras__imagen {
+    max-width: 90mm;
+    font-size: 10pt;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: keep-all;
+  }
+
+  .app-almacen-entradas-seccion#seccion-codigo-barras .app-codigo-barras__valor {
+    font-size: 10pt;
+  }
+
+  .app-almacen-entradas-etiqueta {
+    margin-block-start: 2mm;
+    padding: 3mm;
+    border-style: solid;
+  }
+
+  .app-almacen-entradas-etiqueta-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2mm 4mm;
+  }
+
+  .app-almacen-entradas-etiqueta-item {
+    padding-block-end: 1mm;
+    border-block-end: 1px solid var(--color-borde);
+  }
+
+  .app-almacen-entradas-etiqueta-item dt {
+    font-size: 8pt;
+  }
+
+  .app-almacen-entradas-etiqueta-item dd {
+    font-size: 10pt;
+  }
+}

@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Entradas de Almacén mediante formato F-15 del Sistema Institucional de Inventario Hospitalario. Registro de insumos, lotes, cantidades, fechas, procedencias, documentos y códigos de barras generados por el backend."
+    />
+    <title>Almacén / Entradas F-15</title>
+    <link rel="stylesheet" href="../../Compartidos/CSS/base.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/componentes.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/formularios.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/tablas.css" />
+    <link rel="stylesheet" href="entradas.css" />
+  </head>
+  <body>
+    <div class="app-almacen-entradas-pagina">
+      <div class="app-almacen-entradas-contenido">
+        <!-- Encabezado -->
+        <header class="app-almacen-entradas-encabezado" aria-label="Encabezado de entradas F-15 de Almacén">
+          <div class="app-almacen-entradas-encabezado-texto">
+            <div class="app-almacen-entradas-identidad">
+              <span class="app-almacen-entradas-identidad-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                  <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+              </span>
+              <div class="app-almacen-entradas-identidad-copia">
+                <p class="app-almacen-entradas-modulo">Almacén</p>
+                <h1 class="app-almacen-entradas-titulo">Entradas F-15</h1>
+                <p class="app-almacen-entradas-descripcion">
+                  Registro de insumos médicos recibidos en Almacén conforme al formato institucional F-15. Cada lote conserva su número, vencimiento, cantidad y procedencia de forma independiente; el código de barras y la confirmación definitiva los genera el backend.
+                </p>
+                <p class="app-almacen-entradas-ruta" aria-label="Ruta del módulo">
+                  <span class="app-almacen-entradas-ruta-modulo">Almacén</span>
+                  <span class="app-almacen-entradas-ruta-separador">/</span>
+                  <span class="app-almacen-entradas-ruta-vista">Entradas F-15</span>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="app-almacen-entradas-encabezado-acciones" role="group" aria-label="Acciones y accesos de entradas F-15">
+            <button type="button" id="btn-nueva-entrada" class="app-btn app-btn--primario" data-app-accion="nueva-entrada">
+              Nueva entrada
+            </button>
+            <a class="app-btn app-btn--secundario" id="acceso-inventario-general-entradas" href="../Inventario_General/inventario.html">
+              Acceso a Inventario General
+            </a>
+            <button type="button" class="app-btn app-btn--secundario" id="acceso-salidas-f15-6c" data-app-accion="consultar-salidas-f15-6c">
+              Acceso a salidas F-15-6C
+            </button>
+          </div>
+        </header>
+
+        <div class="app-almacen-entradas-ambito" role="status" data-app-origen="backend">
+          <span class="app-almacen-entradas-ambito-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </span>
+          <p class="app-almacen-entradas-ambito-texto">
+            <strong class="app-almacen-entradas-ambito-etiqueta">Formato F-15:</strong>
+            se organiza la captura del insumo, lote, fecha efectiva, procedencia y documento sin duplicar datos ya registrados. La existencia no se modifica desde esta pantalla: se actualiza únicamente cuando el backend confirma la entrada. No se aplica FEFO ni selección automática de lotes.
+          </p>
+        </div>
+
+        <p class="app-almacen-entradas-seguridad" data-app-acceso="ALMACEN,SUPERADMIN" data-app-rechazar="FARMACIA" data-app-contexto-backend="true">
+          Acceso para usuarios autorizados de Almacén y SuperAdmin con contexto de Almacén confirmado por el backend. La autorización definitiva, la creación del insumo, el código de barras, la donación vinculada y la actualización de inventario se comprueban en el servidor.
+        </p>
+
+        <!-- Mensajes de validación y confirmación del backend -->
+        <section class="app-almacen-entradas-mensajes" aria-label="Mensajes de entradas F-15">
+          <div id="mensaje-entrada" class="app-almacen-entradas-mensaje-contenedor" role="status" aria-live="polite" aria-atomic="true"></div>
+        </section>
+
+        <!-- Tarjetas de resumen -->
+        <section class="app-almacen-entradas-resumen" aria-labelledby="titulo-resumen-entradas">
+          <div class="app-almacen-entradas-resumen-cabecera">
+            <div class="app-almacen-entradas-resumen-texto">
+              <h2 id="titulo-resumen-entradas" class="app-almacen-entradas-resumen-titulo">Resumen de entradas F-15</h2>
+              <p class="app-almacen-entradas-resumen-nota">Indicadores devueltos por el backend para el período y los filtros consultados.</p>
+            </div>
+            <p class="app-almacen-entradas-resumen-actualizado" id="resumen-entradas-actualizado" aria-live="polite">Sin datos cargados</p>
+          </div>
+
+          <div class="app-almacen-entradas-estadisticas" role="list" aria-label="Tarjetas de resumen de entradas">
+            <article class="app-card app-card--estadistica app-almacen-entradas-tarjeta" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Total de entradas F-15</p>
+                  <p class="app-card__valor" id="resumen-total-entradas" aria-live="polite">—</p>
+                  <p class="app-almacen-entradas-tarjeta-detalle">Registros reales del sistema</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="5 12 12 19 19 12"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-entradas-tarjeta" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Entradas del período</p>
+                  <p class="app-card__valor" id="resumen-entradas-periodo" aria-live="polite">—</p>
+                  <p class="app-almacen-entradas-tarjeta-detalle">Según fechas consultadas</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-entradas-tarjeta" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Insumos recibidos</p>
+                  <p class="app-card__valor" id="resumen-insumos-recibidos" aria-live="polite">—</p>
+                  <p class="app-almacen-entradas-tarjeta-detalle">Catálogo real de Almacén</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-entradas-tarjeta" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Lotes registrados</p>
+                  <p class="app-card__valor" id="resumen-lotes-registrados" aria-live="polite">—</p>
+                  <p class="app-almacen-entradas-tarjeta-detalle">Cada lote con su propio código</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-entradas-tarjeta" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Cantidad recibida</p>
+                  <p class="app-card__valor" id="resumen-cantidad-recibida" aria-live="polite">—</p>
+                  <p class="app-almacen-entradas-tarjeta-detalle">Saldo informado por el backend</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-entradas-tarjeta" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Entradas confirmadas</p>
+                  <p class="app-card__valor" id="resumen-entradas-confirmadas" aria-live="polite">—</p>
+                  <p class="app-almacen-entradas-tarjeta-detalle">Confirmadas por el servidor</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-entradas-tarjeta" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Entradas pendientes</p>
+                  <p class="app-card__valor" id="resumen-entradas-pendientes" aria-live="polite">—</p>
+                  <p class="app-almacen-entradas-tarjeta-detalle">Cuando el estado exista en el sistema</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </span>
+              </div>
+            </article>
+          </div>
+          <p class="app-almacen-entradas-resumen-nota-pie">
+            Los valores se consultan al backend. No se cuentan entradas simuladas ni se duplican donaciones ya vinculadas a su movimiento de entrada.
+          </p>
+        </section>
+
+        <div class="app-almacen-entradas-disposicion">
+          <main class="app-almacen-entradas-principal">
+            <!-- Formulario F-15 -->
+            <section class="app-almacen-entradas-seccion" aria-labelledby="titulo-formulario-entrada">
+              <div class="app-almacen-entradas-seccion-cabecera">
+                <div class="app-almacen-entradas-seccion-texto">
+                  <h2 id="titulo-formulario-entrada" class="app-almacen-entradas-seccion-titulo">Nueva entrada F-15</h2>
+                  <p class="app-almacen-entradas-seccion-descripcion">
+                    Complete la información del formato institucional. El insumo y la procedencia se buscan en catálogos reales; la creación de insumos, el lote, el código de barras y la confirmación dependen del backend.
+                  </p>
+                </div>
+              </div>
+
+              <div class="app-almacen-entradas-seccion-cuerpo">
+                <form id="form-entrada-f15" class="app-formulario" novalidate autocomplete="off">
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Insumo y lote</h3>
+                      <p class="app-formulario__seccion-descripcion">Seleccione un insumo registrado y capture los datos del lote recibido. No se combinan cantidades de lotes diferentes.</p>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div class="app-campo" id="grupo-insumo-entrada">
+                        <span class="app-campo__etiqueta">Insumo <span class="app-campo__obligatorio" aria-hidden="true">*</span></span>
+                        <div class="app-campo__con-accion">
+                          <div
+                            id="campo-insumo-entrada"
+                            class="app-lista-buscable app-almacen-entradas-lista-buscable"
+                            data-app-lista-tipo="insumo"
+                            data-app-requerido="true"
+                            aria-label="Insumo registrado para la entrada F-15"
+                          ></div>
+                          <button
+                            type="button"
+                            id="btn-agregar-insumo-entrada"
+                            class="app-btn app-btn--secundario app-campo__accion"
+                            data-app-accion="crear-insumo-autorizado"
+                            hidden
+                            aria-hidden="true"
+                          >
+                            + Agregar insumo
+                          </button>
+                        </div>
+                        <p class="app-campo__ayuda">Busque por nombre, descripción o código. Sólo se muestran insumos existentes en Almacén; el código y la unidad se recuperan del catálogo real.</p>
+                        <p class="app-campo__mensaje" id="error-insumo-entrada" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo">
+                        <span class="app-campo__etiqueta">Código del insumo</span>
+                        <div class="app-campo__control app-campo__control--solo-lectura" id="detalle-codigo-insumo-entrada" aria-readonly="true">—</div>
+                      </div>
+                      <div class="app-campo">
+                        <span class="app-campo__etiqueta">Unidad de medida</span>
+                        <div class="app-campo__control app-campo__control--solo-lectura" id="detalle-unidad-insumo-entrada" aria-readonly="true">—</div>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-numero-lote-entrada">
+                        <label class="app-campo__etiqueta" for="campo-numero-lote">Número de lote <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                        <input type="text" id="campo-numero-lote" name="numeroLote" class="app-campo__control" autocomplete="off" placeholder="Número de lote recibido" />
+                        <p class="app-campo__ayuda">El lote se valida en el backend y conserva su existencia individual. No se crean lotes ficticios.</p>
+                        <p class="app-campo__mensaje" id="error-numero-lote-entrada" role="alert" aria-live="polite"></p>
+                      </div>
+                      <div class="app-campo" id="grupo-vencimiento-lote-entrada">
+                        <label class="app-campo__etiqueta" for="campo-vencimiento-lote">Fecha de vencimiento <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                        <input type="date" id="campo-vencimiento-lote" name="fechaVencimientoLote" class="app-campo__control" />
+                        <p class="app-campo__mensaje" id="error-vencimiento-lote-entrada" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-cantidad-entrada">
+                        <label class="app-campo__etiqueta" for="campo-cantidad-entrada">Cantidad recibida <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                        <input
+                          type="number"
+                          id="campo-cantidad-entrada"
+                          name="cantidadEntrada"
+                          class="app-campo__control"
+                          step="1"
+                          inputmode="numeric"
+                          placeholder="Cantidad recibida del lote"
+                          aria-describedby="ayuda-cantidad-entrada"
+                        />
+                        <p class="app-campo__ayuda" id="ayuda-cantidad-entrada">Cantidad positiva del lote indicado. La existencia definitiva se registra sólo tras la confirmación del backend.</p>
+                        <p class="app-campo__mensaje" id="error-cantidad-entrada" role="alert" aria-live="polite"></p>
+                      </div>
+                      <div class="app-campo" id="grupo-fecha-entrada">
+                        <label class="app-campo__etiqueta" for="campo-fecha-entrada">Fecha efectiva de entrada <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                        <input type="date" id="campo-fecha-entrada" name="fechaEfectivaEntrada" class="app-campo__control" aria-describedby="ayuda-fecha-entrada" />
+                        <p class="app-campo__ayuda" id="ayuda-fecha-entrada">
+                          Puede elegirla en el calendario o introducirla manualmente, incluidas fechas anteriores. No se fija la fecha actual como mínimo ni se reemplaza la fecha seleccionada. La fecha y hora reales de registro las genera el servidor.
+                        </p>
+                        <p class="app-campo__mensaje" id="error-fecha-entrada" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__seccion" data-app-procedencia-donacion="true">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Procedencia y documento</h3>
+                      <p class="app-formulario__seccion-descripcion">La procedencia se toma del catálogo autorizado. Los datos documentales se asocian al F-15 sin repetir información ya registrada.</p>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div class="app-campo" id="grupo-procedencia-entrada">
+                        <span class="app-campo__etiqueta">Procedencia <span class="app-campo__obligatorio" aria-hidden="true">*</span></span>
+                        <div
+                          id="campo-procedencia-entrada"
+                          class="app-lista-buscable app-almacen-entradas-lista-buscable"
+                          data-app-lista-tipo="procedencia"
+                          data-app-requerido="true"
+                          aria-label="Procedencia autorizada de la entrada"
+                        ></div>
+                        <p class="app-campo__ayuda" id="ayuda-procedencia-entrada">
+                          Las opciones provienen del catálogo real de procedencias. Cuando la procedencia registrada sea Donación, el backend la vincula una sola vez al procedimiento de donaciones para evitar duplicar el registro.
+                        </p>
+                        <p class="app-campo__mensaje" id="error-procedencia-entrada" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-numero-documento-entrada">
+                        <label class="app-campo__etiqueta" for="campo-numero-documento-f15">Documento F-15 <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                        <input type="text" id="campo-numero-documento-f15" name="numeroDocumento" class="app-campo__control" autocomplete="off" placeholder="Número del documento" aria-describedby="ayuda-documento-entrada" />
+                        <p class="app-campo__ayuda" id="ayuda-documento-entrada">Referencia documental registrada en el sistema. No se generan números de documento desde esta pantalla.</p>
+                      </div>
+                      <div class="app-campo" id="grupo-fecha-documento-entrada">
+                        <label class="app-campo__etiqueta" for="campo-fecha-documento">Fecha del documento <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                        <input type="date" id="campo-fecha-documento" name="fechaDocumento" class="app-campo__control" />
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-factura-entrada">
+                        <label class="app-campo__etiqueta" for="campo-factura-entrada">Factura o referencia <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                        <input type="text" id="campo-factura-entrada" name="numeroFactura" class="app-campo__control" autocomplete="off" placeholder="Número de factura o referencia" aria-describedby="ayuda-factura-entrada" />
+                        <p class="app-campo__ayuda" id="ayuda-factura-entrada">Puede utilizar o conservar el código de la requisición interna. El campo continúa editable para usuarios autorizados; los cambios posteriores se realizan mediante el procedimiento del backend y conservan trazabilidad.</p>
+                      </div>
+                      <div class="app-campo" id="grupo-requisicion-interna-entrada">
+                        <label class="app-campo__etiqueta" for="campo-requisicion-interna">Requisición interna <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                        <input type="text" id="campo-requisicion-interna" name="codigoRequisicion" class="app-campo__control" autocomplete="off" placeholder="Código de requisición interna" />
+                        <p class="app-campo__ayuda">El valor se asocia al documento F-15 y puede conservarse en la referencia de factura cuando el procedimiento institucional lo requiera.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Observaciones</h3>
+                      <p class="app-formulario__seccion-descripcion">Solo información relevante del procedimiento que no esté ya registrada en el documento o en el lote.</p>
+                    </div>
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div class="app-campo" id="grupo-observaciones-entrada">
+                        <label class="app-campo__etiqueta" for="campo-observaciones-entrada">Observaciones <span class="app-campo__opcional">(opcional)</span></label>
+                        <textarea
+                          id="campo-observaciones-entrada"
+                          name="observaciones"
+                          class="app-campo__control app-campo__control--textarea"
+                          rows="3"
+                          placeholder="Observaciones de la entrada F-15"
+                        ></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__acciones" role="group" aria-label="Acciones del formulario F-15">
+                    <button type="button" id="btn-cancelar-entrada" class="app-btn app-btn--secundario" data-app-accion="cancelar-entrada">Cancelar</button>
+                    <button type="submit" id="btn-guardar-entrada" class="app-btn app-btn--primario" data-app-accion="confirmar-entrada">Guardar entrada</button>
+                  </div>
+                  <p class="app-formulario__nota-pie">
+                    La entrada no se presenta como exitosa hasta que el backend confirme el registro, el código de barras y la actualización del inventario. No se eliminan entradas confirmadas.
+                  </p>
+                </form>
+              </div>
+            </section>
+
+            <!-- Código de barras y vista previa de etiqueta -->
+            <section class="app-almacen-entradas-seccion" id="seccion-codigo-barras" aria-labelledby="titulo-codigo-barras">
+              <div class="app-almacen-entradas-seccion-cabecera">
+                <div class="app-almacen-entradas-seccion-texto">
+                  <h2 id="titulo-codigo-barras" class="app-almacen-entradas-seccion-titulo">Código de barras y etiqueta del lote</h2>
+                  <p class="app-almacen-entradas-seccion-descripcion">
+                    El código se genera en el backend al confirmar el lote, con Code 128 cuando la implementación lo permita. Cada lote conserva un identificador único y la reimpresión utiliza siempre el mismo código.
+                  </p>
+                </div>
+              </div>
+
+              <div class="app-almacen-entradas-seccion-cuerpo">
+                <div class="app-codigo-barras" data-app-estandar="Code128" data-app-origen="backend" aria-label="Vista del código de barras registrado del lote">
+                  <div class="app-codigo-barras__imagen-envoltura">
+                    <span class="app-codigo-barras__imagen" id="codigo-barras-generado" aria-hidden="true">—</span>
+                  </div>
+                  <div class="app-codigo-barras__datos">
+                    <p class="app-codigo-barras__etiqueta">Identificador legible</p>
+                    <p class="app-codigo-barras__valor" id="identificador-codigo-barras-entrada">—</p>
+                    <p class="app-codigo-barras__etiqueta">Estado del código</p>
+                    <p class="app-codigo-barras__valor" id="estado-codigo-barras-entrada">—</p>
+                  </div>
+                </div>
+
+                <div id="detalle-etiqueta-lote" class="app-almacen-entradas-etiqueta" aria-label="Vista previa de la etiqueta del lote">
+                  <dl class="app-almacen-entradas-etiqueta-lista">
+                    <div class="app-almacen-entradas-etiqueta-item">
+                      <dt>Identificación institucional</dt>
+                      <dd id="etiqueta-identificacion-institucional">—</dd>
+                    </div>
+                    <div class="app-almacen-entradas-etiqueta-item">
+                      <dt>Nombre del insumo</dt>
+                      <dd id="etiqueta-insumo">—</dd>
+                    </div>
+                    <div class="app-almacen-entradas-etiqueta-item">
+                      <dt>Código del insumo</dt>
+                      <dd id="etiqueta-codigo-insumo">—</dd>
+                    </div>
+                    <div class="app-almacen-entradas-etiqueta-item">
+                      <dt>Número de lote</dt>
+                      <dd id="etiqueta-numero-lote">—</dd>
+                    </div>
+                    <div class="app-almacen-entradas-etiqueta-item">
+                      <dt>Fecha de vencimiento</dt>
+                      <dd id="etiqueta-fecha-vencimiento">—</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <p class="app-almacen-entradas-nota" id="ayuda-etiqueta-entrada">
+                  La impresión se habilita únicamente después de la confirmación del registro del lote y de su código. Las reimpresiones posteriores se realizan desde Inventario General usando el mismo identificador. No se dibuja ni genera un código en el navegador.
+                </p>
+
+                <div class="app-almacen-entradas-etiqueta-acciones">
+                  <button
+                    type="button"
+                    id="btn-imprimir-etiqueta"
+                    class="app-btn app-btn--imprimir"
+                    data-app-accion="imprimir-etiqueta-lote"
+                    disabled
+                    aria-disabled="true"
+                  >
+                    Imprimir etiqueta
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Lotes registrados del insumo -->
+            <section class="app-almacen-entradas-seccion" aria-labelledby="titulo-lotes-entrada">
+              <div class="app-almacen-entradas-seccion-cabecera">
+                <div class="app-almacen-entradas-seccion-texto">
+                  <h2 id="titulo-lotes-entrada" class="app-almacen-entradas-seccion-titulo">Lotes del insumo</h2>
+                  <p class="app-almacen-entradas-seccion-descripcion">Cada lote se consulta como registro independiente, con su cantidad, documento, procedencia y código propio.</p>
+                </div>
+                <div class="app-almacen-entradas-seccion-acciones">
+                  <button type="button" class="app-btn app-btn--sm app-btn--secundario" id="btn-actualizar-lotes-entrada" data-app-accion="actualizar-lotes-entrada">Actualizar lotes</button>
+                </div>
+              </div>
+              <div class="app-almacen-entradas-seccion-cuerpo app-almacen-entradas-seccion-cuerpo--sin-relleno">
+                <div class="app-almacen-entradas-tabla-marco" tabindex="0" aria-label="Tabla de lotes del insumo con desplazamiento horizontal">
+                  <table class="app-tabla app-tabla--lotes app-tabla--amplia app-almacen-entradas-tabla" id="tabla-lotes-entrada-f15">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Lotes reales registrados para el insumo seleccionado</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Número de lote</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Código del producto</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha de entrada</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Vencimiento</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad recibida</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad disponible</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Unidad</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Procedencia</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Documento</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Código de barras</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="12" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">Seleccione un insumo</p>
+                            <p class="app-tabla__estado-vacio-texto">Los lotes reales se mostrarán aquí de manera independiente.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="app-almacen-entradas-tabla-desplazamiento">
+                  <span class="app-almacen-entradas-tabla-desplazamiento-icono" aria-hidden="true">↔</span>
+                  Desplácese horizontalmente para ver todas las columnas.
+                </p>
+              </div>
+              <div class="app-almacen-entradas-seccion-pie">
+                <p class="app-almacen-entradas-nota">
+                  No se seleccionan lotes automáticamente ni se aplica FEFO. Las cantidades disponibles y los estados son los informados por el backend.
+                </p>
+              </div>
+            </section>
+          </main>
+
+          <aside class="app-almacen-entradas-lateral" aria-label="Panel lateral del formulario F-15">
+            <!-- Resumen antes de confirmar -->
+            <section class="app-almacen-entradas-detalle" id="seccion-resumen-entrada" aria-labelledby="titulo-resumen-entrada">
+              <div class="app-almacen-entradas-detalle-cabecera">
+                <div>
+                  <h2 id="titulo-resumen-entrada" class="app-almacen-entradas-detalle-titulo">Resumen de la entrada</h2>
+                  <p class="app-almacen-entradas-detalle-subtitulo">Datos que se enviarán para confirmación</p>
+                </div>
+                <span class="app-badge app-badge--neutro" id="resumen-estado-entrada">Sin confirmar</span>
+              </div>
+              <div class="app-almacen-entradas-detalle-cuerpo">
+                <dl class="app-almacen-entradas-resumen-lista" aria-label="Resumen de la entrada F-15">
+                  <div class="app-almacen-entradas-resumen-item">
+                    <dt>Insumo</dt>
+                    <dd id="resumen-insumo-entrada">—</dd>
+                  </div>
+                  <div class="app-almacen-entradas-resumen-item">
+                    <dt>Lote</dt>
+                    <dd id="resumen-lote-entrada">—</dd>
+                  </div>
+                  <div class="app-almacen-entradas-resumen-item">
+                    <dt>Cantidad</dt>
+                    <dd id="resumen-cantidad-entrada">—</dd>
+                  </div>
+                  <div class="app-almacen-entradas-resumen-item">
+                    <dt>Procedencia</dt>
+                    <dd id="resumen-procedencia-entrada">—</dd>
+                  </div>
+                  <div class="app-almacen-entradas-resumen-item">
+                    <dt>Fecha efectiva</dt>
+                    <dd id="resumen-fecha-entrada">—</dd>
+                  </div>
+                  <div class="app-almacen-entradas-resumen-item">
+                    <dt>Referencia documental</dt>
+                    <dd id="resumen-referencia-entrada">—</dd>
+                  </div>
+                </dl>
+                <p class="app-almacen-entradas-nota">
+                  El resumen se confirma sólo con la respuesta del backend. No modifica existencias ni genera códigos por sí solo.
+                </p>
+              </div>
+            </section>
+
+            <!-- Detalle del documento -->
+            <section class="app-almacen-entradas-seccion" id="seccion-detalle-documento" aria-labelledby="titulo-detalle-documento">
+              <div class="app-almacen-entradas-seccion-cabecera">
+                <div class="app-almacen-entradas-seccion-texto">
+                  <h2 id="titulo-detalle-documento" class="app-almacen-entradas-seccion-titulo">Detalle del documento</h2>
+                  <p class="app-almacen-entradas-seccion-descripcion">Referencias asociadas al F-15 y trazabilidad del registro.</p>
+                </div>
+              </div>
+              <div class="app-almacen-entradas-seccion-cuerpo">
+                <dl class="app-almacen-entradas-resumen-lista" aria-label="Datos del documento de la entrada">
+                  <div class="app-almacen-entradas-resumen-item">
+                    <dt>Número de documento</dt>
+                    <dd id="detalle-documento-numero">—</dd>
+                  </div>
+                  <div class="app-almacen-entradas-resumen-item">
+                    <dt>Fecha del documento</dt>
+                    <dd id="detalle-documento-fecha">—</dd>
+                  </div>
+                  <div class="app-almacen-entradas-resumen-item">
+                    <dt>Factura o referencia</dt>
+                    <dd id="detalle-documento-factura">—</dd>
+                  </div>
+                  <div class="app-almacen-entradas-resumen-item">
+                    <dt>Requisición interna</dt>
+                    <dd id="detalle-documento-requisicion">—</dd>
+                  </div>
+                  <div class="app-almacen-entradas-resumen-item">
+                    <dt>Fecha y hora real de registro</dt>
+                    <dd id="detalle-documento-fecha-registro">—</dd>
+                  </div>
+                  <div class="app-almacen-entradas-resumen-item">
+                    <dt>Usuario responsable</dt>
+                    <dd id="detalle-documento-usuario">—</dd>
+                  </div>
+                  <div class="app-almacen-entradas-resumen-item">
+                    <dt>Estado</dt>
+                    <dd id="detalle-documento-estado">—</dd>
+                  </div>
+                </dl>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <!-- Historial de entradas -->
+        <section class="app-almacen-entradas-seccion" aria-labelledby="titulo-historial-entradas">
+          <div class="app-almacen-entradas-seccion-cabecera">
+            <div class="app-almacen-entradas-seccion-texto">
+              <h2 id="titulo-historial-entradas" class="app-almacen-entradas-seccion-titulo">Historial de entradas F-15</h2>
+              <p class="app-almacen-entradas-seccion-descripcion">Consulte las entradas registradas y su detalle. La fecha efectiva y la fecha real de registro se conservan por separado.</p>
+            </div>
+            <div class="app-almacen-entradas-seccion-acciones">
+              <button type="button" class="app-btn app-btn--sm app-btn--secundario" id="btn-actualizar-historial-entradas" data-app-accion="actualizar-historial-entradas">Actualizar historial</button>
+            </div>
+          </div>
+
+          <div class="app-almacen-entradas-seccion-cuerpo">
+            <form id="form-filtros-entradas" class="app-formulario app-formulario--plano" novalidate>
+              <div class="app-almacen-entradas-filtros" role="group" aria-label="Búsqueda y filtros del historial de entradas F-15">
+                <div class="app-campo app-almacen-entradas-filtro-busqueda">
+                  <label class="app-campo__etiqueta" for="busqueda-entradas">Buscar</label>
+                  <span class="app-campo__busqueda">
+                    <span class="app-campo__busqueda-icono" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </span>
+                    <input type="search" id="busqueda-entradas" name="busqueda" class="app-campo__control" placeholder="Insumo, lote, documento o usuario" autocomplete="off" />
+                  </span>
+                  <p class="app-campo__ayuda">La búsqueda se realiza sobre registros consultados en el sistema.</p>
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-insumo-entrada">Insumo</label>
+                  <input type="text" id="filtro-insumo-entrada" name="insumo" class="app-campo__control" placeholder="Nombre del insumo" autocomplete="off" />
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-codigo-entrada">Código</label>
+                  <input type="text" id="filtro-codigo-entrada" name="codigo" class="app-campo__control" placeholder="Código del insumo" autocomplete="off" />
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-lote-entrada">Lote</label>
+                  <input type="text" id="filtro-lote-entrada" name="lote" class="app-campo__control" placeholder="Número de lote" autocomplete="off" />
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-procedencia-entrada">Procedencia</label>
+                  <select id="filtro-procedencia-entrada" name="procedencia" class="app-campo__control app-campo__control--select">
+                    <option value="">Todas las procedencias registradas</option>
+                  </select>
+                </div>
+
+                <div id="filtro-fecha-entrada" class="app-almacen-entradas-filtro-fechas" role="group" aria-label="Filtro por rango de fechas efectivas">
+                  <div class="app-campo">
+                    <label class="app-campo__etiqueta" for="filtro-fecha-inicial-entrada">Fecha inicial</label>
+                    <input type="date" id="filtro-fecha-inicial-entrada" name="fechaInicial" class="app-campo__control" />
+                  </div>
+                  <div class="app-campo">
+                    <label class="app-campo__etiqueta" for="filtro-fecha-final-entrada">Fecha final</label>
+                    <input type="date" id="filtro-fecha-final-entrada" name="fechaFinal" class="app-campo__control" />
+                  </div>
+                  <p class="app-campo__ayuda">Puede seleccionar períodos anteriores para consultar entradas históricas.</p>
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-documento-entrada">Documento</label>
+                  <input type="text" id="filtro-documento-entrada" name="documento" class="app-campo__control" placeholder="Documento F-15" autocomplete="off" />
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-factura-entrada">Factura o referencia</label>
+                  <input type="text" id="filtro-factura-entrada" name="factura" class="app-campo__control" placeholder="Factura o requisición" autocomplete="off" />
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-usuario-entrada">Usuario responsable</label>
+                  <input type="text" id="filtro-usuario-entrada" name="usuario" class="app-campo__control" placeholder="Nombre o usuario" autocomplete="off" />
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-estado-entrada">Estado</label>
+                  <select id="filtro-estado-entrada" name="estado" class="app-campo__control app-campo__control--select">
+                    <option value="">Todos los estados registrados</option>
+                  </select>
+                </div>
+
+                <div class="app-almacen-entradas-filtros-acciones">
+                  <button type="submit" id="btn-buscar-entradas" class="app-btn app-btn--primario">Buscar</button>
+                  <button type="reset" id="btn-limpiar-filtros-entradas" class="app-btn app-btn--secundario">Limpiar filtros</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="app-almacen-entradas-seccion-cuerpo app-almacen-entradas-seccion-cuerpo--sin-relleno">
+            <div class="app-almacen-entradas-tabla-marco" tabindex="0" aria-label="Tabla de historial de entradas F-15 con desplazamiento horizontal">
+              <table class="app-tabla app-tabla--amplia app-almacen-entradas-tabla" id="tabla-entradas-f15">
+                <caption class="app-tabla__titulo app-tabla__titulo--oculto">Historial de entradas F-15 de Almacén</caption>
+                <thead class="app-tabla__encabezado">
+                  <tr class="app-tabla__fila">
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Identificador</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Documento F-15</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Lote</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha efectiva</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Procedencia</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Factura o referencia</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha y hora real de registro</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Usuario responsable</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Estado</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody class="app-tabla__cuerpo">
+                  <tr class="app-tabla__fila">
+                    <td colspan="12" class="app-tabla__celda app-tabla__celda--estado">
+                      <div class="app-tabla__estado-vacio">
+                        <p class="app-tabla__estado-vacio-titulo">No hay entradas para mostrar</p>
+                        <p class="app-tabla__estado-vacio-texto">Use la búsqueda y los filtros para consultar las entradas F-15 registradas en el sistema.</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="app-almacen-entradas-tabla-desplazamiento">
+              <span class="app-almacen-entradas-tabla-desplazamiento-icono" aria-hidden="true">↔</span>
+              Desplácese horizontalmente para ver todas las columnas del historial.
+            </p>
+          </div>
+
+          <div class="app-almacen-entradas-seccion-pie">
+            <p class="app-almacen-entradas-nota">
+              No hay acciones para eliminar ni modificar cantidades de entradas confirmadas. El detalle se consulta desde el botón correspondiente.
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Modal de detalle de entrada -->
+    <div id="modal-detalle-entrada" class="app-modal" hidden aria-hidden="true">
+      <div class="app-modal__dialogo" role="dialog" aria-modal="true" aria-labelledby="modal-detalle-entrada-titulo" aria-describedby="modal-detalle-entrada-descripcion">
+        <div class="app-modal__encabezado">
+          <div>
+            <h2 id="modal-detalle-entrada-titulo" class="app-modal__titulo">Detalle de entrada F-15</h2>
+            <p id="modal-detalle-entrada-descripcion" class="app-modal__descripcion">Información registrada de la entrada consultada. Los datos provienen del backend.</p>
+          </div>
+          <button type="button" class="app-modal__cerrar" id="modal-detalle-entrada-cerrar" aria-label="Cerrar detalle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="app-modal__cuerpo">
+          <div id="modal-detalle-entrada-contenido" class="app-almacen-entradas-modal-detalle">
+            <dl class="app-almacen-entradas-resumen-lista" aria-label="Datos del detalle de la entrada">
+              <div class="app-almacen-entradas-resumen-item">
+                <dt>Identificador</dt>
+                <dd id="modal-detalle-entrada-id">—</dd>
+              </div>
+              <div class="app-almacen-entradas-resumen-item">
+                <dt>Documento F-15</dt>
+                <dd id="modal-detalle-entrada-documento">—</dd>
+              </div>
+              <div class="app-almacen-entradas-resumen-item">
+                <dt>Insumo</dt>
+                <dd id="modal-detalle-entrada-insumo">—</dd>
+              </div>
+              <div class="app-almacen-entradas-resumen-item">
+                <dt>Código del insumo</dt>
+                <dd id="modal-detalle-entrada-codigo">—</dd>
+              </div>
+              <div class="app-almacen-entradas-resumen-item">
+                <dt>Lote</dt>
+                <dd id="modal-detalle-entrada-lote">—</dd>
+              </div>
+              <div class="app-almacen-entradas-resumen-item">
+                <dt>Cantidad</dt>
+                <dd id="modal-detalle-entrada-cantidad">—</dd>
+              </div>
+              <div class="app-almacen-entradas-resumen-item">
+                <dt>Fecha efectiva</dt>
+                <dd id="modal-detalle-entrada-fecha-efectiva">—</dd>
+              </div>
+              <div class="app-almacen-entradas-resumen-item">
+                <dt>Fecha y hora real de registro</dt>
+                <dd id="modal-detalle-entrada-fecha-registro">—</dd>
+              </div>
+              <div class="app-almacen-entradas-resumen-item">
+                <dt>Procedencia</dt>
+                <dd id="modal-detalle-entrada-procedencia">—</dd>
+              </div>
+              <div class="app-almacen-entradas-resumen-item">
+                <dt>Factura o referencia</dt>
+                <dd id="modal-detalle-entrada-factura">—</dd>
+              </div>
+              <div class="app-almacen-entradas-resumen-item">
+                <dt>Requisición interna</dt>
+                <dd id="modal-detalle-entrada-requisicion">—</dd>
+              </div>
+              <div class="app-almacen-entradas-resumen-item">
+                <dt>Código de barras registrado</dt>
+                <dd id="modal-detalle-entrada-codigo-barras">—</dd>
+              </div>
+              <div class="app-almacen-entradas-resumen-item">
+                <dt>Vencimiento del lote</dt>
+                <dd id="modal-detalle-entrada-vencimiento">—</dd>
+              </div>
+              <div class="app-almacen-entradas-resumen-item">
+                <dt>Observaciones</dt>
+                <dd id="modal-detalle-entrada-observaciones">—</dd>
+              </div>
+              <div class="app-almacen-entradas-resumen-item">
+                <dt>Usuario responsable</dt>
+                <dd id="modal-detalle-entrada-usuario">—</dd>
+              </div>
+              <div class="app-almacen-entradas-resumen-item">
+                <dt>Estado</dt>
+                <dd id="modal-detalle-entrada-estado">—</dd>
+              </div>
+            </dl>
+          </div>
+          <p id="modal-detalle-entrada-estado-carga" class="app-almacen-entradas-modal-estado" role="status" aria-live="polite"></p>
+        </div>
+        <div class="app-modal__pie">
+          <div class="app-modal__acciones">
+            <button type="button" id="modal-detalle-entrada-aceptar" class="app-btn app-btn--primario">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="entradas.js"></script>
+  </body>
+</html>

@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Inventario General de Almacén del Sistema Institucional de Inventario Hospitalario. Consulta de insumos, lotes, vencimientos, procedencias, movimientos y distribución por servicios con datos reales del backend."
+    />
+    <title>Almacén / Inventario General</title>
+    <link rel="stylesheet" href="../../Compartidos/CSS/base.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/componentes.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/formularios.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/tablas.css" />
+    <link rel="stylesheet" href="inventario.css" />
+  </head>
+  <body>
+    <div class="app-almacen-inventario-pagina">
+      <div class="app-almacen-inventario-contenido">
+        <!-- Encabezado -->
+        <header class="app-almacen-inventario-encabezado" aria-label="Encabezado de Inventario General de Almacén">
+          <div class="app-almacen-inventario-encabezado-texto">
+            <div class="app-almacen-inventario-identidad">
+              <span class="app-almacen-inventario-identidad-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                  <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+              </span>
+              <div class="app-almacen-inventario-identidad-copia">
+                <p class="app-almacen-inventario-modulo">Almacén</p>
+                <h1 class="app-almacen-inventario-titulo">Inventario General</h1>
+                <p class="app-almacen-inventario-descripcion">
+                  Consulta y control de insumos médicos registrados en Almacén, con existencias confirmadas por el backend, lotes independientes, vencimientos, procedencias, códigos de barras y movimientos autorizados.
+                </p>
+                <p class="app-almacen-inventario-ruta">
+                  <span class="app-almacen-inventario-ruta-modulo">Almacén</span>
+                  <span class="app-almacen-inventario-ruta-separador">/</span>
+                  <span class="app-almacen-inventario-ruta-vista">Inventario General</span>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="app-almacen-inventario-encabezado-acciones" role="group" aria-label="Accesos del inventario general">
+            <button type="button" class="app-btn app-btn--secundario" id="btn-entradas-f15" data-app-accion="entradas-f15">
+              Entradas F-15
+            </button>
+            <button type="button" class="app-btn app-btn--secundario" id="btn-salidas-f15-6c" data-app-accion="salidas-f15-6c">
+              Salidas F-15-6C
+            </button>
+            <button type="button" class="app-btn app-btn--secundario" id="btn-consultar-kardex" data-app-accion="kardex">
+              Consultar Kardex
+            </button>
+            <button type="button" class="app-btn app-btn--primario" id="btn-distribucion-servicios" data-app-accion="distribucion-servicios">
+              Distribución por servicios
+            </button>
+          </div>
+        </header>
+
+        <div class="app-almacen-inventario-ambito" role="status" data-app-origen="backend">
+          <span class="app-almacen-inventario-ambito-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </span>
+          <p class="app-almacen-inventario-ambito-texto">
+            <strong class="app-almacen-inventario-ambito-etiqueta">Estructura del inventario:</strong>
+            se conserva la lógica de la hoja principal del Excel del departamento —Inventario, Entrada, Salida y Existencia— y se amplía con lotes individuales, procedencias, vencimientos y movimientos reales. La existencia definitiva la confirma el backend; no se calcula sólo con los registros visibles en pantalla.
+          </p>
+        </div>
+
+        <p class="app-almacen-inventario-seguridad" data-app-acceso="ALMACEN,SUPERADMIN" data-app-rechazar="FARMACIA" data-app-contexto-backend="true">
+          Acceso exclusivo para usuarios autorizados de Almacén y SuperAdmin con contexto de Almacén confirmado por el backend. Los usuarios de Farmacia no pueden consultar este inventario. Toda operación se autoriza nuevamente en el servidor.
+        </p>
+
+        <!-- Tarjetas de resumen -->
+        <section class="app-almacen-inventario-resumen" aria-labelledby="titulo-resumen-inventario">
+          <div class="app-almacen-inventario-resumen-cabecera">
+            <div class="app-almacen-inventario-resumen-texto">
+              <h2 id="titulo-resumen-inventario" class="app-almacen-inventario-resumen-titulo">Resumen de Inventario General</h2>
+              <p class="app-almacen-inventario-resumen-nota">Indicadores calculados y autorizados por el backend para el período y los filtros consultados.</p>
+            </div>
+            <p class="app-almacen-inventario-resumen-actualizado" id="almacen-resumen-actualizado" aria-live="polite">Sin datos cargados</p>
+          </div>
+
+          <div class="app-almacen-inventario-estadisticas" role="list" aria-label="Tarjetas de resumen del inventario">
+            <article class="app-card app-card--estadistica app-almacen-inventario-tarjeta app-almacen-inventario-tarjeta--insumos" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Total de insumos registrados</p>
+                  <p class="app-card__valor" id="almacen-total-insumos" aria-live="polite">—</p>
+                  <p class="app-almacen-inventario-tarjeta-detalle">Catálogo real de Almacén</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-inventario-tarjeta app-almacen-inventario-tarjeta--existencias" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Total de existencias disponibles</p>
+                  <p class="app-card__valor" id="almacen-existencia-total" aria-live="polite">—</p>
+                  <p class="app-almacen-inventario-tarjeta-detalle">Saldo confirmado por el backend</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-inventario-tarjeta app-almacen-inventario-tarjeta--lotes" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Total de lotes registrados</p>
+                  <p class="app-card__valor" id="almacen-total-lotes" aria-live="polite">—</p>
+                  <p class="app-almacen-inventario-tarjeta-detalle">Lotes reales de insumos</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-inventario-tarjeta app-almacen-inventario-tarjeta--disponibles" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Lotes con existencia disponible</p>
+                  <p class="app-card__valor" id="almacen-lotes-disponibles" aria-live="polite">—</p>
+                  <p class="app-almacen-inventario-tarjeta-detalle">Con cantidad mayor a cero</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-inventario-tarjeta app-almacen-inventario-tarjeta--entradas" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Entradas del período</p>
+                  <p class="app-card__valor" id="almacen-total-entradas" aria-live="polite">—</p>
+                  <p class="app-almacen-inventario-tarjeta-detalle">Movimientos confirmados F-15</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="5 12 12 19 19 12"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-inventario-tarjeta app-almacen-inventario-tarjeta--salidas" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Salidas del período</p>
+                  <p class="app-card__valor" id="almacen-total-salidas" aria-live="polite">—</p>
+                  <p class="app-almacen-inventario-tarjeta-detalle">Movimientos confirmados F-15-6C</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-inventario-tarjeta app-almacen-inventario-tarjeta--proximos-vencer" role="listitem" id="tarjeta-almacen-proximos-vencer" hidden data-app-rol-permitido="JEFE_ALMACEN,SUPERADMIN" data-app-alerta-administrativa="true">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Insumos próximos a vencer</p>
+                  <p class="app-card__valor" id="almacen-proximos-vencer" aria-live="polite">—</p>
+                  <p class="app-almacen-inventario-tarjeta-detalle">Alerta administrativa</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-inventario-tarjeta app-almacen-inventario-tarjeta--vencidos" role="listitem" id="tarjeta-almacen-insumos-vencidos" hidden data-app-rol-permitido="JEFE_ALMACEN,SUPERADMIN" data-app-alerta-administrativa="true">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Insumos vencidos</p>
+                  <p class="app-card__valor" id="almacen-insumos-vencidos" aria-live="polite">—</p>
+                  <p class="app-almacen-inventario-tarjeta-detalle">Alerta administrativa</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-inventario-tarjeta app-almacen-inventario-tarjeta--stock-bajo" role="listitem" id="tarjeta-almacen-stock-bajo" hidden data-app-rol-permitido="JEFE_ALMACEN,SUPERADMIN" data-app-alerta-administrativa="true">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Insumos con stock bajo</p>
+                  <p class="app-card__valor" id="almacen-stock-bajo" aria-live="polite">—</p>
+                  <p class="app-almacen-inventario-tarjeta-detalle">Alerta administrativa</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-inventario-tarjeta app-almacen-inventario-tarjeta--agotados" role="listitem" id="tarjeta-almacen-insumos-agotados" hidden data-app-rol-permitido="JEFE_ALMACEN,SUPERADMIN" data-app-alerta-administrativa="true">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Insumos agotados</p>
+                  <p class="app-card__valor" id="almacen-insumos-agotados" aria-live="polite">—</p>
+                  <p class="app-almacen-inventario-tarjeta-detalle">Alerta administrativa</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="15"></line><line x1="15" y1="9" x2="9" y2="15"></line></svg>
+                </span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Búsqueda y filtros -->
+        <section class="app-almacen-inventario-seccion" aria-labelledby="titulo-busqueda-inventario">
+          <div class="app-almacen-inventario-seccion-cabecera">
+            <div class="app-almacen-inventario-seccion-texto">
+              <h2 id="titulo-busqueda-inventario" class="app-almacen-inventario-seccion-titulo">Búsqueda y filtros</h2>
+              <p class="app-almacen-inventario-seccion-descripcion">Consulte insumos, lotes, procedencias y movimientos reales registrados en Almacén.</p>
+            </div>
+          </div>
+          <div class="app-almacen-inventario-seccion-cuerpo">
+            <form id="formulario-busqueda-inventario" class="app-formulario app-formulario--plano" novalidate>
+              <div class="app-almacen-inventario-herramientas">
+                <label class="app-campo" for="busqueda-insumo">
+                  <span class="app-campo__etiqueta">Buscar insumo</span>
+                  <span class="app-campo__busqueda">
+                    <span class="app-campo__busqueda-icono" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </span>
+                    <input
+                      type="search"
+                      id="busqueda-insumo"
+                      name="busqueda"
+                      class="app-campo__control"
+                      placeholder="Nombre o descripción del insumo"
+                      autocomplete="off"
+                    />
+                  </span>
+                  <span class="app-campo__ayuda">La búsqueda consulta el catálogo real del sistema.</span>
+                </label>
+                <div class="app-almacen-inventario-herramientas-acciones" role="group" aria-label="Acciones de búsqueda">
+                  <button type="submit" class="app-btn app-btn--buscar" id="btn-buscar-inventario">Buscar</button>
+                  <button type="reset" class="app-btn app-btn--secundario" id="btn-limpiar-filtros-inventario">Limpiar filtros</button>
+                </div>
+              </div>
+
+              <div class="app-almacen-inventario-filtros" role="group" aria-label="Filtros de inventario">
+                <div class="app-campo app-almacen-inventario-filtros-campo">
+                  <label class="app-campo__etiqueta" for="filtro-codigo-insumo">Código del insumo</label>
+                  <input type="text" id="filtro-codigo-insumo" name="codigoInsumo" class="app-campo__control" placeholder="Código registrado" autocomplete="off" />
+                </div>
+
+                <div class="app-campo app-almacen-inventario-filtros-campo">
+                  <label class="app-campo__etiqueta" for="filtro-lote-insumo">Número de lote</label>
+                  <input type="text" id="filtro-lote-insumo" name="numeroLote" class="app-campo__control" placeholder="Número de lote registrado" autocomplete="off" />
+                </div>
+
+                <div class="app-campo app-almacen-inventario-filtros-campo">
+                  <label class="app-campo__etiqueta" for="filtro-procedencia-insumo">Procedencia</label>
+                  <select
+                    id="filtro-procedencia-insumo"
+                    name="procedencia"
+                    class="app-campo__control app-campo__control--select"
+                    data-app-opciones-backend="procedencias"
+                  >
+                    <option value="">Todas las procedencias registradas</option>
+                  </select>
+                  <span class="app-campo__ayuda">Las opciones se cargan desde la base de datos.</span>
+                </div>
+
+                <div class="app-campo app-almacen-inventario-filtros-campo">
+                  <label class="app-campo__etiqueta" for="filtro-estado-insumo">Estado</label>
+                  <select
+                    id="filtro-estado-insumo"
+                    name="estado"
+                    class="app-campo__control app-campo__control--select"
+                    data-app-opciones-backend="estados-inventario"
+                  >
+                    <option value="">Todos los estados informados por el backend</option>
+                  </select>
+                </div>
+
+                <div class="app-campo app-almacen-inventario-filtros-campo">
+                  <label class="app-campo__etiqueta" for="filtro-fecha-vencimiento-insumo">Fecha de vencimiento</label>
+                  <input type="date" id="filtro-fecha-vencimiento-insumo" name="fechaVencimiento" class="app-campo__control" />
+                </div>
+
+                <div class="app-campo app-almacen-inventario-filtros-campo">
+                  <label class="app-campo__etiqueta" for="filtro-tipo-movimiento-insumo">Tipo de movimiento</label>
+                  <select
+                    id="filtro-tipo-movimiento-insumo"
+                    name="tipoMovimiento"
+                    class="app-campo__control app-campo__control--select"
+                    data-app-opciones-backend="tipos-movimiento"
+                  >
+                    <option value="">Todos los movimientos registrados</option>
+                  </select>
+                  <span class="app-campo__ayuda">Incluye F-15, F-15-6C, despachos, ajustes, correcciones y anulaciones autorizadas.</span>
+                </div>
+
+                <div class="app-campo app-almacen-inventario-filtros-campo" data-app-vista="distribucion-servicios">
+                  <label class="app-campo__etiqueta" for="filtro-departamento-servicio">Departamento o servicio</label>
+                  <select
+                    id="filtro-departamento-servicio"
+                    name="departamentoServicio"
+                    class="app-campo__control app-campo__control--select"
+                    data-app-opciones-backend="departamentos-servicios"
+                  >
+                    <option value="">Todos los departamentos o servicios registrados</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="app-formulario__seccion" aria-label="Período de consulta del inventario">
+                <div class="app-formulario__seccion-encabezado">
+                  <h3 class="app-formulario__seccion-titulo">Período de consulta</h3>
+                  <p class="app-formulario__seccion-descripcion">Se incluyen el primer y último día del período. Se permiten períodos históricos; el backend calcula los saldos y conserva las fechas originales.</p>
+                </div>
+                <div class="app-formulario__fila app-formulario__fila--2">
+                  <div class="app-campo">
+                    <label class="app-campo__etiqueta" for="filtro-fecha-inicial-inventario">Fecha inicial</label>
+                    <input type="date" id="filtro-fecha-inicial-inventario" name="fechaInicial" class="app-campo__control" />
+                  </div>
+                  <div class="app-campo">
+                    <label class="app-campo__etiqueta" for="filtro-fecha-final-inventario">Fecha final</label>
+                    <input type="date" id="filtro-fecha-final-inventario" name="fechaFinal" class="app-campo__control" />
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Períodos y cierres -->
+        <section class="app-almacen-inventario-seccion app-almacen-inventario-cierre" aria-labelledby="titulo-cierre-inventario" data-app-periodo="backend">
+          <div class="app-almacen-inventario-seccion-cabecera">
+            <div class="app-almacen-inventario-seccion-texto">
+              <h2 id="titulo-cierre-inventario" class="app-almacen-inventario-seccion-titulo">Inventario inicial, movimientos y existencia final</h2>
+              <p class="app-almacen-inventario-seccion-descripcion">Valores del período consultado, informados por el backend para períodos abiertos o cerrados.</p>
+            </div>
+          </div>
+          <div class="app-almacen-inventario-seccion-cuerpo">
+            <div class="app-almacen-inventario-cierre-flujo" role="list" aria-label="Flujo del período">
+              <div class="app-almacen-inventario-cierre-item app-almacen-inventario-cierre-item--inicial" role="listitem">
+                <span class="app-almacen-inventario-cierre-etiqueta">Inventario inicial</span>
+                <strong class="app-almacen-inventario-cierre-valor" id="almacen-inventario-inicial" aria-live="polite">—</strong>
+              </div>
+              <div class="app-almacen-inventario-cierre-item app-almacen-inventario-cierre-item--entradas" role="listitem">
+                <span class="app-almacen-inventario-cierre-etiqueta">Entradas</span>
+                <strong class="app-almacen-inventario-cierre-valor" id="almacen-entradas-periodo" aria-live="polite">—</strong>
+              </div>
+              <div class="app-almacen-inventario-cierre-item app-almacen-inventario-cierre-item--salidas" role="listitem">
+                <span class="app-almacen-inventario-cierre-etiqueta">Salidas</span>
+                <strong class="app-almacen-inventario-cierre-valor" id="almacen-salidas-periodo" aria-live="polite">—</strong>
+              </div>
+              <div class="app-almacen-inventario-cierre-item app-almacen-inventario-cierre-item--ajustes" role="listitem">
+                <span class="app-almacen-inventario-cierre-etiqueta">Ajustes autorizados</span>
+                <strong class="app-almacen-inventario-cierre-valor" id="almacen-ajustes-autorizados" aria-live="polite">—</strong>
+              </div>
+              <div class="app-almacen-inventario-cierre-item app-almacen-inventario-cierre-item--final" role="listitem">
+                <span class="app-almacen-inventario-cierre-etiqueta">Existencia final</span>
+                <strong class="app-almacen-inventario-cierre-valor" id="almacen-existencia-final" aria-live="polite">—</strong>
+              </div>
+            </div>
+            <p class="app-almacen-inventario-cierre-estado" id="almacen-estado-cierre">Estado del período: —</p>
+            <p class="app-almacen-inventario-nota">
+              La existencia final de un período se convierte en el inventario inicial del período siguiente sin duplicar saldos. Los períodos cerrados se consultan sin permitir modificaciones directas desde esta pantalla.
+            </p>
+          </div>
+        </section>
+
+        <div class="app-almacen-inventario-cuerpo">
+          <main class="app-almacen-inventario-principal">
+            <!-- Tabla principal -->
+            <section class="app-almacen-inventario-seccion" aria-labelledby="titulo-tabla-inventario">
+              <div class="app-almacen-inventario-seccion-cabecera">
+                <div class="app-almacen-inventario-seccion-texto">
+                  <h2 id="titulo-tabla-inventario" class="app-almacen-inventario-seccion-titulo">Inventario general de insumos</h2>
+                  <p class="app-almacen-inventario-seccion-descripcion">Estructura equivalente a la hoja principal del Excel del departamento, ampliada con códigos, unidades, lotes y estado.</p>
+                </div>
+                <div class="app-almacen-inventario-seccion-acciones">
+                  <button type="button" class="app-btn app-btn--sm app-btn--secundario" id="btn-actualizar-inventario">Actualizar</button>
+                </div>
+              </div>
+              <div class="app-almacen-inventario-seccion-cuerpo app-almacen-inventario-seccion-cuerpo--sin-relleno">
+                <div class="app-almacen-inventario-tabla-marco" tabindex="0" aria-label="Tabla de inventario general con desplazamiento horizontal">
+                  <table class="app-tabla app-tabla--inventario app-tabla--amplia app-almacen-inventario-tabla" id="tabla-inventario-general">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Insumos registrados en Inventario General de Almacén</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Código del insumo</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-almacen-inventario-celda-insumo">Descripción del insumo</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Unidad de medida</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Inventario</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Entrada</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Salida</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Existencia</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad de lotes</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-almacen-inventario-celda-estado">Estado</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-almacen-inventario-celda-acciones">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="10" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">No hay insumos para mostrar</p>
+                            <p class="app-tabla__estado-vacio-texto">Use la búsqueda o los filtros para consultar registros reales de Almacén.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="app-almacen-inventario-tabla-desplazamiento">
+                  <span class="app-almacen-inventario-tabla-desplazamiento-icono" aria-hidden="true">↔</span>
+                  Desplácese horizontalmente para ver todas las columnas.
+                </p>
+              </div>
+              <div class="app-almacen-inventario-seccion-pie">
+                <p class="app-almacen-inventario-nota">
+                  Inventario, Entrada, Salida y Existencia conservan la lógica del Excel actual. La existencia mostrada es el saldo confirmado por el backend; no se reconstruye sólo con las filas visibles.
+                </p>
+              </div>
+            </section>
+
+            <!-- Lotes individuales -->
+            <section class="app-almacen-inventario-seccion" aria-labelledby="titulo-lotes-inventario">
+              <div class="app-almacen-inventario-seccion-cabecera">
+                <div class="app-almacen-inventario-seccion-texto">
+                  <h2 id="titulo-lotes-inventario" class="app-almacen-inventario-seccion-titulo">Lotes del insumo seleccionado</h2>
+                  <p class="app-almacen-inventario-seccion-descripcion">Cada lote se muestra como registro independiente, con su cantidad disponible y su código propio.</p>
+                </div>
+                <div class="app-almacen-inventario-seccion-acciones">
+                  <button type="button" class="app-btn app-btn--sm app-btn--secundario" id="btn-actualizar-lotes">Actualizar lotes</button>
+                </div>
+              </div>
+              <div class="app-almacen-inventario-seccion-cuerpo app-almacen-inventario-seccion-cuerpo--sin-relleno">
+                <div class="app-almacen-inventario-tabla-marco" tabindex="0" aria-label="Tabla de lotes con desplazamiento horizontal">
+                  <table class="app-tabla app-tabla--lotes app-tabla--amplia app-almacen-inventario-tabla" id="tabla-lotes-insumo">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Lotes reales del insumo seleccionado en Almacén</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Número de lote</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Código del producto</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-almacen-inventario-celda-insumo">Descripción del insumo</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-almacen-inventario-celda-fecha">Fecha de entrada</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-almacen-inventario-celda-fecha">Fecha de vencimiento</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad recibida</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad disponible</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Procedencia</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Documento de entrada</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Código de barras</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-almacen-inventario-celda-estado">Estado</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-almacen-inventario-celda-acciones">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="12" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">Seleccione un insumo</p>
+                            <p class="app-tabla__estado-vacio-texto">Los lotes se mostrarán aquí de manera independiente.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="app-almacen-inventario-tabla-desplazamiento">
+                  <span class="app-almacen-inventario-tabla-desplazamiento-icono" aria-hidden="true">↔</span>
+                  Desplácese horizontalmente para ver todas las columnas.
+                </p>
+              </div>
+              <div class="app-almacen-inventario-seccion-pie">
+                <p class="app-almacen-inventario-nota">
+                  No se aplica FEFO ni selección automática de lotes. El total del insumo puede mostrar la suma de sus lotes, pero cada cantidad individual permanece visible.
+                </p>
+              </div>
+            </section>
+
+            <!-- Historial de movimientos -->
+            <section class="app-almacen-inventario-seccion" aria-labelledby="titulo-movimientos-inventario">
+              <div class="app-almacen-inventario-seccion-cabecera">
+                <div class="app-almacen-inventario-seccion-texto">
+                  <h2 id="titulo-movimientos-inventario" class="app-almacen-inventario-seccion-titulo">Historial de movimientos del insumo o lote</h2>
+                  <p class="app-almacen-inventario-seccion-descripcion">Entradas F-15, salidas F-15-6C, despachos, ajustes autorizados, correcciones y anulaciones registradas.</p>
+                </div>
+                <div class="app-almacen-inventario-seccion-acciones">
+                  <button type="button" class="app-btn app-btn--sm app-btn--secundario" id="btn-actualizar-movimientos">Actualizar movimientos</button>
+                </div>
+              </div>
+              <div class="app-almacen-inventario-seccion-cuerpo app-almacen-inventario-seccion-cuerpo--sin-relleno">
+                <div class="app-almacen-inventario-tabla-marco" tabindex="0" aria-label="Tabla de movimientos con desplazamiento horizontal">
+                  <table class="app-tabla app-tabla--amplia app-almacen-inventario-tabla" id="tabla-movimientos-insumo">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Movimientos reales del insumo o lote seleccionado</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-almacen-inventario-celda-fecha">Fecha efectiva</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-almacen-inventario-celda-fecha">Fecha y hora real del registro</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Tipo de movimiento</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Lote</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Documento</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Usuario responsable</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-almacen-inventario-celda-estado">Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="8" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">No hay movimientos para mostrar</p>
+                            <p class="app-tabla__estado-vacio-texto">Seleccione un insumo, lote o período para consultar movimientos reales.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="app-almacen-inventario-tabla-desplazamiento">
+                  <span class="app-almacen-inventario-tabla-desplazamiento-icono" aria-hidden="true">↔</span>
+                  Desplácese horizontalmente para ver todas las columnas.
+                </p>
+              </div>
+              <div class="app-almacen-inventario-seccion-pie">
+                <p class="app-almacen-inventario-nota">
+                  Las operaciones confirmadas no se alteran directamente desde esta consulta. La fecha efectiva y la fecha real de registro se conservan por separado.
+                </p>
+              </div>
+            </section>
+
+            <!-- Distribución por departamentos y servicios -->
+            <section class="app-almacen-inventario-seccion" id="seccion-distribucion-servicios" aria-labelledby="titulo-distribucion-servicios" data-app-vista="distribucion-servicios">
+              <div class="app-almacen-inventario-seccion-cabecera">
+                <div class="app-almacen-inventario-seccion-texto">
+                  <h2 id="titulo-distribucion-servicios" class="app-almacen-inventario-seccion-titulo">Distribución por departamentos y servicios</h2>
+                  <p class="app-almacen-inventario-seccion-descripcion">Vista equivalente a las hojas por área del Excel, construida a partir de los mismos movimientos del inventario general.</p>
+                </div>
+              </div>
+              <div class="app-almacen-inventario-seccion-cuerpo app-almacen-inventario-seccion-cuerpo--sin-relleno">
+                <div class="app-almacen-inventario-tabla-marco" tabindex="0" aria-label="Tabla de distribución por servicios con desplazamiento horizontal">
+                  <table class="app-tabla app-tabla--amplia app-almacen-inventario-tabla" id="tabla-distribucion-servicios">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Suministros distribuidos por departamento o servicio</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Departamento o servicio</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad suministrada</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-almacen-inventario-celda-fecha">Fecha</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Movimiento de origen</th>
+                      </tr>
+                    </thead>
+                    <tbody class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="5" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">No hay distribuciones para mostrar</p>
+                            <p class="app-tabla__estado-vacio-texto">Seleccione un departamento o servicio registrado para consultar suministros reales.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="app-almacen-inventario-seccion-pie">
+                <p class="app-almacen-inventario-nota">
+                  Esta vista solo presenta los movimientos ya registrados. No crea movimientos adicionales ni duplica salidas: cada suministro conserva un único movimiento de origen.
+                </p>
+              </div>
+            </section>
+          </main>
+
+          <aside class="app-almacen-inventario-lateral" aria-label="Panel lateral de Inventario General">
+            <!-- Detalle del insumo -->
+            <section class="app-almacen-inventario-detalle" id="seccion-detalle-insumo" aria-labelledby="titulo-detalle-insumo">
+              <div class="app-almacen-inventario-detalle-cabecera">
+                <div>
+                  <h2 id="titulo-detalle-insumo" class="app-almacen-inventario-detalle-titulo">Detalle del insumo</h2>
+                  <p class="app-almacen-inventario-detalle-subtitulo">Seleccione un insumo para consultar su información real</p>
+                </div>
+                <span class="app-badge app-badge--neutro" id="detalle-insumo-estado-general">Sin selección</span>
+              </div>
+
+              <div class="app-almacen-inventario-detalle-cuerpo">
+                <div class="app-almacen-inventario-detalle-insumo">
+                  <span class="app-almacen-inventario-detalle-etiqueta">Código del insumo</span>
+                  <span class="app-almacen-inventario-detalle-valor" id="detalle-insumo-codigo">—</span>
+                  <p class="app-almacen-inventario-detalle-nombre" id="detalle-insumo-descripcion">—</p>
+                  <p class="app-almacen-inventario-detalle-unidad" id="detalle-insumo-unidad">—</p>
+                </div>
+
+                <div class="app-almacen-inventario-detalle-rejilla" aria-label="Saldos del insumo">
+                  <div class="app-almacen-inventario-detalle-dato">
+                    <span class="app-almacen-inventario-detalle-etiqueta">Inventario</span>
+                    <span class="app-almacen-inventario-detalle-valor" id="detalle-insumo-inventario">—</span>
+                  </div>
+                  <div class="app-almacen-inventario-detalle-dato">
+                    <span class="app-almacen-inventario-detalle-etiqueta">Entrada</span>
+                    <span class="app-almacen-inventario-detalle-valor" id="detalle-insumo-entrada">—</span>
+                  </div>
+                  <div class="app-almacen-inventario-detalle-dato">
+                    <span class="app-almacen-inventario-detalle-etiqueta">Salida</span>
+                    <span class="app-almacen-inventario-detalle-valor" id="detalle-insumo-salida">—</span>
+                  </div>
+                  <div class="app-almacen-inventario-detalle-dato app-almacen-inventario-detalle-dato--existencia">
+                    <span class="app-almacen-inventario-detalle-etiqueta">Existencia</span>
+                    <span class="app-almacen-inventario-detalle-valor" id="detalle-insumo-existencia">—</span>
+                  </div>
+                  <div class="app-almacen-inventario-detalle-dato">
+                    <span class="app-almacen-inventario-detalle-etiqueta">Cantidad de lotes</span>
+                    <span class="app-almacen-inventario-detalle-valor" id="detalle-insumo-cantidad-lotes">—</span>
+                  </div>
+                  <div class="app-almacen-inventario-detalle-dato">
+                    <span class="app-almacen-inventario-detalle-etiqueta">Estado</span>
+                    <span class="app-almacen-inventario-detalle-valor" id="detalle-insumo-estado">—</span>
+                  </div>
+                </div>
+
+                <p class="app-almacen-inventario-nota">
+                  Inventario, Entrada, Salida y Existencia provienen del backend. La existencia es el saldo confirmado del período consultado.
+                </p>
+              </div>
+            </section>
+
+            <!-- Código de barras del lote -->
+            <section class="app-almacen-inventario-seccion app-almacen-inventario-codigo" id="detalle-codigo-barras" aria-labelledby="titulo-codigo-barras">
+              <div class="app-almacen-inventario-seccion-cabecera">
+                <div class="app-almacen-inventario-seccion-texto">
+                  <h2 id="titulo-codigo-barras" class="app-almacen-inventario-seccion-titulo">Código de barras del lote</h2>
+                  <p class="app-almacen-inventario-seccion-descripcion">Etiqueta existente generada al registrar el lote mediante F-15.</p>
+                </div>
+              </div>
+              <div class="app-almacen-inventario-seccion-cuerpo">
+                <div class="app-codigo-barras" data-app-estandar="Code128" aria-label="Visualización del código de barras registrado">
+                  <div class="app-codigo-barras__imagen-envoltura">
+                    <span class="app-codigo-barras__imagen" id="almacen-codigo-barras-imagen" aria-hidden="true">—</span>
+                  </div>
+                  <dl class="app-almacen-inventario-codigo-datos">
+                    <div>
+                      <dt>Identificador legible</dt>
+                      <dd id="almacen-codigo-barras-identificador">—</dd>
+                    </div>
+                    <div>
+                      <dt>Nombre del insumo</dt>
+                      <dd id="almacen-codigo-barras-insumo">—</dd>
+                    </div>
+                    <div>
+                      <dt>Código del producto</dt>
+                      <dd id="almacen-codigo-barras-producto">—</dd>
+                    </div>
+                    <div>
+                      <dt>Número de lote</dt>
+                      <dd id="almacen-codigo-barras-lote">—</dd>
+                    </div>
+                    <div>
+                      <dt>Fecha de vencimiento</dt>
+                      <dd id="almacen-codigo-barras-vencimiento">—</dd>
+                    </div>
+                  </dl>
+                </div>
+                <p class="app-almacen-inventario-nota">
+                  Cada lote conserva su propio código, aunque pertenezca al mismo insumo. Se utiliza Code 128 cuando el backend lo implementa. No se generan códigos nuevos desde Inventario General y reimprimir no modifica el código registrado. Si no existe código registrado, no se muestra uno ficticio.
+                </p>
+                <div class="app-almacen-inventario-codigo-acciones">
+                  <button type="button" class="app-btn app-btn--imprimir" id="btn-imprimir-etiqueta" disabled data-app-accion="imprimir-etiqueta-existente">
+                    Imprimir etiqueta existente
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Alertas administrativas -->
+            <section class="app-almacen-inventario-seccion" id="seccion-alertas-inventario" aria-labelledby="titulo-alertas-inventario" hidden data-app-rol-permitido="JEFE_ALMACEN,SUPERADMIN" data-app-alerta-administrativa="true">
+              <div class="app-almacen-inventario-seccion-cabecera">
+                <div class="app-almacen-inventario-seccion-texto">
+                  <h2 id="titulo-alertas-inventario" class="app-almacen-inventario-seccion-titulo">Alertas administrativas</h2>
+                  <p class="app-almacen-inventario-seccion-descripcion">Visibles únicamente para Jefe de Almacén y SuperAdmin. Los valores se consultan al backend.</p>
+                </div>
+              </div>
+              <div class="app-almacen-inventario-seccion-cuerpo">
+                <div class="app-grid app-grid--resumen" role="list" aria-label="Alertas del inventario">
+                  <article class="app-card" role="listitem">
+                    <div class="app-card__cuerpo">
+                      <p class="app-card__etiqueta">Próximos a vencer</p>
+                      <p class="app-card__valor" id="alerta-almacen-proximos-vencer">—</p>
+                    </div>
+                  </article>
+                  <article class="app-card" role="listitem">
+                    <div class="app-card__cuerpo">
+                      <p class="app-card__etiqueta">Vencidos</p>
+                      <p class="app-card__valor" id="alerta-almacen-vencidos">—</p>
+                    </div>
+                  </article>
+                  <article class="app-card" role="listitem">
+                    <div class="app-card__cuerpo">
+                      <p class="app-card__etiqueta">Stock bajo</p>
+                      <p class="app-card__valor" id="alerta-almacen-stock-bajo">—</p>
+                    </div>
+                  </article>
+                  <article class="app-card" role="listitem">
+                    <div class="app-card__cuerpo">
+                      <p class="app-card__etiqueta">Agotados</p>
+                      <p class="app-card__valor" id="alerta-almacen-agotados">—</p>
+                    </div>
+                  </article>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <!-- Paginación -->
+        <nav class="app-almacen-inventario-paginacion" aria-label="Paginación del inventario general" data-app-paginacion="inventario-general">
+          <p class="app-almacen-inventario-paginacion-resumen">
+            Mostrando <span class="app-almacen-inventario-paginacion-cantidad" id="almacen-paginacion-desde">—</span>–<span class="app-almacen-inventario-paginacion-cantidad" id="almacen-paginacion-hasta">—</span> de <span class="app-almacen-inventario-paginacion-cantidad" id="almacen-paginacion-total">—</span>
+          </p>
+          <label class="app-almacen-inventario-paginacion-tamano" for="almacen-paginacion-tamano">
+            Registros por página
+            <span class="app-campo">
+              <select id="almacen-paginacion-tamano" class="app-campo__control app-campo__control--select app-campo__control--sm">
+                <option value="10">10</option>
+                <option value="20" selected>20</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </span>
+          </label>
+          <div class="app-paginacion" aria-label="Controles de paginación">
+            <ul class="app-paginacion__lista">
+              <li><button type="button" class="app-paginacion__enlace" id="almacen-paginacion-anterior" disabled>Anterior</button></li>
+              <li><button type="button" class="app-paginacion__enlace app-paginacion__enlace--activo" id="almacen-paginacion-actual" aria-current="page">1</button></li>
+              <li><button type="button" class="app-paginacion__enlace" id="almacen-paginacion-siguiente" disabled>Siguiente</button></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+    <script type="module" src="inventario.js"></script>
+  </body>
+</html>

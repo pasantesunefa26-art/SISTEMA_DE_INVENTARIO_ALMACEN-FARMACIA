@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Salidas de Almacén mediante formato F-15-6C del Sistema Institucional de Inventario Hospitalario. Despacho manual de lotes reales, cantidades disponibles, destinatarios registrados, fechas efectivas retroactivas y confirmación del backend."
+    />
+    <title>Almacén / Salidas F-15-6C</title>
+    <link rel="stylesheet" href="../../Compartidos/CSS/base.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/componentes.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/formularios.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/tablas.css" />
+    <link rel="stylesheet" href="salidas.css" />
+  </head>
+  <body>
+    <div class="app-almacen-salidas-pagina">
+      <div class="app-almacen-salidas-contenido">
+        <!-- Encabezado -->
+        <header class="app-almacen-salidas-encabezado" aria-label="Encabezado de salidas F-15-6C de Almacén">
+          <div class="app-almacen-salidas-encabezado-texto">
+            <div class="app-almacen-salidas-identidad">
+              <span class="app-almacen-salidas-identidad-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                  <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+              </span>
+              <div class="app-almacen-salidas-identidad-copia">
+                <p class="app-almacen-salidas-modulo">Almacén</p>
+                <h1 class="app-almacen-salidas-titulo">Salidas F-15-6C</h1>
+                <p class="app-almacen-salidas-descripcion">
+                  Registro y consulta de los despachos de insumos médicos desde Almacén hacia departamentos, áreas, servicios hospitalarios y demás destinatarios autorizados por el procedimiento institucional. El lote se elige manualmente y el backend confirma el saldo definitivo.
+                </p>
+                <p class="app-almacen-salidas-ruta" aria-label="Ruta del módulo">
+                  <span class="app-almacen-salidas-ruta-modulo">Almacén</span>
+                  <span class="app-almacen-salidas-ruta-separador">/</span>
+                  <span class="app-almacen-salidas-ruta-vista">Salidas F-15-6C</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="app-almacen-salidas-encabezado-acciones" role="group" aria-label="Acciones y accesos de salidas F-15-6C">
+            <button type="button" id="btn-nueva-salida" class="app-btn app-btn--primario" data-app-accion="nueva-salida">
+              Nueva salida
+            </button>
+            <a class="app-btn app-btn--secundario" id="acceso-inventario-general-salidas" href="../Inventario_General/inventario.html">
+              Acceso a Inventario General
+            </a>
+            <a class="app-btn app-btn--secundario" id="acceso-entradas-f15-salidas" href="../Entradas_F15/entradas.html">
+              Acceso a Entradas F-15
+            </a>
+            <a
+              class="app-btn app-btn--secundario"
+              id="acceso-distribucion-servicios-salidas"
+              href="../Inventario_General/inventario.html#seccion-distribucion-servicios"
+            >
+              Acceso a Distribución por servicios
+            </a>
+          </div>
+        </header>
+
+        <div class="app-almacen-salidas-ambito" role="status" data-app-origen="backend">
+          <span class="app-almacen-salidas-ambito-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </span>
+          <p class="app-almacen-salidas-ambito-texto">
+            <strong class="app-almacen-salidas-ambito-etiqueta">Formato F-15-6C:</strong>
+            el insumo, el lote, el destinatario y las referencias se toman de catálogos reales consultados por el backend. La existencia disponible se muestra para cada lote, pero el usuario selecciona manualmente el lote de origen. No se aplica FEFO, no hay selección automática y la lectura del código de barras nunca genera una salida por sí sola.
+          </p>
+        </div>
+
+        <p
+          class="app-almacen-salidas-seguridad"
+          data-app-acceso="ALMACEN,SUPERADMIN"
+          data-app-rechazar="FARMACIA"
+          data-app-contexto-backend="true"
+          data-app-autorizacion-servidor="true"
+        >
+          Acceso para usuarios autorizados de Almacén y SuperAdmin con contexto de Almacén confirmado por el backend. No se permite el acceso desde Farmacia. La autorización definitiva, la existencia del lote, la fecha efectiva, la bitácora y la actualización del inventario se comprueban en Java/Spring Boot.
+        </p>
+
+        <!-- Mensajes de validación y confirmación -->
+        <section class="app-almacen-salidas-mensajes" aria-label="Mensajes de salidas F-15-6C">
+          <div id="mensaje-salida" class="app-almacen-salidas-mensaje-contenedor" role="status" aria-live="polite" aria-atomic="true"></div>
+        </section>
+
+        <!-- Tarjetas de resumen -->
+        <section class="app-almacen-salidas-resumen" aria-labelledby="titulo-resumen-salidas">
+          <div class="app-almacen-salidas-resumen-cabecera">
+            <div class="app-almacen-salidas-resumen-texto">
+              <h2 id="titulo-resumen-salidas" class="app-almacen-salidas-resumen-titulo">Resumen de salidas F-15-6C</h2>
+              <p class="app-almacen-salidas-resumen-nota">Indicadores devueltos por el backend para el período y los filtros consultados.</p>
+            </div>
+            <p class="app-almacen-salidas-resumen-actualizado" id="resumen-salidas-actualizado" aria-live="polite">Sin datos cargados</p>
+          </div>
+
+          <div class="app-almacen-salidas-estadisticas" role="list" aria-label="Tarjetas de resumen de salidas">
+            <article class="app-card app-card--estadistica app-almacen-salidas-tarjeta" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Total de salidas F-15-6C</p>
+                  <p class="app-card__valor" id="resumen-total-salidas" aria-live="polite">—</p>
+                  <p class="app-almacen-salidas-tarjeta-detalle">Registros reales del sistema</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="5 12 12 19 19 12"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-salidas-tarjeta" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Salidas del período</p>
+                  <p class="app-card__valor" id="resumen-salidas-periodo" aria-live="polite">—</p>
+                  <p class="app-almacen-salidas-tarjeta-detalle">Según fechas consultadas</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-salidas-tarjeta" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Insumos despachados</p>
+                  <p class="app-card__valor" id="resumen-insumos-despachados" aria-live="polite">—</p>
+                  <p class="app-almacen-salidas-tarjeta-detalle">Catálogo real de Almacén</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-salidas-tarjeta" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Lotes utilizados</p>
+                  <p class="app-card__valor" id="resumen-lotes-utilizados" aria-live="polite">—</p>
+                  <p class="app-almacen-salidas-tarjeta-detalle">Cada lote conserva su movimiento</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-salidas-tarjeta" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Cantidad despachada</p>
+                  <p class="app-card__valor" id="resumen-cantidad-despachada" aria-live="polite">—</p>
+                  <p class="app-almacen-salidas-tarjeta-detalle">Saldo informado por el backend</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-salidas-tarjeta" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Salidas confirmadas</p>
+                  <p class="app-card__valor" id="resumen-salidas-confirmadas" aria-live="polite">—</p>
+                  <p class="app-almacen-salidas-tarjeta-detalle">Confirmadas por el servidor</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-salidas-tarjeta" role="listitem">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Salidas pendientes</p>
+                  <p class="app-card__valor" id="resumen-salidas-pendientes" aria-live="polite">—</p>
+                  <p class="app-almacen-salidas-tarjeta-detalle">Cuando el estado exista en el sistema</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </span>
+              </div>
+            </article>
+          </div>
+
+          <p class="app-almacen-salidas-resumen-nota-pie">
+            Los valores se consultan al backend. No se cuentan salidas simuladas, no se duplican despachos y no se crea una segunda salida al consultar la distribución por servicios.
+          </p>
+        </section>
+
+        <div class="app-almacen-salidas-disposicion">
+          <main class="app-almacen-salidas-principal">
+            <!-- Formulario F-15-6C -->
+            <section class="app-almacen-salidas-seccion" aria-labelledby="titulo-formulario-salida">
+              <div class="app-almacen-salidas-seccion-cabecera">
+                <div class="app-almacen-salidas-seccion-texto">
+                  <h2 id="titulo-formulario-salida" class="app-almacen-salidas-seccion-titulo">Nueva salida F-15-6C</h2>
+                  <p class="app-almacen-salidas-seccion-descripcion">
+                    Complete la información del formato institucional. La existencia se consulta por lote y sólo una vez confirmada por el backend se descuenta del inventario.
+                  </p>
+                </div>
+              </div>
+
+              <div class="app-almacen-salidas-seccion-cuerpo">
+                <form
+                  id="form-salida-f15-6c"
+                  class="app-formulario"
+                  novalidate
+                  autocomplete="off"
+                  data-app-formato="F15-6C"
+                  data-app-origen-datos="backend"
+                  data-app-seleccion-lote="manual"
+                  data-app-fefo="false"
+                  data-app-seleccion-automatica="false"
+                  data-app-fecha-retroactiva="true"
+                  data-app-escaneo-automatico="false"
+                  data-app-duplicar-salida="false"
+                  data-app-eliminar-confirmadas="false"
+                >
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Tipo de salida y destinatario</h3>
+                      <p class="app-formulario__seccion-descripcion">Identifique el tipo de despacho y seleccione el destinatario registrado. Una salida a paciente no se mezcla con una distribución normal por servicio.</p>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-tipo-salida">
+                        <label class="app-campo__etiqueta" for="campo-tipo-salida">Tipo de salida <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                        <select
+                          id="campo-tipo-salida"
+                          name="tipoSalida"
+                          class="app-campo__control app-campo__control--select"
+                          data-app-tipo-salida="true"
+                          data-app-opciones-autorizadas="backend"
+                        >
+                          <option value="">Seleccione el tipo autorizado</option>
+                          <option value="SERVICIO_HOSPITALARIO">Servicio hospitalario</option>
+                          <option value="PACIENTE">Paciente, cuando el procedimiento lo contemple</option>
+                          <option value="OTRO_DESTINATARIO_AUTORIZADO">Otro destinatario autorizado</option>
+                        </select>
+                        <p class="app-campo__ayuda">Las opciones disponibles quedan sujetas al procedimiento vigente y a la autorización del backend.</p>
+                        <p class="app-campo__mensaje" id="error-tipo-salida" role="alert" aria-live="polite"></p>
+                      </div>
+                      <div class="app-campo">
+                        <span class="app-campo__etiqueta">Identificación del formato</span>
+                        <div class="app-campo__control app-campo__control--solo-lectura" aria-readonly="true">F-15-6C</div>
+                        <p class="app-campo__ayuda">No se generan números de documento desde el navegador.</p>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div class="app-campo" id="grupo-insumo-salida">
+                        <span class="app-campo__etiqueta">Insumo <span class="app-campo__obligatorio" aria-hidden="true">*</span></span>
+                        <div class="app-campo__con-accion">
+                          <div
+                            id="campo-insumo-salida"
+                            class="app-lista-buscable app-almacen-salidas-lista-buscable"
+                            data-app-lista-tipo="insumo"
+                            data-app-requerido="true"
+                            data-app-buscar-por="nombre,descripcion,codigo"
+                            data-app-solo-existentes="true"
+                            aria-label="Insumo registrado para la salida F-15-6C"
+                          ></div>
+                          <button
+                            type="button"
+                            id="btn-agregar-insumo-salida"
+                            class="app-btn app-btn--secundario app-campo__accion"
+                            data-app-accion="crear-insumo-autorizado"
+                            hidden
+                            aria-hidden="true"
+                          >
+                            + Agregar insumo
+                          </button>
+                        </div>
+                        <p class="app-campo__ayuda">Busque por nombre, descripción o código. Sólo se muestran insumos registrados; el código y la unidad se recuperan del catálogo real. Crear un insumo no genera existencia.</p>
+                        <p class="app-campo__mensaje" id="error-insumo-salida" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo">
+                        <span class="app-campo__etiqueta">Código del insumo</span>
+                        <div class="app-campo__control app-campo__control--solo-lectura" id="detalle-codigo-insumo-salida" aria-readonly="true">—</div>
+                      </div>
+                      <div class="app-campo">
+                        <span class="app-campo__etiqueta">Unidad de medida</span>
+                        <div class="app-campo__control app-campo__control--solo-lectura" id="detalle-unidad-insumo-salida" aria-readonly="true">—</div>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-departamento-destino">
+                        <span class="app-campo__etiqueta">Departamento destinatario <span class="app-campo__opcional">(cuando corresponda)</span></span>
+                        <div
+                          id="campo-departamento-destino"
+                          class="app-lista-buscable app-almacen-salidas-lista-buscable"
+                          data-app-lista-tipo="departamento"
+                          data-app-origen="backend"
+                          data-app-solo-habilitados="true"
+                          data-app-control-dependencia="campo-servicio-destino"
+                          aria-label="Departamento destinatario registrado"
+                        ></div>
+                        <p class="app-campo__ayuda">Las opciones provienen del catálogo registrado y habilitado. No se muestran áreas no registradas.</p>
+                        <p class="app-campo__mensaje" id="error-departamento-destino" role="alert" aria-live="polite"></p>
+                      </div>
+                      <div class="app-campo" id="grupo-servicio-destino">
+                        <span class="app-campo__etiqueta">Departamento o servicio destinatario <span class="app-campo__opcional">(obligatorio cuando corresponda)</span></span>
+                        <div
+                          id="campo-servicio-destino"
+                          class="app-lista-buscable app-almacen-salidas-lista-buscable"
+                          data-app-lista-tipo="servicio"
+                          data-app-requerido="condicional"
+                          data-app-origen="backend"
+                          data-app-dependencia="campo-departamento-destino"
+                          data-app-solo-habilitados="true"
+                          aria-label="Departamento o servicio destinatario registrado"
+                        ></div>
+                        <p class="app-campo__ayuda">Según el tipo de salida F-15-6C, este campo puede ser obligatorio. Cuando aplique la selección dependiente, elija primero el departamento. La búsqueda se realiza por nombre y las opciones se filtran según el destinatario de la salida.</p>
+                        <p class="app-campo__mensaje" id="error-servicio-destino" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+
+                    <div id="seccion-salida-paciente" class="app-almacen-salidas-seccion-interna" hidden data-app-tipo-destinatario="PACIENTE" data-app-campos-autorizados="backend">
+                      <p class="app-almacen-salidas-nota">
+                        Cuando el procedimiento del hospital autorice una salida a paciente, el backend habilitará únicamente los campos correspondientes. No se capturan aquí datos personales innecesarios ni se aplica el flujo de distribución por servicio.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Lote, código de barras y cantidad</h3>
+                      <p class="app-formulario__seccion-descripcion">El usuario elige manualmente el lote de origen. La existencia y el código de barras se consultan al backend; no se selecciona el lote por vencimiento.</p>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div class="app-campo" id="grupo-lote-salida">
+                        <span class="app-campo__etiqueta">Lote de origen <span class="app-campo__obligatorio" aria-hidden="true">*</span></span>
+                        <div
+                          id="campo-lote-salida"
+                          class="app-lista-buscable app-almacen-salidas-lista-buscable"
+                          data-app-lista-tipo="lote"
+                          data-app-requerido="true"
+                          data-app-filtro-insumo="campo-insumo-salida"
+                          data-app-seleccion-manual="true"
+                          data-app-solo-con-existencia="true"
+                          data-app-fefo="false"
+                          data-app-autoseleccion="false"
+                          aria-label="Lote registrado del insumo seleccionado"
+                        ></div>
+                        <p class="app-campo__ayuda">Sólo se muestran lotes relacionados con el insumo seleccionado y con existencia utilizable. El backend validará nuevamente el saldo al confirmar.</p>
+                        <p class="app-campo__mensaje" id="error-lote-salida" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--4">
+                      <div class="app-campo">
+                        <span class="app-campo__etiqueta">Fecha de entrada del lote</span>
+                        <div class="app-campo__control app-campo__control--solo-lectura" id="detalle-fecha-entrada-lote-salida" aria-readonly="true">—</div>
+                      </div>
+                      <div class="app-campo">
+                        <span class="app-campo__etiqueta">Vencimiento del lote</span>
+                        <div class="app-campo__control app-campo__control--solo-lectura" id="detalle-vencimiento-lote-salida" aria-readonly="true">—</div>
+                      </div>
+                      <div class="app-campo">
+                        <span class="app-campo__etiqueta">Código de barras registrado</span>
+                        <div class="app-campo__control app-campo__control--solo-lectura" id="detalle-codigo-barras-lote-salida" aria-readonly="true">—</div>
+                      </div>
+                      <div class="app-campo">
+                        <span class="app-campo__etiqueta">Estado del lote</span>
+                        <div class="app-campo__control app-campo__control--solo-lectura" id="detalle-estado-lote-salida" aria-readonly="true">—</div>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div class="app-campo" id="grupo-codigo-barras-salida">
+                        <label class="app-campo__etiqueta" for="campo-codigo-barras-salida">Lectura del código de barras <span class="app-campo__opcional">(cuando exista lector)</span></label>
+                        <div class="app-campo__con-accion">
+                          <input
+                            type="text"
+                            id="campo-codigo-barras-salida"
+                            name="codigoBarrasLeido"
+                            class="app-campo__control"
+                            autocomplete="off"
+                            placeholder="Código leído del lote"
+                            aria-describedby="ayuda-codigo-barras-salida"
+                            data-app-origen-codigo="backend"
+                            data-app-generar-codigo="false"
+                            data-app-registrar-salida="false"
+                          />
+                          <button type="button" id="btn-escanear-lote" class="app-btn app-btn--secundario app-campo__accion" data-app-accion="consultar-codigo-barras">
+                            Escanear lote
+                          </button>
+                          <button type="button" id="btn-confirmar-seleccion-codigo" class="app-btn app-btn--secundario app-campo__accion" data-app-accion="confirmar-seleccion-codigo">
+                            Confirmar lote leído
+                          </button>
+                        </div>
+                        <p class="app-campo__ayuda" id="ayuda-codigo-barras-salida">La lectura consulta el código en el backend para identificar el insumo y el lote, y muestra la existencia disponible. No genera salidas automáticas ni nuevos códigos; debe completar el formulario y confirmar la operación.</p>
+                        <p class="app-campo__mensaje" id="error-codigo-barras-salida" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--3">
+                      <div class="app-campo" id="grupo-cantidad-salida">
+                        <label class="app-campo__etiqueta" for="campo-cantidad-salida">Cantidad a despachar <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                        <input
+                          type="number"
+                          id="campo-cantidad-salida"
+                          name="cantidadSalida"
+                          class="app-campo__control"
+                          step="any"
+                          inputmode="decimal"
+                          placeholder="Cantidad del lote seleccionado"
+                          aria-describedby="ayuda-cantidad-salida"
+                          data-app-validar-saldo="true"
+                          data-app-validacion-definitiva="backend"
+                        />
+                        <p class="app-campo__ayuda" id="ayuda-cantidad-salida">Debe ser numérica, positiva, compatible con la unidad del insumo y no superior a la existencia del lote.</p>
+                        <p class="app-campo__mensaje" id="error-cantidad-salida" role="alert" aria-live="polite"></p>
+                      </div>
+                      <div class="app-campo">
+                        <span class="app-campo__etiqueta">Existencia disponible del lote</span>
+                        <output id="existencia-disponible-salida" class="app-campo__control app-campo__control--solo-lectura" aria-live="polite">—</output>
+                        <p class="app-campo__ayuda">Saldo informado por el backend para el lote elegido.</p>
+                      </div>
+                      <div class="app-campo">
+                        <span class="app-campo__etiqueta">Unidad de medida</span>
+                        <div class="app-campo__control app-campo__control--solo-lectura" id="detalle-unidad-lote-salida" aria-readonly="true">—</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Fecha efectiva y referencias documentales</h3>
+                      <p class="app-formulario__seccion-descripcion">La fecha de salida puede corresponder a días anteriores. La fecha y hora reales de registro se conservan por separado en el servidor.</p>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-fecha-salida">
+                        <label class="app-campo__etiqueta" for="campo-fecha-salida">Fecha efectiva de salida <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                        <input
+                          type="date"
+                          id="campo-fecha-salida"
+                          name="fechaSalida"
+                          class="app-campo__control"
+                          aria-describedby="ayuda-fecha-salida"
+                          data-app-fecha-retroactiva="true"
+                          data-app-fecha-minima="false"
+                        />
+                        <p class="app-campo__ayuda" id="ayuda-fecha-salida">Puede elegirla en el calendario o introducirla manualmente, incluidas fechas anteriores. No se fija la fecha actual como mínimo ni se sustituye la fecha seleccionada. Las salidas retroactivas quedan identificadas en la bitácora del backend.</p>
+                        <p class="app-campo__mensaje" id="error-fecha-salida" role="alert" aria-live="polite"></p>
+                      </div>
+                      <div class="app-campo" id="grupo-documento-salida">
+                        <label class="app-campo__etiqueta" for="campo-documento-salida">Documento F-15-6C <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                        <input type="text" id="campo-documento-salida" name="numeroDocumento" class="app-campo__control" autocomplete="off" placeholder="Número del documento" />
+                        <p class="app-campo__ayuda">Referencia documental registrada. No se inventan códigos documentales desde esta pantalla.</p>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-factura-salida">
+                        <label class="app-campo__etiqueta" for="campo-factura-salida">Factura <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                        <input
+                          type="text"
+                          id="campo-factura-salida"
+                          name="numeroFactura"
+                          class="app-campo__control"
+                          autocomplete="off"
+                          placeholder="Número de factura o referencia"
+                          aria-describedby="ayuda-factura-salida"
+                          data-app-modificable-por-permiso="true"
+                        />
+                        <p class="app-campo__ayuda" id="ayuda-factura-salida">Campo editable para usuarios autorizados. Si la referencia se modifica después de confirmar la salida, se utiliza el proceso autorizado del backend y se conserva el historial del cambio.</p>
+                      </div>
+                      <div class="app-campo" id="grupo-requisicion-salida">
+                        <label class="app-campo__etiqueta" for="campo-requisicion-salida">Hoja de requisición interna <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                        <input
+                          type="text"
+                          id="campo-requisicion-salida"
+                          name="codigoRequisicion"
+                          class="app-campo__control"
+                          autocomplete="off"
+                          placeholder="Código de requisición interna"
+                          aria-describedby="ayuda-requisicion-salida"
+                        />
+                        <p class="app-campo__ayuda" id="ayuda-requisicion-salida">El código se utiliza como referencia documental de la salida y puede consultarse posteriormente en el historial.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Observaciones</h3>
+                      <p class="app-formulario__seccion-descripcion">Sólo información relevante del despacho que no duplique el documento, el lote ni la referencia documental.</p>
+                    </div>
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div class="app-campo" id="grupo-observaciones-salida">
+                        <label class="app-campo__etiqueta" for="campo-observaciones-salida">Observaciones <span class="app-campo__opcional">(opcional)</span></label>
+                        <textarea
+                          id="campo-observaciones-salida"
+                          name="observaciones"
+                          class="app-campo__control app-campo__control--textarea"
+                          rows="3"
+                          placeholder="Observaciones de la salida F-15-6C"
+                        ></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__acciones" role="group" aria-label="Acciones del formulario F-15-6C">
+                    <button type="button" id="btn-cancelar-salida" class="app-btn app-btn--secundario" data-app-accion="cancelar-salida">Cancelar</button>
+                    <button type="submit" id="btn-confirmar-salida" class="app-btn app-btn--primario" data-app-accion="confirmar-salida">Confirmar salida</button>
+                  </div>
+                  <p class="app-formulario__nota-pie">
+                    La salida no se presenta como exitosa hasta recibir la confirmación del backend. No se permite doble envío, no se duplican despachos y no se eliminan salidas confirmadas.
+                  </p>
+                </form>
+              </div>
+            </section>
+
+            <!-- Lotes disponibles del insumo -->
+            <section class="app-almacen-salidas-seccion" aria-labelledby="titulo-lotes-salida">
+              <div class="app-almacen-salidas-seccion-cabecera">
+                <div class="app-almacen-salidas-seccion-texto">
+                  <h2 id="titulo-lotes-salida" class="app-almacen-salidas-seccion-titulo">Lotes disponibles del insumo</h2>
+                  <p class="app-almacen-salidas-seccion-descripcion">Lista real de lotes del insumo seleccionado. La elección del lote de origen es manual y no sigue criterio FEFO.</p>
+                </div>
+                <div class="app-almacen-salidas-seccion-acciones">
+                  <button type="button" class="app-btn app-btn--sm app-btn--secundario" id="btn-actualizar-lotes-salida" data-app-accion="actualizar-lotes-salida">Actualizar lotes</button>
+                </div>
+              </div>
+              <div class="app-almacen-salidas-seccion-cuerpo app-almacen-salidas-seccion-cuerpo--sin-relleno">
+                <div class="app-almacen-salidas-tabla-marco" tabindex="0" aria-label="Tabla de lotes disponibles del insumo con desplazamiento horizontal">
+                  <table class="app-tabla app-tabla--lotes app-tabla--amplia app-almacen-salidas-tabla" id="tabla-lotes-salida-f15" data-app-origen="backend" data-app-seleccion="manual">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Lotes reales con existencia utilizable para el insumo seleccionado</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Número de lote</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha de entrada</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Vencimiento</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Existencia disponible</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Código de barras</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Estado</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Selección</th>
+                      </tr>
+                    </thead>
+                    <tbody class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="7" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">Seleccione un insumo</p>
+                            <p class="app-tabla__estado-vacio-texto">Los lotes reales con existencia utilizable se mostrarán aquí de manera independiente.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="app-almacen-salidas-tabla-desplazamiento">
+                  <span class="app-almacen-salidas-tabla-desplazamiento-icono" aria-hidden="true">↔</span>
+                  Desplácese horizontalmente para ver todas las columnas.
+                </p>
+              </div>
+              <div class="app-almacen-salidas-seccion-pie">
+                <p class="app-almacen-salidas-nota">No se sugiere un lote por fecha de vencimiento. El saldo definitivo lo confirma el backend al registrar la salida.</p>
+              </div>
+            </section>
+
+            <!-- Historial de salidas -->
+            <section class="app-almacen-salidas-seccion" aria-labelledby="titulo-historial-salidas">
+              <div class="app-almacen-salidas-seccion-cabecera">
+                <div class="app-almacen-salidas-seccion-texto">
+                  <h2 id="titulo-historial-salidas" class="app-almacen-salidas-seccion-titulo">Historial de salidas F-15-6C</h2>
+                  <p class="app-almacen-salidas-seccion-descripcion">Consulte los despachos registrados y su detalle. La fecha efectiva y la fecha real de registro se conservan por separado.</p>
+                </div>
+                <div class="app-almacen-salidas-seccion-acciones">
+                  <button type="button" class="app-btn app-btn--sm app-btn--secundario" id="btn-actualizar-historial-salidas" data-app-accion="actualizar-historial-salidas">Actualizar historial</button>
+                </div>
+              </div>
+
+              <div class="app-almacen-salidas-seccion-cuerpo">
+                <form id="form-filtros-salidas" class="app-formulario app-formulario--plano" novalidate data-app-origen="backend">
+                  <div class="app-almacen-salidas-filtros" role="group" aria-label="Búsqueda y filtros del historial de salidas F-15-6C">
+                    <div class="app-campo app-almacen-salidas-filtro-busqueda">
+                      <label class="app-campo__etiqueta" for="busqueda-salidas">Buscar</label>
+                      <span class="app-campo__busqueda">
+                        <span class="app-campo__busqueda-icono" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        </span>
+                        <input type="search" id="busqueda-salidas" name="busqueda" class="app-campo__control" placeholder="Insumo, lote, documento, servicio o usuario" autocomplete="off" />
+                      </span>
+                      <p class="app-campo__ayuda">La búsqueda se realiza sobre registros consultados en el sistema.</p>
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-insumo-salida">Insumo</label>
+                      <input type="text" id="filtro-insumo-salida" name="insumo" class="app-campo__control" placeholder="Nombre del insumo" autocomplete="off" />
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-codigo-salida">Código</label>
+                      <input type="text" id="filtro-codigo-salida" name="codigo" class="app-campo__control" placeholder="Código del insumo" autocomplete="off" />
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-lote-salida">Lote</label>
+                      <input type="text" id="filtro-lote-salida" name="lote" class="app-campo__control" placeholder="Número de lote" autocomplete="off" />
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-departamento-salida">Departamento</label>
+                      <select id="filtro-departamento-salida" name="departamento" class="app-campo__control app-campo__control--select">
+                        <option value="">Todos los departamentos registrados</option>
+                      </select>
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-servicio-salida">Servicio</label>
+                      <select id="filtro-servicio-salida" name="servicio" class="app-campo__control app-campo__control--select" data-app-dependencia="filtro-departamento-salida">
+                        <option value="">Todos los servicios registrados</option>
+                      </select>
+                    </div>
+
+                    <div id="filtro-fecha-salida" class="app-almacen-salidas-filtro-fechas" role="group" aria-label="Filtro por rango de fechas efectivas de salida">
+                      <div class="app-campo">
+                        <label class="app-campo__etiqueta" for="filtro-fecha-inicial-salida">Fecha inicial</label>
+                        <input type="date" id="filtro-fecha-inicial-salida" name="fechaInicial" class="app-campo__control" />
+                      </div>
+                      <div class="app-campo">
+                        <label class="app-campo__etiqueta" for="filtro-fecha-final-salida">Fecha final</label>
+                        <input type="date" id="filtro-fecha-final-salida" name="fechaFinal" class="app-campo__control" />
+                      </div>
+                      <p class="app-campo__ayuda">Puede seleccionar períodos anteriores para consultar salidas históricas.</p>
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-usuario-salida">Usuario responsable</label>
+                      <input type="text" id="filtro-usuario-salida" name="usuario" class="app-campo__control" placeholder="Nombre o usuario" autocomplete="off" />
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-factura-salida">Factura</label>
+                      <input type="text" id="filtro-factura-salida" name="factura" class="app-campo__control" placeholder="Factura o referencia" autocomplete="off" />
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-referencia-salida">Referencia documental</label>
+                      <input type="text" id="filtro-referencia-salida" name="referencia" class="app-campo__control" placeholder="Documento o requisición" autocomplete="off" />
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-estado-salida">Estado</label>
+                      <select id="filtro-estado-salida" name="estado" class="app-campo__control app-campo__control--select">
+                        <option value="">Todos los estados registrados</option>
+                      </select>
+                    </div>
+
+                    <div class="app-almacen-salidas-filtros-acciones">
+                      <button type="submit" id="btn-buscar-salidas" class="app-btn app-btn--primario">Buscar</button>
+                      <button type="reset" id="btn-limpiar-filtros-salidas" class="app-btn app-btn--secundario">Limpiar filtros</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+              <div class="app-almacen-salidas-seccion-cuerpo app-almacen-salidas-seccion-cuerpo--sin-relleno">
+                <div class="app-almacen-salidas-tabla-marco" tabindex="0" aria-label="Tabla de historial de salidas F-15-6C con desplazamiento horizontal">
+                  <table class="app-tabla app-tabla--amplia app-almacen-salidas-tabla" id="tabla-salidas-f15-6c" data-app-origen="backend" data-app-origen-movimiento="salida-f15-6c">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Historial de salidas F-15-6C de Almacén</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Identificador</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Documento F-15-6C</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Lote</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Departamento o servicio</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Factura</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Referencia de requisición</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha efectiva</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha y hora de registro</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Usuario responsable</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Estado</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="13" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">No hay salidas para mostrar</p>
+                            <p class="app-tabla__estado-vacio-texto">Use la búsqueda y los filtros para consultar las salidas F-15-6C registradas en el sistema.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="app-almacen-salidas-tabla-desplazamiento">
+                  <span class="app-almacen-salidas-tabla-desplazamiento-icono" aria-hidden="true">↔</span>
+                  Desplácese horizontalmente para ver todas las columnas del historial.
+                </p>
+                <div id="paginacion-salidas" class="app-almacen-salidas-filtros-acciones" data-app-paginacion="historial" aria-label="Paginación del historial de salidas"></div>
+              </div>
+
+              <div class="app-almacen-salidas-seccion-pie">
+                <p class="app-almacen-salidas-nota">No hay acciones para eliminar ni modificar salidas confirmadas. El detalle se consulta desde el botón correspondiente.</p>
+              </div>
+            </section>
+
+            <!-- Distribución por servicios alimentada por los mismos movimientos -->
+            <section class="app-almacen-salidas-seccion" id="seccion-distribucion-servicios-salidas" aria-labelledby="titulo-distribucion-servicios-salidas" data-app-vista="distribucion-servicios" data-app-origen-movimiento="salida-f15-6c">
+              <div class="app-almacen-salidas-seccion-cabecera">
+                <div class="app-almacen-salidas-seccion-texto">
+                  <h2 id="titulo-distribucion-servicios-salidas" class="app-almacen-salidas-seccion-titulo">Distribución por servicios</h2>
+                  <p class="app-almacen-salidas-seccion-descripcion">Agrupación de las salidas a servicios por servicio, insumo, cantidad y fecha, construida a partir del mismo movimiento de salida registrado.</p>
+                </div>
+                <div class="app-almacen-salidas-seccion-acciones">
+                  <a class="app-btn app-btn--sm app-btn--secundario" href="../Inventario_General/inventario.html#seccion-distribucion-servicios">Ver distribución completa</a>
+                </div>
+              </div>
+              <div class="app-almacen-salidas-seccion-cuerpo app-almacen-salidas-seccion-cuerpo--sin-relleno">
+                <div class="app-almacen-salidas-tabla-marco" tabindex="0" aria-label="Tabla de distribución por servicios derivada de salidas F-15-6C con desplazamiento horizontal">
+                  <table class="app-tabla app-tabla--amplia app-almacen-salidas-tabla" id="tabla-distribucion-servicios-salidas" data-app-origen="backend" data-app-duplicar-movimiento="false">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Suministros por servicio derivados de salidas F-15-6C registradas</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Servicio</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad entregada</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Movimiento de origen</th>
+                      </tr>
+                    </thead>
+                    <tbody class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="5" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">No hay distribuciones para mostrar</p>
+                            <p class="app-tabla__estado-vacio-texto">La información aparece cuando existan salidas a servicios registradas por el backend.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="app-almacen-salidas-seccion-pie">
+                <p class="app-almacen-salidas-nota">Esta vista sólo presenta movimientos ya registrados. No crea una segunda salida ni duplica el despacho: cada suministro conserva un único movimiento de origen.</p>
+              </div>
+            </section>
+          </main>
+
+          <aside class="app-almacen-salidas-lateral" aria-label="Panel lateral de la salida F-15-6C">
+            <!-- Vista previa del despacho -->
+            <section class="app-almacen-salidas-detalle" id="seccion-resumen-salida" aria-labelledby="titulo-resumen-salida">
+              <div class="app-almacen-salidas-detalle-cabecera">
+                <div>
+                  <h2 id="titulo-resumen-salida" class="app-almacen-salidas-detalle-titulo">Vista previa del despacho</h2>
+                  <p class="app-almacen-salidas-detalle-subtitulo">Datos que se enviarán para confirmación</p>
+                </div>
+                <span class="app-badge app-badge--neutro" id="resumen-estado-salida">Sin confirmar</span>
+              </div>
+              <div class="app-almacen-salidas-detalle-cuerpo">
+                <dl id="resumen-salida" class="app-almacen-salidas-resumen-lista" aria-label="Resumen de la salida F-15-6C">
+                  <div class="app-almacen-salidas-resumen-item">
+                    <dt>Insumo</dt>
+                    <dd id="resumen-insumo-salida">—</dd>
+                  </div>
+                  <div class="app-almacen-salidas-resumen-item">
+                    <dt>Código del insumo</dt>
+                    <dd id="resumen-codigo-salida">—</dd>
+                  </div>
+                  <div class="app-almacen-salidas-resumen-item">
+                    <dt>Lote</dt>
+                    <dd id="resumen-lote-salida">—</dd>
+                  </div>
+                  <div class="app-almacen-salidas-resumen-item">
+                    <dt>Código de barras</dt>
+                    <dd id="resumen-codigo-barras-salida">—</dd>
+                  </div>
+                  <div class="app-almacen-salidas-resumen-item">
+                    <dt>Existencia actual</dt>
+                    <dd id="resumen-existencia-salida">—</dd>
+                  </div>
+                  <div class="app-almacen-salidas-resumen-item">
+                    <dt>Cantidad a despachar</dt>
+                    <dd id="resumen-cantidad-salida">—</dd>
+                  </div>
+                  <div class="app-almacen-salidas-resumen-item">
+                    <dt>Existencia resultante</dt>
+                    <dd id="existencia-resultante-salida">—</dd>
+                  </div>
+                  <div class="app-almacen-salidas-resumen-item">
+                    <dt>Departamento o servicio destinatario</dt>
+                    <dd id="resumen-servicio-salida">—</dd>
+                  </div>
+                  <div class="app-almacen-salidas-resumen-item">
+                    <dt>Documento</dt>
+                    <dd id="resumen-documento-salida">—</dd>
+                  </div>
+                  <div class="app-almacen-salidas-resumen-item">
+                    <dt>Factura o requisición interna</dt>
+                    <dd id="resumen-factura-salida">—</dd>
+                  </div>
+                  <div class="app-almacen-salidas-resumen-item">
+                    <dt>Fecha efectiva</dt>
+                    <dd id="resumen-fecha-salida">—</dd>
+                  </div>
+                  <div class="app-almacen-salidas-resumen-item">
+                    <dt>Tipo de salida</dt>
+                    <dd id="resumen-tipo-salida">—</dd>
+                  </div>
+                </dl>
+                <p class="app-almacen-salidas-nota">
+                  La existencia resultante es informativa. Los saldos definitivos los confirma el backend al registrar el movimiento; el navegador no descuenta inventario por sí solo.
+                </p>
+              </div>
+            </section>
+
+            <!-- Trazabilidad del documento -->
+            <section class="app-almacen-salidas-seccion" id="seccion-trazabilidad-salida" aria-labelledby="titulo-trazabilidad-salida">
+              <div class="app-almacen-salidas-seccion-cabecera">
+                <div class="app-almacen-salidas-seccion-texto">
+                  <h2 id="titulo-trazabilidad-salida" class="app-almacen-salidas-seccion-titulo">Trazabilidad</h2>
+                  <p class="app-almacen-salidas-seccion-descripcion">Datos informados por el backend tras la confirmación de la salida.</p>
+                </div>
+              </div>
+              <div class="app-almacen-salidas-seccion-cuerpo">
+                <dl class="app-almacen-salidas-resumen-lista" aria-label="Trazabilidad de la salida">
+                  <div class="app-almacen-salidas-resumen-item">
+                    <dt>Identificador de salida</dt>
+                    <dd id="detalle-id-salida">—</dd>
+                  </div>
+                  <div class="app-almacen-salidas-resumen-item">
+                    <dt>Documento F-15-6C</dt>
+                    <dd id="detalle-documento-salida">—</dd>
+                  </div>
+                  <div class="app-almacen-salidas-resumen-item">
+                    <dt>Fecha y hora real de registro</dt>
+                    <dd id="detalle-fecha-registro-salida">—</dd>
+                  </div>
+                  <div class="app-almacen-salidas-resumen-item">
+                    <dt>Usuario responsable</dt>
+                    <dd id="detalle-usuario-salida">—</dd>
+                  </div>
+                  <div class="app-almacen-salidas-resumen-item">
+                    <dt>Estado</dt>
+                    <dd id="detalle-estado-salida">—</dd>
+                  </div>
+                </dl>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de detalle de salida -->
+    <div id="modal-detalle-salida" class="app-modal" hidden aria-hidden="true">
+      <div class="app-modal__dialogo" role="dialog" aria-modal="true" aria-labelledby="modal-detalle-salida-titulo" aria-describedby="modal-detalle-salida-descripcion">
+        <div class="app-modal__encabezado">
+          <div>
+            <h2 id="modal-detalle-salida-titulo" class="app-modal__titulo">Detalle de salida F-15-6C</h2>
+            <p id="modal-detalle-salida-descripcion" class="app-modal__descripcion">Información registrada de la salida consultada. Los datos provienen del backend.</p>
+          </div>
+          <button type="button" class="app-modal__cerrar" id="modal-detalle-salida-cerrar" aria-label="Cerrar detalle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="app-modal__cuerpo">
+          <div id="modal-detalle-salida-contenido" class="app-almacen-salidas-modal-detalle">
+            <dl class="app-almacen-salidas-resumen-lista" aria-label="Datos del detalle de la salida">
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Identificador</dt>
+                <dd id="modal-detalle-salida-id">—</dd>
+              </div>
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Documento F-15-6C</dt>
+                <dd id="modal-detalle-salida-documento">—</dd>
+              </div>
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Tipo de salida</dt>
+                <dd id="modal-detalle-salida-tipo">—</dd>
+              </div>
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Insumo</dt>
+                <dd id="modal-detalle-salida-insumo">—</dd>
+              </div>
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Código del insumo</dt>
+                <dd id="modal-detalle-salida-codigo">—</dd>
+              </div>
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Lote</dt>
+                <dd id="modal-detalle-salida-lote">—</dd>
+              </div>
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Código de barras registrado</dt>
+                <dd id="modal-detalle-salida-codigo-barras">—</dd>
+              </div>
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Vencimiento del lote</dt>
+                <dd id="modal-detalle-salida-vencimiento">—</dd>
+              </div>
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Existencia anterior del lote</dt>
+                <dd id="modal-detalle-salida-existencia-anterior">—</dd>
+              </div>
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Cantidad despachada</dt>
+                <dd id="modal-detalle-salida-cantidad">—</dd>
+              </div>
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Existencia resultante</dt>
+                <dd id="modal-detalle-salida-existencia-resultante">—</dd>
+              </div>
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Departamento o servicio destinatario</dt>
+                <dd id="modal-detalle-salida-servicio">—</dd>
+              </div>
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Factura</dt>
+                <dd id="modal-detalle-salida-factura">—</dd>
+              </div>
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Referencia de requisición</dt>
+                <dd id="modal-detalle-salida-requisicion">—</dd>
+              </div>
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Fecha efectiva</dt>
+                <dd id="modal-detalle-salida-fecha-efectiva">—</dd>
+              </div>
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Fecha y hora real de registro</dt>
+                <dd id="modal-detalle-salida-fecha-registro">—</dd>
+              </div>
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Usuario responsable</dt>
+                <dd id="modal-detalle-salida-usuario">—</dd>
+              </div>
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Observaciones</dt>
+                <dd id="modal-detalle-salida-observaciones">—</dd>
+              </div>
+              <div class="app-almacen-salidas-resumen-item">
+                <dt>Estado</dt>
+                <dd id="modal-detalle-salida-estado">—</dd>
+              </div>
+            </dl>
+          </div>
+          <p id="modal-detalle-salida-estado-carga" class="app-almacen-salidas-modal-estado" role="status" aria-live="polite"></p>
+        </div>
+        <div class="app-modal__pie">
+          <div class="app-modal__acciones">
+            <button type="button" id="modal-detalle-salida-aceptar" class="app-btn app-btn--primario">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="salidas.js"></script>
+  </body>
+</html>

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Control de Insulina de Farmacia del Sistema Institucional de Inventario Hospitalario. Consulta de insulinas registradas, sus lotes y los registros de control conforme a los formatos y procedimientos autorizados por el departamento."
+    />
+    <title>Farmacia / Control de Insulina</title>
+    <link rel="stylesheet" href="../../Compartidos/CSS/base.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/componentes.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/formularios.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/tablas.css" />
+    <link rel="stylesheet" href="control-insulina.css" />
+  </head>
+  <body>
+    <div class="app-farmacia-control-insulina-pagina">
+      <div class="app-farmacia-control-insulina-contenido">
+        <!-- Encabezado -->
+        <header class="app-farmacia-control-insulina-encabezado" aria-label="Encabezado del control de insulina de Farmacia">
+          <div class="app-farmacia-control-insulina-encabezado-texto">
+            <p class="app-farmacia-control-insulina-ruta" aria-label="Ruta del módulo">Farmacia / Control de Insulina</p>
+            <h1 class="app-farmacia-control-insulina-titulo">Control de Insulina</h1>
+            <p class="app-farmacia-control-insulina-descripcion">
+              Registro y consulta de los controles de insulina que Farmacia debe documentar, conforme a los formatos e instrucciones autorizados por el departamento.
+              La insulina, el lote, los campos del formato, los estados y la información de seguimiento se obtienen del sistema; esta pantalla no define protocolos clínicos,
+              temperaturas obligatorias, límites de conservación, dosis, frecuencias ni pautas de administración.
+            </p>
+          </div>
+          <div class="app-farmacia-control-insulina-encabezado-acciones" aria-label="Acciones y accesos relacionados">
+            <button type="button" id="btn-nuevo-control-insulina" class="app-btn app-btn--primario">Nuevo registro</button>
+            <a class="app-btn app-btn--secundario" href="../Inventario_Mayor/mayor.html" id="acceso-inventario-mayor-insulina">Acceso a Inventario Mayor</a>
+            <a class="app-btn app-btn--secundario" href="../Kardex/kardex.html" id="acceso-kardex-insulina">Acceso a Kardex</a>
+          </div>
+        </header>
+
+        <!-- Mensajes y validaciones visuales -->
+        <section class="app-farmacia-control-insulina-mensajes" aria-label="Mensajes del control de insulina">
+          <div id="mensaje-control-insulina" class="app-farmacia-control-insulina-mensaje-contenedor" role="status" aria-live="polite" aria-atomic="true"></div>
+        </section>
+
+        <!-- Tarjetas de resumen -->
+        <section class="app-farmacia-control-insulina-resumen" aria-labelledby="titulo-resumen-control-insulina">
+          <h2 id="titulo-resumen-control-insulina" class="app-farmacia-control-insulina-seccion-titulo-sr">Resumen del control de insulina</h2>
+          <div class="app-farmacia-control-insulina-tarjetas" role="list">
+            <article class="app-tarjeta app-farmacia-control-insulina-tarjeta" role="listitem" aria-labelledby="tarjeta-total-insulina-titulo">
+              <div class="app-tarjeta__cuerpo">
+                <p id="tarjeta-total-insulina-titulo" class="app-farmacia-control-insulina-tarjeta-etiqueta">Total de registros de control</p>
+                <p class="app-farmacia-control-insulina-tarjeta-valor" id="insulina-total-registros">—</p>
+                <p class="app-farmacia-control-insulina-tarjeta-ayuda">Registros reales informados por el backend.</p>
+              </div>
+            </article>
+            <article class="app-tarjeta app-farmacia-control-insulina-tarjeta" role="listitem" aria-labelledby="tarjeta-activos-insulina-titulo">
+              <div class="app-tarjeta__cuerpo">
+                <p id="tarjeta-activos-insulina-titulo" class="app-farmacia-control-insulina-tarjeta-etiqueta">Registros activos</p>
+                <p class="app-farmacia-control-insulina-tarjeta-valor" id="insulina-registros-activos">—</p>
+                <p class="app-farmacia-control-insulina-tarjeta-ayuda">Según los estados reales del sistema.</p>
+              </div>
+            </article>
+            <article class="app-tarjeta app-farmacia-control-insulina-tarjeta" role="listitem" aria-labelledby="tarjeta-periodo-insulina-titulo">
+              <div class="app-tarjeta__cuerpo">
+                <p id="tarjeta-periodo-insulina-titulo" class="app-farmacia-control-insulina-tarjeta-etiqueta">Registros del período</p>
+                <p class="app-farmacia-control-insulina-tarjeta-valor" id="insulina-registros-periodo">—</p>
+                <p class="app-farmacia-control-insulina-tarjeta-ayuda">Correspondientes al período consultado.</p>
+              </div>
+            </article>
+            <article class="app-tarjeta app-farmacia-control-insulina-tarjeta" role="listitem" aria-labelledby="tarjeta-cantidad-insulina-titulo">
+              <div class="app-tarjeta__cuerpo">
+                <p id="tarjeta-cantidad-insulina-titulo" class="app-farmacia-control-insulina-tarjeta-etiqueta">Cantidad de insulina registrada</p>
+                <p class="app-farmacia-control-insulina-tarjeta-valor" id="insulina-cantidad-registrada">—</p>
+                <p class="app-farmacia-control-insulina-tarjeta-ayuda">Según la unidad y los datos informados por el backend.</p>
+              </div>
+            </article>
+            <article class="app-tarjeta app-farmacia-control-insulina-tarjeta" role="listitem" aria-labelledby="tarjeta-lotes-insulina-titulo">
+              <div class="app-tarjeta__cuerpo">
+                <p id="tarjeta-lotes-insulina-titulo" class="app-farmacia-control-insulina-tarjeta-etiqueta">Cantidad de lotes relacionados</p>
+                <p class="app-farmacia-control-insulina-tarjeta-valor" id="insulina-total-lotes">—</p>
+                <p class="app-farmacia-control-insulina-tarjeta-ayuda">Lotes existentes vinculados a las insulinas consultadas.</p>
+              </div>
+            </article>
+            <article class="app-tarjeta app-farmacia-control-insulina-tarjeta" role="listitem" aria-labelledby="tarjeta-pendientes-insulina-titulo">
+              <div class="app-tarjeta__cuerpo">
+                <p id="tarjeta-pendientes-insulina-titulo" class="app-farmacia-control-insulina-tarjeta-etiqueta">Pendientes de revisión</p>
+                <p class="app-farmacia-control-insulina-tarjeta-valor" id="insulina-pendientes-revision">—</p>
+                <p class="app-farmacia-control-insulina-tarjeta-ayuda">Solo si el estado existe en el procedimiento real.</p>
+              </div>
+            </article>
+          </div>
+          <p class="app-farmacia-control-insulina-resumen-nota">
+            Todos los indicadores proceden del backend. No se calculan cantidades a partir de registros parciales ni se muestran datos de medicamentos, lotes o existencias simulados.
+          </p>
+        </section>
+
+        <div class="app-farmacia-control-insulina-disposicion">
+          <main class="app-farmacia-control-insulina-principal">
+            <!-- Formulario de control -->
+            <section class="app-farmacia-control-insulina-seccion" aria-labelledby="titulo-formulario-control-insulina">
+              <div class="app-farmacia-control-insulina-seccion-cabecera">
+                <div class="app-farmacia-control-insulina-seccion-texto">
+                  <h2 id="titulo-formulario-control-insulina" class="app-farmacia-control-insulina-seccion-titulo">Registro de control</h2>
+                  <p class="app-farmacia-control-insulina-seccion-descripcion">
+                    Complete únicamente los datos contemplados en el formato institucional autorizado. El backend valida la existencia de la insulina, la relación con el lote, los permisos y la fecha real de registro.
+                  </p>
+                </div>
+              </div>
+              <div class="app-farmacia-control-insulina-seccion-cuerpo">
+                <form id="form-control-insulina" class="app-formulario" novalidate autocomplete="off">
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Identificación del registro</h3>
+                      <p class="app-formulario__seccion-descripcion">El identificador y la fecha y hora reales se determinan en el servidor; no se generan desde esta pantalla.</p>
+                    </div>
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-identificador-control-insulina">
+                        <label class="app-campo__etiqueta" for="campo-identificador-control-insulina">Identificador del registro</label>
+                        <input
+                          type="text"
+                          id="campo-identificador-control-insulina"
+                          name="identificadorControlInsulina"
+                          class="app-campo__control"
+                          readonly
+                          placeholder="Asignado por el sistema"
+                          aria-describedby="ayuda-identificador-control-insulina"
+                        />
+                        <p class="app-campo__ayuda" id="ayuda-identificador-control-insulina">Valor asignado por el backend al confirmar el registro.</p>
+                      </div>
+                      <div class="app-campo" id="grupo-fecha-registro-control-insulina">
+                        <label class="app-campo__etiqueta" for="campo-fecha-registro-control-insulina">Fecha y hora real de registro</label>
+                        <input
+                          type="text"
+                          id="campo-fecha-registro-control-insulina"
+                          name="fechaRegistroControlInsulina"
+                          class="app-campo__control"
+                          readonly
+                          placeholder="Registrado por el sistema"
+                        />
+                        <p class="app-campo__ayuda">Dato informativo conservado por el servidor.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Insulina y lote</h3>
+                      <p class="app-formulario__seccion-descripcion">
+                        Seleccione exclusivamente insulinas y lotes registrados en el sistema. La selección de lotes es manual, sin FEFO ni asignación automática.
+                      </p>
+                    </div>
+
+                    <!-- A. Insulina o medicamento -->
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div class="app-campo" id="grupo-insulina-control-insulina">
+                        <label class="app-campo__etiqueta" for="campo-insulina">Insulina o medicamento <span class="app-campo__opcional">(según el formato)</span></label>
+                        <div class="app-campo__con-accion">
+                          <div
+                            id="campo-insulina"
+                            class="app-lista-buscable app-farmacia-control-insulina-lista-buscable"
+                            data-app-lista-tipo="insulina"
+                            data-requerido="false"
+                            aria-label="Insulina o medicamento registrado"
+                          ></div>
+                          <button
+                            type="button"
+                            id="btn-agregar-insulina"
+                            class="app-btn app-btn--secundario app-campo__accion"
+                            hidden
+                            aria-hidden="true"
+                          >+ Agregar nuevo</button>
+                        </div>
+                        <p class="app-campo__ayuda">
+                          Busque por nombre o código. Solo se muestran medicamentos existentes con su presentación. El botón de registro aparece únicamente si el usuario tiene permiso para crear medicamentos.
+                        </p>
+                        <p class="app-campo__mensaje" id="error-insulina-control-insulina" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+
+                    <!-- B. Lote -->
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div class="app-campo" id="grupo-lote-control-insulina">
+                        <span class="app-campo__etiqueta">Lote <span class="app-campo__opcional">(cuando corresponda)</span></span>
+                        <div
+                          id="campo-lote-insulina"
+                          class="app-lista-buscable app-farmacia-control-insulina-lista-buscable"
+                          data-app-lista-tipo="lote"
+                          data-requerido="false"
+                          aria-label="Lote relacionado con la insulina seleccionada"
+                        ></div>
+                        <p class="app-campo__ayuda">
+                          Solo se consultan lotes vinculados a la insulina seleccionada: número de lote, fecha de entrada, vencimiento, existencia disponible, estado e inventario. Al cambiar la insulina se limpia la selección anterior. El backend verifica la relación.
+                        </p>
+                        <p class="app-campo__mensaje" id="error-lote-control-insulina" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 5. Identificación y estado del lote (solo consulta) -->
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Información del lote seleccionado</h3>
+                      <p class="app-formulario__seccion-descripcion">Panel de solo lectura. No permite modificar existencias ni generar movimientos de inventario.</p>
+                    </div>
+                    <dl class="app-farmacia-control-insulina-lote-lista" aria-label="Datos del lote seleccionado">
+                      <div class="app-farmacia-control-insulina-lote-item"><dt>Medicamento</dt><dd id="lote-insulina-medicamento">—</dd></div>
+                      <div class="app-farmacia-control-insulina-lote-item"><dt>Presentación</dt><dd id="lote-insulina-presentacion">—</dd></div>
+                      <div class="app-farmacia-control-insulina-lote-item"><dt>Número de lote</dt><dd id="lote-insulina-numero">—</dd></div>
+                      <div class="app-farmacia-control-insulina-lote-item"><dt>Fecha de entrada</dt><dd id="lote-insulina-fecha-entrada">—</dd></div>
+                      <div class="app-farmacia-control-insulina-lote-item"><dt>Fecha de vencimiento</dt><dd id="lote-insulina-fecha-vencimiento">—</dd></div>
+                      <div class="app-farmacia-control-insulina-lote-item"><dt>Existencia disponible</dt><dd id="lote-insulina-existencia">—</dd></div>
+                      <div class="app-farmacia-control-insulina-lote-item"><dt>Estado</dt><dd id="lote-insulina-estado">—</dd></div>
+                      <div class="app-farmacia-control-insulina-lote-item"><dt>Código de barras</dt><dd id="lote-insulina-codigo-barras">—</dd></div>
+                    </dl>
+                    <p class="app-farmacia-control-insulina-nota">
+                      Los movimientos de existencias se gestionan únicamente desde los procesos autorizados de Farmacia; este panel solo consulta datos informados por el backend.
+                    </p>
+                  </div>
+
+                  <!-- Campos reales del formato institucional (inyectados por el backend) -->
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Datos del formato institucional</h3>
+                      <p class="app-formulario__seccion-descripcion">
+                        Los campos de control, identificación documental y seguimiento se incorporan dinámicamente según la configuración devuelta por el backend. No se definen parámetros clínicos ni indicaciones médicas en esta pantalla.
+                      </p>
+                    </div>
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div id="campos-formatos-control-insulina" class="app-farmacia-control-insulina-campos-formato" aria-live="polite">
+                        <p class="app-farmacia-control-insulina-nota">Los campos del formato se mostrarán aquí cuando el backend informe la estructura autorizada.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- C. Fechas de control -->
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Fechas de control</h3>
+                      <p class="app-formulario__seccion-descripcion">
+                        La fecha efectiva del control y la fecha y hora reales de registro son datos distintos. El servidor conserva la fecha real sin reemplazar la fecha introducida.
+                      </p>
+                    </div>
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-fecha-control-insulina">
+                        <label class="app-campo__etiqueta" for="campo-fecha-control-insulina">Fecha efectiva del control <span class="app-campo__opcional">(según el formato)</span></label>
+                        <input
+                          type="date"
+                          id="campo-fecha-control-insulina"
+                          name="fechaControlInsulina"
+                          class="app-campo__control"
+                          aria-describedby="ayuda-fechas-control-insulina"
+                        />
+                      </div>
+                    </div>
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <p class="app-campo__ayuda" id="ayuda-fechas-control-insulina">
+                        Pueden registrarse y consultarse fechas anteriores cuando el procedimiento lo requiera. No se limitan al día actual y no se modifican automáticamente.
+                      </p>
+                      <p class="app-campo__mensaje" id="error-fechas-control-insulina" role="alert" aria-live="polite"></p>
+                    </div>
+                  </div>
+
+                  <!-- D. Información adicional respaldada por el formato -->
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Responsable y observaciones</h3>
+                      <p class="app-formulario__seccion-descripcion">Estos datos se muestran solo cuando el formato institucional los contempla; el backend define si se capturan o se toman de la sesión autorizada.</p>
+                    </div>
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-responsable-insulina">
+                        <label class="app-campo__etiqueta" for="campo-responsable-insulina">Responsable <span class="app-campo__opcional">(según el formato)</span></label>
+                        <input
+                          type="text"
+                          id="campo-responsable-insulina"
+                          name="responsableInsulina"
+                          class="app-campo__control"
+                          placeholder="Definido por el formato o por la sesión"
+                          autocomplete="off"
+                        />
+                        <p class="app-campo__ayuda">No se asigna un responsable inventado desde esta pantalla.</p>
+                      </div>
+                      <div class="app-campo" id="grupo-observaciones-insulina">
+                        <label class="app-campo__etiqueta" for="campo-observaciones-insulina">Observaciones <span class="app-campo__opcional">(opcional)</span></label>
+                        <textarea
+                          id="campo-observaciones-insulina"
+                          name="observacionesInsulina"
+                          class="app-campo__control app-campo__control--textarea"
+                          rows="3"
+                          placeholder="Observaciones administrativas del control"
+                        ></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__acciones" role="group" aria-label="Acciones del formulario de control de insulina">
+                    <button type="button" id="btn-cancelar-control-insulina" class="app-btn app-btn--secundario">Cancelar</button>
+                    <button type="submit" id="btn-guardar-control-insulina" class="app-btn app-btn--primario">Guardar control</button>
+                  </div>
+                  <p class="app-formulario__nota-pie">
+                    El registro se considera guardado únicamente cuando el backend confirma la operación. No se crean insulinas, lotes ni registros de forma local.
+                  </p>
+                </form>
+              </div>
+            </section>
+          </main>
+
+          <aside class="app-farmacia-control-insulina-lateral" aria-label="Detalle del registro de control seleccionado">
+            <section class="app-farmacia-control-insulina-seccion" aria-labelledby="titulo-detalle-control-insulina">
+              <div class="app-farmacia-control-insulina-seccion-cabecera">
+                <div class="app-farmacia-control-insulina-seccion-texto">
+                  <h2 id="titulo-detalle-control-insulina" class="app-farmacia-control-insulina-seccion-titulo">Detalle del registro</h2>
+                  <p class="app-farmacia-control-insulina-seccion-descripcion">Datos autorizados del control seleccionado en la tabla, en modo de solo lectura.</p>
+                </div>
+              </div>
+              <div class="app-farmacia-control-insulina-seccion-cuerpo">
+                <dl class="app-farmacia-control-insulina-resumen-lista" aria-label="Datos del control seleccionado">
+                  <div class="app-farmacia-control-insulina-resumen-item"><dt>Identificador</dt><dd id="detalle-insulina-identificador">—</dd></div>
+                  <div class="app-farmacia-control-insulina-resumen-item"><dt>Medicamento</dt><dd id="detalle-insulina-medicamento">—</dd></div>
+                  <div class="app-farmacia-control-insulina-resumen-item"><dt>Lote</dt><dd id="detalle-insulina-lote">—</dd></div>
+                  <div class="app-farmacia-control-insulina-resumen-item"><dt>Información de control</dt><dd id="detalle-insulina-informacion">—</dd></div>
+                  <div class="app-farmacia-control-insulina-resumen-item"><dt>Fecha efectiva</dt><dd id="detalle-insulina-fecha-efectiva">—</dd></div>
+                  <div class="app-farmacia-control-insulina-resumen-item"><dt>Fecha real de registro</dt><dd id="detalle-insulina-fecha-registro">—</dd></div>
+                  <div class="app-farmacia-control-insulina-resumen-item"><dt>Responsable</dt><dd id="detalle-insulina-responsable">—</dd></div>
+                  <div class="app-farmacia-control-insulina-resumen-item"><dt>Estado</dt><dd id="detalle-insulina-estado">—</dd></div>
+                  <div class="app-farmacia-control-insulina-resumen-item"><dt>Observaciones</dt><dd id="detalle-insulina-observaciones">—</dd></div>
+                </dl>
+                <div id="detalle-insulina-historial" class="app-farmacia-control-insulina-historial" aria-live="polite">
+                  <h3 class="app-farmacia-control-insulina-subtitulo">Historial de correcciones autorizadas</h3>
+                  <p class="app-farmacia-control-insulina-nota">El historial se mostrará cuando el backend lo proporcione para este registro. Los registros confirmados no se alteran desde esta pantalla.</p>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <!-- Registros de control: búsqueda, filtros y tabla -->
+        <section class="app-farmacia-control-insulina-seccion" aria-labelledby="titulo-historial-control-insulina">
+          <div class="app-farmacia-control-insulina-seccion-cabecera">
+            <div class="app-farmacia-control-insulina-seccion-texto">
+              <h2 id="titulo-historial-control-insulina" class="app-farmacia-control-insulina-seccion-titulo">Registros de control</h2>
+              <p class="app-farmacia-control-insulina-seccion-descripcion">
+                Consulte los registros reales y su detalle. La tabla muestra únicamente los campos autorizados y no expone información sensible innecesaria.
+              </p>
+            </div>
+          </div>
+
+          <div class="app-farmacia-control-insulina-seccion-cuerpo">
+            <form id="form-filtros-control-insulina" class="app-formulario app-formulario--plano" novalidate>
+              <div class="app-farmacia-control-insulina-filtros" role="group" aria-label="Búsqueda y filtros del control de insulina">
+                <div class="app-campo app-farmacia-control-insulina-filtro-busqueda">
+                  <label class="app-campo__etiqueta" for="busqueda-control-insulina">Buscar</label>
+                  <span class="app-campo__busqueda">
+                    <span class="app-campo__busqueda-icono" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </span>
+                    <input
+                      type="search"
+                      id="busqueda-control-insulina"
+                      name="busqueda"
+                      class="app-campo__control"
+                      placeholder="Identificador, insulina o código"
+                      autocomplete="off"
+                    />
+                  </span>
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-insulina-control-insulina">Insulina o medicamento</label>
+                  <input type="text" id="filtro-insulina-control-insulina" name="insulina" class="app-campo__control" placeholder="Nombre de la insulina" autocomplete="off" />
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-codigo-control-insulina">Código</label>
+                  <input type="text" id="filtro-codigo-control-insulina" name="codigo" class="app-campo__control" placeholder="Código del medicamento" autocomplete="off" />
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-lote-insulina">Lote</label>
+                  <input type="text" id="filtro-lote-insulina" name="lote" class="app-campo__control" placeholder="Número de lote" autocomplete="off" />
+                </div>
+
+                <div id="filtro-fecha-insulina" class="app-farmacia-control-insulina-filtro-fechas" role="group" aria-label="Filtro por rango de fechas de control">
+                  <div class="app-campo">
+                    <label class="app-campo__etiqueta" for="filtro-fecha-inicial-insulina">Fecha inicial</label>
+                    <input type="date" id="filtro-fecha-inicial-insulina" name="fechaInicial" class="app-campo__control" />
+                  </div>
+                  <div class="app-campo">
+                    <label class="app-campo__etiqueta" for="filtro-fecha-final-insulina">Fecha final</label>
+                    <input type="date" id="filtro-fecha-final-insulina" name="fechaFinal" class="app-campo__control" />
+                  </div>
+                  <p class="app-campo__ayuda">Se permiten períodos anteriores; el día inicial y el final se incluyen.</p>
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-responsable-control-insulina">Responsable</label>
+                  <input type="text" id="filtro-responsable-control-insulina" name="responsable" class="app-campo__control" placeholder="Usuario responsable" autocomplete="off" />
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-estado-insulina">Estado</label>
+                  <select id="filtro-estado-insulina" name="estado" class="app-campo__control app-campo__control--select">
+                    <option value="">Todos</option>
+                  </select>
+                </div>
+
+                <div class="app-farmacia-control-insulina-filtros-acciones">
+                  <button type="submit" id="btn-buscar-control-insulina" class="app-btn app-btn--primario">Buscar</button>
+                  <button type="reset" id="btn-limpiar-filtros-control-insulina" class="app-btn app-btn--secundario">Limpiar filtros</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="app-farmacia-control-insulina-seccion-cuerpo app-farmacia-control-insulina-seccion-cuerpo--sin-relleno">
+            <div class="app-farmacia-control-insulina-tabla-marco" tabindex="0" aria-label="Tabla de registros de control de insulina con desplazamiento horizontal">
+              <table class="app-tabla app-tabla--amplia app-farmacia-control-insulina-tabla" id="tabla-control-insulina">
+                <caption class="app-tabla__titulo app-tabla__titulo--oculto">Historial de control de insulina de Farmacia</caption>
+                <thead class="app-tabla__encabezado">
+                  <tr class="app-tabla__fila">
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Identificador</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Medicamento</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Lote</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha efectiva</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Usuario responsable</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Estado</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--acciones">Acción</th>
+                  </tr>
+                </thead>
+                <tbody class="app-tabla__cuerpo">
+                  <tr class="app-tabla__fila">
+                    <td colspan="7" class="app-tabla__celda app-tabla__celda--estado">
+                      <div class="app-tabla__estado-vacio">
+                        <p class="app-tabla__estado-vacio-titulo">No hay registros de control para mostrar</p>
+                        <p class="app-tabla__estado-vacio-texto">Use la búsqueda y los filtros para consultar los registros reales del sistema.</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="app-farmacia-control-insulina-tabla-desplazamiento">
+              <span aria-hidden="true">↔</span> Desplácese horizontalmente para ver todas las columnas del historial.
+            </p>
+            <div id="paginacion-control-insulina" class="app-farmacia-control-insulina-paginacion" aria-label="Paginación de los registros de control"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Modal de detalle de control de insulina -->
+    <div id="modal-detalle-insulina" class="app-modal" hidden aria-hidden="true">
+      <div class="app-modal__dialogo" role="dialog" aria-modal="true" aria-labelledby="modal-detalle-insulina-titulo" aria-describedby="modal-detalle-insulina-descripcion">
+        <div class="app-modal__encabezado">
+          <div>
+            <h2 id="modal-detalle-insulina-titulo" class="app-modal__titulo">Detalle del control de insulina</h2>
+            <p id="modal-detalle-insulina-descripcion" class="app-modal__descripcion">Datos autorizados del registro consultado. Los registros históricos confirmados no se editan desde esta ventana.</p>
+          </div>
+          <button type="button" class="app-modal__cerrar" id="modal-detalle-insulina-cerrar" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="app-modal__cuerpo">
+          <dl class="app-farmacia-control-insulina-resumen-lista" aria-label="Datos del detalle de control de insulina">
+            <div class="app-farmacia-control-insulina-resumen-item"><dt>Identificador</dt><dd id="modal-detalle-insulina-identificador">—</dd></div>
+            <div class="app-farmacia-control-insulina-resumen-item"><dt>Medicamento</dt><dd id="modal-detalle-insulina-medicamento">—</dd></div>
+            <div class="app-farmacia-control-insulina-resumen-item"><dt>Lote</dt><dd id="modal-detalle-insulina-lote">—</dd></div>
+            <div class="app-farmacia-control-insulina-resumen-item"><dt>Información de control</dt><dd id="modal-detalle-insulina-informacion">—</dd></div>
+            <div class="app-farmacia-control-insulina-resumen-item"><dt>Fecha efectiva</dt><dd id="modal-detalle-insulina-fecha-efectiva">—</dd></div>
+            <div class="app-farmacia-control-insulina-resumen-item"><dt>Fecha real de registro</dt><dd id="modal-detalle-insulina-fecha-registro">—</dd></div>
+            <div class="app-farmacia-control-insulina-resumen-item"><dt>Responsable</dt><dd id="modal-detalle-insulina-responsable">—</dd></div>
+            <div class="app-farmacia-control-insulina-resumen-item"><dt>Estado</dt><dd id="modal-detalle-insulina-estado">—</dd></div>
+            <div class="app-farmacia-control-insulina-resumen-item"><dt>Observaciones</dt><dd id="modal-detalle-insulina-observaciones">—</dd></div>
+          </dl>
+
+          <div class="app-farmacia-control-insulina-historial" aria-labelledby="modal-detalle-insulina-historial-titulo">
+            <h3 id="modal-detalle-insulina-historial-titulo" class="app-farmacia-control-insulina-subtitulo">Historial de correcciones autorizadas</h3>
+            <div id="modal-detalle-insulina-historial" class="app-farmacia-control-insulina-historial-lista" aria-live="polite">
+              <p class="app-farmacia-control-insulina-nota">El historial se mostrará cuando el backend lo proporcione para este registro.</p>
+            </div>
+          </div>
+
+          <p id="modal-detalle-insulina-estado-carga" class="app-farmacia-control-insulina-modal-estado" role="status" aria-live="polite"></p>
+        </div>
+        <div class="app-modal__pie">
+          <div class="app-modal__acciones">
+            <button type="button" id="modal-detalle-insulina-aceptar" class="app-btn app-btn--primario">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="control-insulina.js"></script>
+  </body>
+</html>
