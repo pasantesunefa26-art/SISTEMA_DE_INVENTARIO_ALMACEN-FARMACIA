@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Kardex de Farmacia del Sistema Institucional de Inventario Hospitalario. Consulta cronológica y histórica de movimientos de medicamentos y lotes en Inventario Mayor e Inventario Detal."
+    />
+    <title>Farmacia / Kardex</title>
+    <link rel="stylesheet" href="../../Compartidos/CSS/base.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/componentes.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/formularios.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/tablas.css" />
+    <link rel="stylesheet" href="kardex.css" />
+  </head>
+  <body>
+    <div class="app-farmacia-kardex-pagina">
+      <div class="app-farmacia-kardex-contenido">
+        <!-- Encabezado -->
+        <header class="app-farmacia-kardex-encabezado" aria-label="Encabezado del Kardex de Farmacia">
+          <div class="app-farmacia-kardex-encabezado-texto">
+            <p class="app-farmacia-kardex-ruta" aria-label="Ruta del módulo">Farmacia / Kardex</p>
+            <h1 class="app-farmacia-kardex-titulo">Kardex</h1>
+            <p class="app-farmacia-kardex-descripcion">
+              Consulta cronológica de los movimientos reales de medicamentos y lotes en Inventario Mayor e Inventario Detal. El Kardex permite reconstruir la trazabilidad de entradas, salidas, transferencias, ajustes, correcciones y anulaciones, mostrando el saldo anterior y posterior de cada operación. Es una herramienta de solo consulta: no modifica movimientos confirmados, no altera saldos y no sustituye la Bitácora General de SuperAdmin.
+            </p>
+            <p class="app-farmacia-kardex-nota">
+              En la vista consolidada de Farmacia, las transferencias Mayor → Detal se muestran vinculadas al mismo identificador de transferencia, sin contarlas como recepciones externas ni duplicar la existencia global.
+            </p>
+          </div>
+          <div class="app-farmacia-kardex-encabezado-acciones" aria-label="Acciones del Kardex">
+            <button
+              type="button"
+              id="btn-exportar-kardex"
+              class="app-btn app-btn--secundario"
+              hidden
+              aria-hidden="true"
+            >
+              Exportar historial
+            </button>
+          </div>
+        </header>
+
+        <!-- Mensajes -->
+        <section class="app-farmacia-kardex-mensajes" aria-label="Mensajes del Kardex">
+          <div id="mensaje-kardex" class="app-farmacia-kardex-mensaje-contenedor" role="status" aria-live="polite" aria-atomic="true"></div>
+        </section>
+
+        <!-- Filtros de consulta -->
+        <section class="app-farmacia-kardex-seccion" aria-labelledby="titulo-filtros-kardex">
+          <div class="app-farmacia-kardex-seccion-cabecera">
+            <div class="app-farmacia-kardex-seccion-texto">
+              <h2 id="titulo-filtros-kardex" class="app-farmacia-kardex-seccion-titulo">Consultar movimientos</h2>
+              <p class="app-farmacia-kardex-seccion-descripcion">
+                Combine los filtros para consultar el historial real. La existencia inicial y final se calculan para el medicamento, lote, inventario y período seleccionados.
+              </p>
+            </div>
+          </div>
+          <div class="app-farmacia-kardex-seccion-cuerpo">
+            <form id="form-filtros-kardex" class="app-formulario app-formulario--plano" novalidate autocomplete="off">
+              <div class="app-farmacia-kardex-filtros" role="group" aria-label="Filtros del Kardex">
+                <!-- Inventario -->
+                <div class="app-campo" id="grupo-inventario-kardex">
+                  <label class="app-campo__etiqueta" for="filtro-inventario-kardex">Inventario <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                  <select
+                    id="filtro-inventario-kardex"
+                    name="inventario"
+                    class="app-campo__control app-campo__control--select"
+                    aria-describedby="ayuda-inventario-kardex"
+                  >
+                    <option value="CONSOLIDADA">Vista consolidada de Farmacia</option>
+                    <option value="MAYOR">Inventario Mayor</option>
+                    <option value="DETAL">Inventario Detal</option>
+                  </select>
+                  <p class="app-campo__ayuda" id="ayuda-inventario-kardex">
+                    La vista consolidada solo estará disponible cuando el backend la admita. Mayor y Detal muestran únicamente sus movimientos correspondientes.
+                  </p>
+                </div>
+
+                <!-- Medicamento -->
+                <div class="app-campo app-farmacia-kardex-filtro-medicamento" id="grupo-medicamento-kardex">
+                  <label class="app-campo__etiqueta" for="campo-medicamento-kardex">Medicamento</label>
+                  <div
+                    id="campo-medicamento-kardex"
+                    class="app-lista-buscable app-farmacia-kardex-lista-buscable"
+                    data-app-lista-tipo="medicamento"
+                    data-requerido="false"
+                    aria-label="Medicamento para consultar en el Kardex"
+                  ></div>
+                  <p class="app-campo__ayuda">
+                    Busque por nombre o código entre medicamentos registrados. Será obligatorio cuando la consulta por lote o por producto así lo requiera; el backend define las reglas de consulta general.
+                  </p>
+                </div>
+
+                <!-- Lote -->
+                <div class="app-campo app-farmacia-kardex-filtro-lote" id="grupo-lote-kardex">
+                  <span class="app-campo__etiqueta">Lote</span>
+                  <div class="app-farmacia-kardex-lote-opciones" role="group" aria-label="Ámbito de consulta por lote">
+                    <label class="app-opcion-seleccion">
+                      <input type="radio" name="ambito-lote-kardex" id="ambito-todos-lotes-kardex" value="todos" checked />
+                      <span>Todos los lotes del medicamento</span>
+                    </label>
+                    <label class="app-opcion-seleccion">
+                      <input type="radio" name="ambito-lote-kardex" id="ambito-lote-especifico-kardex" value="especifico" />
+                      <span>Lote específico</span>
+                    </label>
+                  </div>
+                  <div
+                    id="campo-lote-kardex"
+                    class="app-lista-buscable app-farmacia-kardex-lista-buscable"
+                    data-app-lista-tipo="lote"
+                    data-requerido="false"
+                    aria-label="Lote relacionado con el medicamento seleccionado"
+                  ></div>
+                  <p class="app-campo__ayuda">
+                    Solo se muestran lotes del medicamento seleccionado, con número, vencimiento, inventario y existencia disponible. No se aplica FEFO ni selección automática de lotes.
+                  </p>
+                </div>
+
+                <!-- Período -->
+                <div id="filtro-periodo-kardex" class="app-farmacia-kardex-filtro-fechas" role="group" aria-label="Filtro por período">
+                  <div class="app-campo">
+                    <label class="app-campo__etiqueta" for="filtro-fecha-inicio-kardex">Fecha inicial</label>
+                    <input
+                      type="date"
+                      id="filtro-fecha-inicio-kardex"
+                      name="fechaInicial"
+                      class="app-campo__control"
+                      aria-describedby="ayuda-periodo-kardex"
+                    />
+                  </div>
+                  <div class="app-campo">
+                    <label class="app-campo__etiqueta" for="filtro-fecha-fin-kardex">Fecha final</label>
+                    <input
+                      type="date"
+                      id="filtro-fecha-fin-kardex"
+                      name="fechaFinal"
+                      class="app-campo__control"
+                      aria-describedby="ayuda-periodo-kardex"
+                    />
+                  </div>
+                  <p class="app-campo__ayuda" id="ayuda-periodo-kardex">
+                    Se permiten fechas anteriores. El día inicial y el día final se incluyen en la consulta. La fecha efectiva es distinta de la fecha y hora reales de registro, que proceden del servidor.
+                  </p>
+                </div>
+
+                <!-- Tipo de movimiento -->
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-tipo-movimiento-kardex">Tipo de movimiento</label>
+                  <select
+                    id="filtro-tipo-movimiento-kardex"
+                    name="tipoMovimiento"
+                    class="app-campo__control app-campo__control--select"
+                  >
+                    <option value="">Todos los tipos</option>
+                  </select>
+                  <p class="app-campo__ayuda">Los tipos se consultan desde los registros y catálogos reales del backend.</p>
+                </div>
+
+                <!-- Usuario responsable -->
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-usuario-kardex">Usuario responsable</label>
+                  <select
+                    id="filtro-usuario-kardex"
+                    name="usuario"
+                    class="app-campo__control app-campo__control--select"
+                  >
+                    <option value="">Todos los usuarios</option>
+                  </select>
+                </div>
+
+                <!-- Documento -->
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-documento-kardex">Documento o referencia</label>
+                  <input
+                    type="text"
+                    id="filtro-documento-kardex"
+                    name="documento"
+                    class="app-campo__control"
+                    placeholder="Referencia real del movimiento"
+                    autocomplete="off"
+                  />
+                </div>
+
+                <!-- Número de lote (filtro directo) -->
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-lote-kardex">Número de lote</label>
+                  <input
+                    type="text"
+                    id="filtro-lote-kardex"
+                    name="numeroLote"
+                    class="app-campo__control"
+                    placeholder="Número de lote"
+                    autocomplete="off"
+                  />
+                </div>
+
+                <!-- Estado -->
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-estado-kardex">Estado</label>
+                  <select
+                    id="filtro-estado-kardex"
+                    name="estado"
+                    class="app-campo__control app-campo__control--select"
+                  >
+                    <option value="">Todos los estados</option>
+                  </select>
+                </div>
+
+                <div class="app-farmacia-kardex-filtros-acciones">
+                  <button type="submit" id="btn-buscar-kardex" class="app-btn app-btn--primario">Buscar</button>
+                  <button type="reset" id="btn-limpiar-kardex" class="app-btn app-btn--secundario">Limpiar filtros</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Tarjetas de resumen / saldos -->
+        <section class="app-farmacia-kardex-seccion" aria-labelledby="titulo-saldos-kardex">
+          <div class="app-farmacia-kardex-seccion-cabecera">
+            <div class="app-farmacia-kardex-seccion-texto">
+              <h2 id="titulo-saldos-kardex" class="app-farmacia-kardex-seccion-titulo">Resumen de saldos del período</h2>
+              <p class="app-farmacia-kardex-seccion-descripcion">
+                Los valores se consultan al backend según los filtros aplicados. No se muestran cantidades estimadas ni saldos calculados en el navegador.
+              </p>
+            </div>
+          </div>
+          <div class="app-farmacia-kardex-seccion-cuerpo">
+            <div class="app-farmacia-kardex-tarjetas" role="list">
+              <article class="app-tarjeta app-farmacia-kardex-tarjeta" role="listitem" aria-labelledby="tarjeta-inicial-kardex-titulo">
+                <div class="app-tarjeta__cuerpo">
+                  <p id="tarjeta-inicial-kardex-titulo" class="app-farmacia-kardex-tarjeta-etiqueta">Existencia inicial del período</p>
+                  <p class="app-farmacia-kardex-tarjeta-valor" id="kardex-existencia-inicial">—</p>
+                  <p class="app-farmacia-kardex-tarjeta-ayuda">Saldo anterior al primer movimiento del período consultado.</p>
+                </div>
+              </article>
+              <article class="app-tarjeta app-farmacia-kardex-tarjeta" role="listitem" aria-labelledby="tarjeta-entradas-kardex-titulo">
+                <div class="app-tarjeta__cuerpo">
+                  <p id="tarjeta-entradas-kardex-titulo" class="app-farmacia-kardex-tarjeta-etiqueta">Total de entradas</p>
+                  <p class="app-farmacia-kardex-tarjeta-valor" id="kardex-total-entradas">—</p>
+                  <p class="app-farmacia-kardex-tarjeta-ayuda">Recepciones, donaciones y transferencias recibidas confirmadas.</p>
+                </div>
+              </article>
+              <article class="app-tarjeta app-farmacia-kardex-tarjeta" role="listitem" aria-labelledby="tarjeta-salidas-kardex-titulo">
+                <div class="app-tarjeta__cuerpo">
+                  <p id="tarjeta-salidas-kardex-titulo" class="app-farmacia-kardex-tarjeta-etiqueta">Total de salidas</p>
+                  <p class="app-farmacia-kardex-tarjeta-valor" id="kardex-total-salidas">—</p>
+                  <p class="app-farmacia-kardex-tarjeta-ayuda">Salidas de Farmacia y transferencias enviadas a Detal.</p>
+                </div>
+              </article>
+              <article class="app-tarjeta app-farmacia-kardex-tarjeta" role="listitem" aria-labelledby="tarjeta-transferencias-kardex-titulo">
+                <div class="app-tarjeta__cuerpo">
+                  <p id="tarjeta-transferencias-kardex-titulo" class="app-farmacia-kardex-tarjeta-etiqueta">Transferencias internas</p>
+                  <p class="app-farmacia-kardex-tarjeta-valor" id="kardex-total-transferencias">—</p>
+                  <p class="app-farmacia-kardex-tarjeta-ayuda">Mayor → Detal vinculadas por un mismo identificador.</p>
+                </div>
+              </article>
+              <article class="app-tarjeta app-farmacia-kardex-tarjeta" role="listitem" aria-labelledby="tarjeta-ajustes-kardex-titulo">
+                <div class="app-tarjeta__cuerpo">
+                  <p id="tarjeta-ajustes-kardex-titulo" class="app-farmacia-kardex-tarjeta-etiqueta">Ajustes autorizados</p>
+                  <p class="app-farmacia-kardex-tarjeta-valor" id="kardex-total-ajustes">—</p>
+                  <p class="app-farmacia-kardex-tarjeta-ayuda">Incluye movimientos correctivos registrados por el backend.</p>
+                </div>
+              </article>
+              <article class="app-tarjeta app-farmacia-kardex-tarjeta" role="listitem" aria-labelledby="tarjeta-final-kardex-titulo">
+                <div class="app-tarjeta__cuerpo">
+                  <p id="tarjeta-final-kardex-titulo" class="app-farmacia-kardex-tarjeta-etiqueta">Existencia final</p>
+                  <p class="app-farmacia-kardex-tarjeta-valor" id="kardex-existencia-final">—</p>
+                  <p class="app-farmacia-kardex-tarjeta-ayuda">Corresponde al producto, lote, inventario y período consultados.</p>
+                </div>
+              </article>
+              <article class="app-tarjeta app-farmacia-kardex-tarjeta" role="listitem" aria-labelledby="tarjeta-movimientos-kardex-titulo">
+                <div class="app-tarjeta__cuerpo">
+                  <p id="tarjeta-movimientos-kardex-titulo" class="app-farmacia-kardex-tarjeta-etiqueta">Cantidad de movimientos</p>
+                  <p class="app-farmacia-kardex-tarjeta-valor" id="kardex-total-movimientos">—</p>
+                  <p class="app-farmacia-kardex-tarjeta-ayuda">Registros cronológicos devueltos por la consulta.</p>
+                </div>
+              </article>
+            </div>
+            <p class="app-farmacia-kardex-resumen-nota">
+              En la vista consolidada, una transferencia interna no incrementa ni disminuye artificialmente la existencia global: aparece como salida en Mayor y como entrada en Detal, vinculada al mismo identificador de transferencia.
+            </p>
+          </div>
+        </section>
+
+        <div class="app-farmacia-kardex-disposicion">
+          <main class="app-farmacia-kardex-principal">
+            <!-- Tabla cronológica -->
+            <section class="app-farmacia-kardex-seccion" aria-labelledby="titulo-tabla-kardex">
+              <div class="app-farmacia-kardex-seccion-cabecera">
+                <div class="app-farmacia-kardex-seccion-texto">
+                  <h2 id="titulo-tabla-kardex" class="app-farmacia-kardex-seccion-titulo">Historial cronológico de movimientos</h2>
+                  <p class="app-farmacia-kardex-seccion-descripcion">
+                    Los registros se ordenan por fecha efectiva y por un criterio consistente del servidor cuando comparten fecha. Seleccione un identificador para consultar el detalle en modo de solo lectura.
+                  </p>
+                </div>
+              </div>
+              <div class="app-farmacia-kardex-seccion-cuerpo app-farmacia-kardex-seccion-cuerpo--sin-relleno">
+                <div class="app-farmacia-kardex-tabla-marco" tabindex="0" aria-label="Tabla cronológica del Kardex con desplazamiento horizontal">
+                  <table class="app-tabla app-tabla--amplia app-farmacia-kardex-tabla" id="tabla-kardex">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Movimientos cronológicos del Kardex de Farmacia</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Identificador del movimiento</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha efectiva</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha y hora real de registro</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Tipo de movimiento</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Documento o referencia</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Medicamento</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Número de lote</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Entrada</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Salida</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Ajuste</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Saldo anterior</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Saldo posterior</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Usuario responsable</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Inventario</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="15" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">No hay movimientos para mostrar</p>
+                            <p class="app-tabla__estado-vacio-texto">Aplique los filtros y consulte el historial real de movimientos de Farmacia.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="app-farmacia-kardex-tabla-desplazamiento">
+                  <span aria-hidden="true">↔</span> Desplácese horizontalmente para ver todas las columnas del historial.
+                </p>
+                <div id="paginacion-kardex" class="app-farmacia-kardex-paginacion" role="group" aria-label="Paginación del historial del Kardex"></div>
+              </div>
+            </section>
+          </main>
+
+          <aside class="app-farmacia-kardex-lateral" aria-label="Panel de detalle del movimiento">
+            <!-- Panel de detalle -->
+            <section id="detalle-movimiento-kardex" class="app-farmacia-kardex-seccion app-farmacia-kardex-detalle" aria-labelledby="titulo-detalle-kardex">
+              <div class="app-farmacia-kardex-seccion-cabecera">
+                <div class="app-farmacia-kardex-seccion-texto">
+                  <h2 id="titulo-detalle-kardex" class="app-farmacia-kardex-seccion-titulo">Detalle del movimiento</h2>
+                  <p class="app-farmacia-kardex-seccion-descripcion">Información de solo lectura. La fecha y hora reales de registro son generadas por el servidor y no se modifican desde el Kardex.</p>
+                </div>
+              </div>
+              <div class="app-farmacia-kardex-seccion-cuerpo">
+                <dl class="app-farmacia-kardex-resumen-lista" aria-label="Datos del movimiento seleccionado">
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Identificador</dt><dd id="detalle-kardex-id">—</dd></div>
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Tipo de operación</dt><dd id="detalle-kardex-tipo">—</dd></div>
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Medicamento</dt><dd id="detalle-kardex-medicamento">—</dd></div>
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Lote</dt><dd id="detalle-kardex-lote">—</dd></div>
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Inventario</dt><dd id="detalle-kardex-inventario">—</dd></div>
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Cantidad</dt><dd id="detalle-kardex-cantidad">—</dd></div>
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Saldo anterior</dt><dd id="detalle-kardex-saldo-anterior">—</dd></div>
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Saldo posterior</dt><dd id="detalle-kardex-saldo-posterior">—</dd></div>
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Fecha efectiva</dt><dd id="detalle-kardex-fecha-efectiva">—</dd></div>
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Fecha y hora real de registro</dt><dd id="detalle-kardex-fecha-registro">—</dd></div>
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Usuario responsable</dt><dd id="detalle-kardex-usuario">—</dd></div>
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Documento</dt><dd id="detalle-kardex-documento">—</dd></div>
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Observaciones</dt><dd id="detalle-kardex-observaciones">—</dd></div>
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Estado</dt><dd id="detalle-kardex-estado">—</dd></div>
+                </dl>
+              </div>
+            </section>
+
+            <!-- Trazabilidad de correcciones y transferencias -->
+            <section class="app-farmacia-kardex-seccion" aria-labelledby="titulo-trazabilidad-kardex">
+              <div class="app-farmacia-kardex-seccion-cabecera">
+                <div class="app-farmacia-kardex-seccion-texto">
+                  <h2 id="titulo-trazabilidad-kardex" class="app-farmacia-kardex-seccion-titulo">Trazabilidad relacionada</h2>
+                  <p class="app-farmacia-kardex-seccion-descripcion">Cuando corresponda, se muestran el movimiento original, la corrección, el motivo y la transferencia vinculada. El movimiento original permanece visible en el historial.</p>
+                </div>
+              </div>
+              <div class="app-farmacia-kardex-seccion-cuerpo">
+                <dl class="app-farmacia-kardex-resumen-lista" aria-label="Trazabilidad del movimiento seleccionado">
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Movimiento original</dt><dd id="detalle-kardex-movimiento-original">—</dd></div>
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Movimiento correctivo relacionado</dt><dd id="detalle-kardex-movimiento-correctivo">—</dd></div>
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Motivo</dt><dd id="detalle-kardex-motivo">—</dd></div>
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Diferencia anterior / posterior</dt><dd id="detalle-kardex-diferencia">—</dd></div>
+                  <div class="app-farmacia-kardex-resumen-item"><dt>Identificador de transferencia</dt><dd id="detalle-kardex-transferencia">—</dd></div>
+                </dl>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de detalle de movimiento -->
+    <div id="modal-detalle-movimiento" class="app-modal" hidden aria-hidden="true">
+      <div class="app-modal__dialogo" role="dialog" aria-modal="true" aria-labelledby="modal-detalle-movimiento-titulo" aria-describedby="modal-detalle-movimiento-descripcion">
+        <div class="app-modal__encabezado">
+          <div>
+            <h2 id="modal-detalle-movimiento-titulo" class="app-modal__titulo">Detalle del movimiento</h2>
+            <p id="modal-detalle-movimiento-descripcion" class="app-modal__descripcion">Datos consultados del Kardex. No es posible editar ni eliminar movimientos confirmados desde esta ventana.</p>
+          </div>
+          <button type="button" class="app-modal__cerrar" id="modal-detalle-movimiento-cerrar" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="app-modal__cuerpo">
+          <dl class="app-farmacia-kardex-resumen-lista" aria-label="Datos del detalle del movimiento">
+            <div class="app-farmacia-kardex-resumen-item"><dt>Identificador</dt><dd id="modal-detalle-movimiento-id">—</dd></div>
+            <div class="app-farmacia-kardex-resumen-item"><dt>Tipo de operación</dt><dd id="modal-detalle-movimiento-tipo">—</dd></div>
+            <div class="app-farmacia-kardex-resumen-item"><dt>Medicamento</dt><dd id="modal-detalle-movimiento-medicamento">—</dd></div>
+            <div class="app-farmacia-kardex-resumen-item"><dt>Lote</dt><dd id="modal-detalle-movimiento-lote">—</dd></div>
+            <div class="app-farmacia-kardex-resumen-item"><dt>Inventario</dt><dd id="modal-detalle-movimiento-inventario">—</dd></div>
+            <div class="app-farmacia-kardex-resumen-item"><dt>Cantidad</dt><dd id="modal-detalle-movimiento-cantidad">—</dd></div>
+            <div class="app-farmacia-kardex-resumen-item"><dt>Saldo anterior</dt><dd id="modal-detalle-movimiento-saldo-anterior">—</dd></div>
+            <div class="app-farmacia-kardex-resumen-item"><dt>Saldo posterior</dt><dd id="modal-detalle-movimiento-saldo-posterior">—</dd></div>
+            <div class="app-farmacia-kardex-resumen-item"><dt>Fecha efectiva</dt><dd id="modal-detalle-movimiento-fecha-efectiva">—</dd></div>
+            <div class="app-farmacia-kardex-resumen-item"><dt>Fecha y hora real de registro</dt><dd id="modal-detalle-movimiento-fecha-registro">—</dd></div>
+            <div class="app-farmacia-kardex-resumen-item"><dt>Usuario responsable</dt><dd id="modal-detalle-movimiento-usuario">—</dd></div>
+            <div class="app-farmacia-kardex-resumen-item"><dt>Documento</dt><dd id="modal-detalle-movimiento-documento">—</dd></div>
+            <div class="app-farmacia-kardex-resumen-item"><dt>Observaciones</dt><dd id="modal-detalle-movimiento-observaciones">—</dd></div>
+            <div class="app-farmacia-kardex-resumen-item"><dt>Motivo</dt><dd id="modal-detalle-movimiento-motivo">—</dd></div>
+            <div class="app-farmacia-kardex-resumen-item"><dt>Movimiento original</dt><dd id="modal-detalle-movimiento-original">—</dd></div>
+            <div class="app-farmacia-kardex-resumen-item"><dt>Identificador de transferencia</dt><dd id="modal-detalle-movimiento-transferencia">—</dd></div>
+            <div class="app-farmacia-kardex-resumen-item"><dt>Estado</dt><dd id="modal-detalle-movimiento-estado">—</dd></div>
+          </dl>
+          <p id="modal-detalle-movimiento-estado-carga" class="app-farmacia-kardex-modal-estado" role="status" aria-live="polite"></p>
+        </div>
+        <div class="app-modal__pie">
+          <div class="app-modal__acciones">
+            <button type="button" id="modal-detalle-movimiento-aceptar" class="app-btn app-btn--primario">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="kardex.js"></script>
+  </body>
+</html>

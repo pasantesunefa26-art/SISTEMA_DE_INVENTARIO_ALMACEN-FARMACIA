@@ -1,0 +1,978 @@
+/**
+ * ============================================================================
+ * SISTEMA INSTITUCIONAL DE INVENTARIO HOSPITALARIO
+ * Archivo: Frontend/Farmacia/Kardex/kardex.css
+ * ----------------------------------------------------------------------------
+ * Estilos específicos de la pantalla de Kardex de Farmacia.
+ *
+ * Esta hoja NO redefine la identidad institucional ni la paleta general.
+ * Utiliza los tokens de ../../Compartidos/CSS/base.css y reutiliza los
+ * componentes de componentes.css, formularios.css y tablas.css.
+ *
+ * CONTENIDO
+ *   1. Alcance y estructura de la pantalla
+ *   2. Encabezado, descripción y exportación
+ *   3. Mensajes y validaciones visuales
+ *   4. Selectores de inventario, medicamento y lote
+ *   5. Filtros combinables
+ *   6. Tarjetas de resumen
+ *   7. Tabla cronológica de movimientos
+ *   8. Indicadores de operación, transferencia y corrección
+ *   9. Detalle del movimiento y comparación de saldos
+ *  10. Paginación
+ *  11. Ajustes adaptables (responsive)
+ *  12. Accesibilidad, foco, contraste y movimiento reducido
+ *
+ * NOMENCLATURA
+ *   Todas las clases propias de esta pantalla comienzan con el prefijo
+ *   app-farmacia-kardex-. No se usan selectores globales.
+ * ============================================================================
+ */
+
+/* ============================================================================
+   1. ALCANCE Y ESTRUCTURA DE LA PANTALLA
+   ============================================================================ */
+
+.app-farmacia-kardex-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  min-width: 0;
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+}
+
+.app-farmacia-kardex-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  width: 100%;
+  max-width: var(--ancho-contenedor);
+  min-width: 0;
+  margin-inline: auto;
+  padding: var(--espacio-pagina);
+}
+
+.app-farmacia-kardex-disposicion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-5);
+  align-items: start;
+  min-width: 0;
+}
+
+.app-farmacia-kardex-principal,
+.app-farmacia-kardex-lateral {
+  display: grid;
+  gap: var(--espacio-5);
+  align-content: start;
+  min-width: 0;
+}
+
+/* ============================================================================
+   2. ENCABEZADO, DESCRIPCIÓN Y EXPORTACIÓN
+   ============================================================================ */
+
+.app-farmacia-kardex-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+  min-width: 0;
+  padding: clamp(var(--espacio-4), 3vw, var(--espacio-6));
+  background:
+    linear-gradient(135deg, var(--color-primario-suave) 0%, transparent 58%),
+    var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-inline-start: 4px solid var(--color-primario);
+  border-radius: var(--radio-xl);
+  box-shadow: var(--sombra-sm);
+}
+
+.app-farmacia-kardex-encabezado-texto {
+  flex: 1 1 36rem;
+  min-width: 0;
+}
+
+.app-farmacia-kardex-ruta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: 0 0 var(--espacio-2);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-negrita);
+  line-height: 1.4;
+  color: var(--color-primario);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio, 0.08em);
+}
+
+.app-farmacia-kardex-titulo {
+  margin: 0;
+  font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.85rem);
+  font-weight: var(--peso-negrita);
+  line-height: 1.25;
+  color: var(--color-texto);
+}
+
+.app-farmacia-kardex-descripcion {
+  margin: var(--espacio-2) 0 0;
+  max-width: 92ch;
+  font-size: var(--texto-sm);
+  line-height: 1.6;
+  color: var(--color-texto-secundario);
+}
+
+.app-farmacia-kardex-nota {
+  margin: var(--espacio-3) 0 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  font-size: var(--texto-sm);
+  line-height: 1.55;
+  color: var(--color-info-texto);
+  background: var(--color-info-fondo);
+  border: 1px solid var(--color-info-borde);
+  border-radius: var(--radio-md);
+}
+
+.app-farmacia-kardex-encabezado-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--espacio-3);
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.app-farmacia-kardex-encabezado-acciones #btn-exportar-kardex {
+  min-width: 11rem;
+  justify-content: center;
+}
+
+/* ============================================================================
+   3. MENSAJES Y VALIDACIONES VISUALES
+   ============================================================================ */
+
+.app-farmacia-kardex-mensajes {
+  min-width: 0;
+}
+
+.app-farmacia-kardex-mensaje-contenedor {
+  display: grid;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.app-farmacia-kardex-mensaje-contenedor:empty {
+  display: none;
+}
+
+/* ============================================================================
+   4. SELECTORES DE INVENTARIO, MEDICAMENTO Y LOTE
+   ============================================================================ */
+
+.app-farmacia-kardex-lista-buscable {
+  min-width: 0;
+  width: 100%;
+}
+
+.app-farmacia-kardex-filtros #filtro-inventario-kardex {
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto);
+}
+
+.app-farmacia-kardex-filtro-medicamento,
+.app-farmacia-kardex-filtro-lote {
+  min-width: 0;
+}
+
+.app-farmacia-kardex-lote-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-2);
+}
+
+.app-farmacia-kardex-lote-opciones .app-opcion-seleccion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-width: 0;
+  font-size: var(--texto-sm);
+  line-height: 1.5;
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+/* Estados de carga/vacío/error aplicables por JS a las listas buscables. */
+.app-farmacia-kardex-lista-buscable.app-farmacia-kardex--cargando {
+  opacity: 0.85;
+}
+
+.app-farmacia-kardex-lista-buscable.app-farmacia-kardex--vacio {
+  border-color: var(--color-borde);
+}
+
+.app-farmacia-kardex-lista-buscable.app-farmacia-kardex--error {
+  border-color: var(--color-error-borde);
+}
+
+/* ============================================================================
+   5. FILTROS COMBINABLES
+   ============================================================================ */
+
+.app-farmacia-kardex-seccion {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-xl);
+  box-shadow: var(--sombra-sm);
+  overflow: hidden;
+}
+
+.app-farmacia-kardex-seccion-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4) var(--espacio-5);
+  background: var(--color-superficie-alterna);
+  border-bottom: 1px solid var(--color-borde-suave);
+}
+
+.app-farmacia-kardex-seccion-texto {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.app-farmacia-kardex-seccion-titulo {
+  margin: 0;
+  font-size: var(--texto-lg);
+  font-weight: var(--peso-negrita);
+  line-height: 1.35;
+  color: var(--color-texto);
+}
+
+.app-farmacia-kardex-seccion-descripcion {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-sm);
+  line-height: 1.55;
+  color: var(--color-texto-secundario);
+}
+
+.app-farmacia-kardex-seccion-cuerpo {
+  padding: var(--espacio-5);
+  min-width: 0;
+}
+
+.app-farmacia-kardex-seccion-cuerpo--sin-relleno {
+  padding: 0;
+}
+
+.app-farmacia-kardex-filtros {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--espacio-4);
+  align-items: end;
+  min-width: 0;
+}
+
+.app-farmacia-kardex-filtro-fechas {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.app-farmacia-kardex-filtro-fechas > .app-campo__ayuda {
+  grid-column: 1 / -1;
+  margin-top: calc(var(--espacio-1) * -1);
+}
+
+.app-farmacia-kardex-filtros .app-campo__control[type="date"] {
+  font-variant-numeric: tabular-nums;
+}
+
+.app-farmacia-kardex-filtros-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  align-items: center;
+}
+
+/* ============================================================================
+   6. TARJETAS DE RESUMEN
+   ============================================================================ */
+
+.app-farmacia-kardex-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--espacio-4);
+  min-width: 0;
+}
+
+.app-farmacia-kardex-tarjeta {
+  position: relative;
+  min-width: 0;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-xs);
+  overflow: hidden;
+}
+
+.app-farmacia-kardex-tarjeta .app-tarjeta__cuerpo {
+  display: grid;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.app-farmacia-kardex-tarjeta-etiqueta {
+  margin: 0;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-medio);
+  line-height: 1.4;
+  color: var(--color-texto-secundario);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio, 0.08em);
+}
+
+.app-farmacia-kardex-tarjeta-valor {
+  margin: 0;
+  font-size: clamp(1.35rem, 1.05rem + 0.8vw, 1.9rem);
+  font-weight: var(--peso-negrita);
+  line-height: 1.15;
+  color: var(--color-texto);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.app-farmacia-kardex-tarjeta-ayuda {
+  margin: 0;
+  font-size: var(--texto-xs);
+  line-height: 1.5;
+  color: var(--color-texto-tenue);
+}
+
+.app-farmacia-kardex-resumen-nota {
+  margin: var(--espacio-4) 0 0;
+  font-size: var(--texto-sm);
+  line-height: 1.55;
+  color: var(--color-texto-secundario);
+}
+
+/* Jerarquía visual clara, sin redefinir la paleta institucional. */
+.app-farmacia-kardex-tarjeta:nth-child(1) { border-inline-start: 3px solid var(--color-primario); }
+.app-farmacia-kardex-tarjeta:nth-child(2) { border-inline-start: 3px solid var(--color-exito); }
+.app-farmacia-kardex-tarjeta:nth-child(3) { border-inline-start: 3px solid var(--color-advertencia); }
+.app-farmacia-kardex-tarjeta:nth-child(4) { border-inline-start: 3px solid var(--color-info); }
+.app-farmacia-kardex-tarjeta:nth-child(5) { border-inline-start: 3px dashed var(--color-advertencia); }
+.app-farmacia-kardex-tarjeta:nth-child(6) { border-inline-start: 3px double var(--color-primario); }
+.app-farmacia-kardex-tarjeta:nth-child(7) { border-inline-start: 3px solid var(--color-borde-fuerte); }
+
+/* ============================================================================
+   7. TABLA CRONOLÓGICA DE MOVIMIENTOS
+   ============================================================================ */
+
+.app-farmacia-kardex-tabla-marco {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.app-farmacia-kardex-tabla {
+  min-width: 94rem;
+}
+
+.app-farmacia-kardex-tabla .app-tabla__encabezado {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-superficie-alterna);
+}
+
+.app-farmacia-kardex-tabla .app-tabla__celda {
+  vertical-align: middle;
+}
+
+.app-farmacia-kardex-tabla .app-tabla__fila:hover > .app-tabla__celda {
+  background: var(--color-superficie-alterna);
+}
+
+.app-farmacia-kardex-tabla .app-tabla__fila--seleccionada > .app-tabla__celda {
+  background: var(--color-info-fondo);
+}
+
+/* Fechas legibles y diferenciadas. */
+.app-farmacia-kardex-fecha-efectiva,
+.app-farmacia-kardex-fecha-registro {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.app-farmacia-kardex-fecha-registro {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.app-farmacia-kardex-tabla .app-tabla__fila > .app-tabla__celda:nth-child(2),
+.app-farmacia-kardex-tabla .app-tabla__fila > .app-tabla__celda:nth-child(3) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.app-farmacia-kardex-tabla .app-tabla__fila > .app-tabla__celda:nth-child(3) {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+/* Las cantidades usan la alineación numérica del componente compartido. */
+.app-farmacia-kardex-tabla .app-tabla__celda--numero {
+  font-weight: var(--peso-medio);
+}
+
+.app-farmacia-kardex-tabla .app-tabla__celda--estado {
+  text-align: center;
+}
+
+.app-farmacia-kardex-tabla-desplazamiento {
+  margin: 0;
+  padding: var(--espacio-3) var(--espacio-5) var(--espacio-4);
+  font-size: var(--texto-xs);
+  line-height: 1.5;
+  color: var(--color-texto-secundario);
+  background: var(--color-superficie-alterna);
+  border-top: 1px solid var(--color-borde-suave);
+}
+
+/* ============================================================================
+   8. INDICADORES DE OPERACIÓN, TRANSFERENCIA Y CORRECCIÓN
+   ---------------------------------------------------------------------------
+   No se depende únicamente del color: además del fondo, se usan estilos de
+   borde que distinguen entradas, salidas, transferencias, ajustes,
+   correcciones y anulaciones reales del backend.
+   ============================================================================ */
+
+.app-farmacia-kardex-operacion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  padding: 0.2em 0.6em;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  color: var(--color-texto-secundario);
+  background: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde);
+  border-inline-start-width: 3px;
+  border-inline-start-style: solid;
+  border-radius: var(--radio-sm);
+  white-space: nowrap;
+}
+
+.app-farmacia-kardex-operacion--entrada {
+  color: var(--color-exito-texto);
+  background: var(--color-exito-fondo);
+  border-color: var(--color-exito-borde);
+  border-inline-start-style: solid;
+}
+
+.app-farmacia-kardex-operacion--salida {
+  color: var(--color-advertencia-texto);
+  background: var(--color-advertencia-fondo);
+  border-color: var(--color-advertencia-borde);
+  border-inline-start-style: dashed;
+}
+
+.app-farmacia-kardex-operacion--transferencia {
+  color: var(--color-info-texto);
+  background: var(--color-info-fondo);
+  border-color: var(--color-info-borde);
+  border-inline-start-style: double;
+}
+
+.app-farmacia-kardex-operacion--ajuste {
+  color: var(--color-texto);
+  background: var(--color-fondo-secundario);
+  border-color: var(--color-borde-fuerte);
+  border-inline-start-style: dotted;
+}
+
+.app-farmacia-kardex-operacion--correccion {
+  color: var(--color-advertencia-texto);
+  background: var(--color-advertencia-fondo);
+  border-color: var(--color-advertencia-borde);
+  border-inline-start-style: double;
+}
+
+.app-farmacia-kardex-operacion--anulacion {
+  color: var(--color-texto-secundario);
+  background: var(--color-fondo-secundario);
+  border-color: var(--color-borde);
+  border-inline-start-style: dashed;
+  text-decoration: line-through;
+}
+
+.app-farmacia-kardex-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  padding: 0.2em 0.65em;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  color: var(--color-texto-secundario);
+  background: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-completo);
+  white-space: nowrap;
+}
+
+.app-farmacia-kardex-estado--confirmada,
+.app-farmacia-kardex-estado--confirmado {
+  color: var(--color-exito-texto);
+  background: var(--color-exito-fondo);
+  border-color: var(--color-exito-borde);
+}
+
+.app-farmacia-kardex-estado--pendiente {
+  color: var(--color-advertencia-texto);
+  background: var(--color-advertencia-fondo);
+  border-color: var(--color-advertencia-borde);
+}
+
+.app-farmacia-kardex-estado--anulada,
+.app-farmacia-kardex-estado--anulado {
+  color: var(--color-texto-secundario);
+  background: var(--color-fondo-secundario);
+  border-color: var(--color-borde);
+  border-style: dashed;
+}
+
+.app-farmacia-kardex-estado--procesando,
+.app-farmacia-kardex-estado--en-proceso {
+  color: var(--color-info-texto);
+  background: var(--color-info-fondo);
+  border-color: var(--color-info-borde);
+  border-style: dotted;
+}
+
+.app-farmacia-kardex-estado--rechazada,
+.app-farmacia-kardex-estado--rechazado,
+.app-farmacia-kardex-estado--error {
+  color: var(--color-error-texto);
+  background: var(--color-error-fondo);
+  border-color: var(--color-error-borde);
+  border-style: double;
+}
+
+/* Transferencias internas Mayor → Detal. */
+.app-farmacia-kardex-transferencia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-width: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  color: var(--color-info-texto);
+  background: var(--color-info-fondo);
+  border: 1px solid var(--color-info-borde);
+  border-inline-start: 3px double var(--color-info);
+  border-radius: var(--radio-md);
+  font-size: var(--texto-sm);
+  line-height: 1.5;
+}
+
+.app-farmacia-kardex-transferencia--salida-mayor {
+  border-inline-start-style: double;
+}
+
+.app-farmacia-kardex-transferencia--entrada-detal {
+  border-inline-start-style: dashed;
+}
+
+.app-farmacia-kardex-transferencia-id {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--espaciado-letras-amplio, 0.08em);
+  overflow-wrap: anywhere;
+}
+
+.app-farmacia-kardex-inventario {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15em 0.5em;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto-secundario);
+  background: var(--color-fondo-secundario);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-sm);
+  white-space: nowrap;
+}
+
+.app-farmacia-kardex-inventario--mayor {
+  border-inline-start: 3px solid var(--color-primario);
+}
+
+.app-farmacia-kardex-inventario--detal {
+  border-inline-start: 3px dashed var(--color-info);
+}
+
+.app-farmacia-kardex-inventario--consolidada {
+  border-inline-start: 3px double var(--color-borde-fuerte);
+}
+
+/* Movimientos vinculados por transferencia o corrección. */
+.app-farmacia-kardex-relacionado {
+  border-inline-start: 3px solid var(--color-info);
+  background: var(--color-info-fondo);
+}
+
+.app-farmacia-kardex-relacionado--correccion {
+  border-inline-start: 3px dashed var(--color-advertencia);
+  background: var(--color-advertencia-fondo);
+}
+
+/* ============================================================================
+   9. DETALLE DEL MOVIMIENTO Y COMPARACIÓN DE SALDOS
+   ============================================================================ */
+
+.app-farmacia-kardex-resumen-lista {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  min-width: 0;
+}
+
+.app-farmacia-kardex-resumen-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-1);
+  padding: var(--espacio-2) 0;
+  border-bottom: 1px solid var(--color-borde-suave);
+  min-width: 0;
+}
+
+.app-farmacia-kardex-resumen-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.app-farmacia-kardex-resumen-item dt {
+  margin: 0;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-medio);
+  line-height: 1.4;
+  color: var(--color-texto-secundario);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio, 0.08em);
+}
+
+.app-farmacia-kardex-resumen-item dd {
+  margin: 0;
+  font-size: var(--texto-sm);
+  line-height: 1.5;
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.app-farmacia-kardex-detalle .app-farmacia-kardex-resumen-item dd {
+  padding: var(--espacio-2) var(--espacio-3);
+  color: var(--color-texto);
+  background: var(--color-fondo-secundario);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+}
+
+.app-farmacia-kardex-modal-estado {
+  margin: var(--espacio-3) 0 0;
+  font-size: var(--texto-sm);
+  line-height: 1.5;
+  color: var(--color-texto-secundario);
+}
+
+#modal-detalle-movimiento .app-modal__dialogo {
+  max-width: 52rem;
+  border-inline-start: 4px solid var(--color-primario);
+}
+
+#modal-detalle-movimiento .app-modal__cuerpo {
+  overflow-y: auto;
+}
+
+/* Comparación de saldos anterior / posterior / diferencia. */
+.app-farmacia-kardex-saldo-comparacion {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--espacio-3);
+  margin: 0;
+  min-width: 0;
+}
+
+.app-farmacia-kardex-saldo-comparacion > div {
+  min-width: 0;
+  padding: var(--espacio-3);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+}
+
+.app-farmacia-kardex-valor-anterior {
+  color: var(--color-texto-secundario);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-farmacia-kardex-valor-posterior {
+  color: var(--color-texto);
+  font-weight: var(--peso-negrita);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-farmacia-kardex-diferencia {
+  color: var(--color-advertencia-texto);
+  font-weight: var(--peso-seminegrita);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Correcciones: el original permanece visible y se distingue del correctivo. */
+.app-farmacia-kardex-correccion {
+  min-width: 0;
+  padding: var(--espacio-3);
+  background: var(--color-advertencia-fondo);
+  border: 1px solid var(--color-advertencia-borde);
+  border-inline-start: 3px solid var(--color-advertencia);
+  border-radius: var(--radio-md);
+}
+
+.app-farmacia-kardex-correccion--original {
+  border-inline-start-style: solid;
+}
+
+.app-farmacia-kardex-correccion--correctivo {
+  border-inline-start-style: dashed;
+}
+
+#detalle-kardex-movimiento-original,
+#modal-detalle-movimiento-original {
+  font-weight: var(--peso-seminegrita);
+}
+
+#detalle-kardex-movimiento-correctivo {
+  color: var(--color-advertencia-texto);
+}
+
+#detalle-kardex-diferencia,
+#detalle-kardex-transferencia {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   10. PAGINACIÓN
+   ============================================================================ */
+
+.app-farmacia-kardex-paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-3);
+  min-width: 0;
+  padding: var(--espacio-3) var(--espacio-5);
+  background: var(--color-superficie-alterna);
+  border-top: 1px solid var(--color-borde-suave);
+}
+
+.app-farmacia-kardex-paginacion:empty {
+  display: none;
+}
+
+.app-farmacia-kardex-paginacion-info {
+  margin-inline-end: auto;
+  font-size: var(--texto-xs);
+  line-height: 1.5;
+  color: var(--color-texto-secundario);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   11. AJUSTES ADAPTABLES (RESPONSIVE)
+   ============================================================================ */
+
+@media (min-width: 40rem) {
+  .app-farmacia-kardex-tarjetas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-farmacia-kardex-filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-farmacia-kardex-filtro-fechas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-farmacia-kardex-resumen-item {
+    grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr);
+    gap: var(--espacio-3);
+    align-items: baseline;
+  }
+
+  .app-farmacia-kardex-saldo-comparacion {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .app-farmacia-kardex-disposicion {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+
+  .app-farmacia-kardex-tarjetas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .app-farmacia-kardex-filtros {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .app-farmacia-kardex-filtro-medicamento,
+  .app-farmacia-kardex-filtro-lote,
+  .app-farmacia-kardex-filtro-fechas {
+    grid-column: span 2;
+  }
+
+  .app-farmacia-kardex-filtros-acciones {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+@media (min-width: 100rem) {
+  .app-farmacia-kardex-tarjetas {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .app-farmacia-kardex-filtros {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .app-farmacia-kardex-filtro-medicamento,
+  .app-farmacia-kardex-filtro-lote,
+  .app-farmacia-kardex-filtro-fechas {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .app-farmacia-kardex-contenido {
+    padding: var(--espacio-3);
+  }
+
+  .app-farmacia-kardex-encabezado {
+    padding: var(--espacio-4);
+  }
+
+  .app-farmacia-kardex-seccion-cabecera,
+  .app-farmacia-kardex-seccion-cuerpo {
+    padding: var(--espacio-4);
+  }
+
+  .app-farmacia-kardex-encabezado-acciones,
+  .app-farmacia-kardex-filtros-acciones {
+    width: 100%;
+  }
+
+  .app-farmacia-kardex-encabezado-acciones .app-btn,
+  .app-farmacia-kardex-filtros-acciones .app-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .app-farmacia-kardex-lote-opciones {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .app-farmacia-kardex-tabla {
+    min-width: 88rem;
+  }
+
+  .app-farmacia-kardex-paginacion {
+    justify-content: center;
+  }
+
+  .app-farmacia-kardex-paginacion-info {
+    width: 100%;
+    margin-inline-end: 0;
+    text-align: center;
+  }
+}
+
+/* ============================================================================
+   12. ACCESIBILIDAD, FOCO, CONTRASTE Y MOVIMIENTO REDUCIDO
+   ============================================================================ */
+
+.app-farmacia-kardex-pagina :focus-visible,
+#modal-detalle-movimiento :focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.app-farmacia-kardex-tabla-marco:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.app-farmacia-kardex-lote-opciones .app-opcion-seleccion:focus-within {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
+  border-radius: var(--radio-sm);
+}
+
+.app-farmacia-kardex-filtros .app-btn:disabled,
+.app-farmacia-kardex-filtros .app-campo__control:disabled,
+.app-farmacia-kardex-filtros .app-campo__control[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.app-farmacia-kardex-lista-buscable.app-farmacia-kardex--deshabilitado {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+@media (prefers-contrast: more) {
+  .app-farmacia-kardex-seccion,
+  .app-farmacia-kardex-tarjeta,
+  .app-farmacia-kardex-encabezado,
+  .app-farmacia-kardex-nota {
+    border-color: var(--color-borde-fuerte);
+  }
+
+  .app-farmacia-kardex-operacion,
+  .app-farmacia-kardex-estado,
+  .app-farmacia-kardex-transferencia,
+  .app-farmacia-kardex-correccion {
+    border-width: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-farmacia-kardex-pagina *,
+  .app-farmacia-kardex-pagina *::before,
+  .app-farmacia-kardex-pagina *::after,
+  #modal-detalle-movimiento *,
+  #modal-detalle-movimiento *::before,
+  #modal-detalle-movimiento *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

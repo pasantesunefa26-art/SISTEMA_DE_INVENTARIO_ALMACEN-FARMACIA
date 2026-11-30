@@ -1,0 +1,1341 @@
+/**
+ * ============================================================================
+ * SISTEMA INSTITUCIONAL DE INVENTARIO HOSPITALARIO
+ * Archivo: Frontend/Almacen/Inventario_General/inventario.css
+ * ----------------------------------------------------------------------------
+ * Estilos específicos de la pantalla Inventario General de Almacén.
+ *
+ * Esta hoja NO redefine la identidad institucional ni la paleta general.
+ * Trabaja sobre los tokens de ../../Compartidos/CSS/base.css y reutiliza los
+ * componentes de componentes.css, formularios.css y tablas.css.
+ *
+ * CONTENIDO
+ *   1. Alcance y estructura de la pantalla
+ *   2. Encabezado e identificación Almacén / Inventario General
+ *   3. Resumen y tarjetas estadísticas
+ *   4. Buscador, filtros y períodos
+ *   5. Períodos y cierres
+ *   6. Tabla principal de inventario
+ *   7. Lotes individuales
+ *   8. Historial de movimientos
+ *   9. Distribución por departamentos y servicios
+ *  10. Panel lateral de detalle del insumo
+ *  11. Etiquetas y códigos de barras registrados
+ *  12. Indicadores visuales de estado
+ *  13. Paginación y accesos a otros módulos
+ *  14. Ajustes adaptables
+ *  15. Accesibilidad, contraste y movimiento reducido
+ *  16. Impresión de etiquetas existentes
+ *
+ * NOMENCLATURA
+ *   Todas las clases propias de esta pantalla comienzan con el prefijo
+ *   app-almacen-inventario- y se aplican dentro de un contenedor que también
+ *   usa ese prefijo. No se usan selectores globales.
+ * ============================================================================
+ */
+
+/* ============================================================================
+   1. ALCANCE Y ESTRUCTURA DE LA PANTALLA
+   ============================================================================ */
+
+.app-almacen-inventario-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  min-width: 0;
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+}
+
+.app-almacen-inventario-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  width: 100%;
+  max-width: var(--ancho-contenedor);
+  min-width: 0;
+  margin-inline: auto;
+  padding: var(--espacio-pagina);
+}
+
+.app-almacen-inventario-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-5);
+  align-items: start;
+  min-width: 0;
+}
+
+.app-almacen-inventario-principal,
+.app-almacen-inventario-lateral {
+  display: grid;
+  gap: var(--espacio-5);
+  align-content: start;
+  min-width: 0;
+}
+
+/* Los elementos administrativos y los decorativos ocultos por permisos deben
+   permanecer ocultos aunque un componente compartido defina display propio. */
+.app-almacen-inventario-pagina [hidden] {
+  display: none !important;
+}
+
+/* ============================================================================
+   2. ENCABEZADO E IDENTIFICACIÓN ALMACÉN / INVENTARIO GENERAL
+   ============================================================================ */
+
+.app-almacen-inventario-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+  min-width: 0;
+  padding: clamp(var(--espacio-4), 3vw, var(--espacio-6));
+  background:
+    linear-gradient(135deg, var(--color-primario-suave) 0%, transparent 58%),
+    var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-xl);
+  box-shadow: var(--sombra-sm);
+}
+
+.app-almacen-inventario-encabezado-texto {
+  flex: 1 1 34rem;
+  min-width: 0;
+}
+
+.app-almacen-inventario-identidad {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-4);
+  min-width: 0;
+}
+
+.app-almacen-inventario-identidad-icono {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 3.25rem;
+  height: 3.25rem;
+  color: var(--color-texto-inverso);
+  background: linear-gradient(145deg, var(--color-primario) 0%, var(--color-secundario) 100%);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-md);
+}
+
+.app-almacen-inventario-identidad-icono > svg,
+.app-almacen-inventario-identidad-icono > img {
+  width: var(--tamano-icono-lg);
+  height: var(--tamano-icono-lg);
+}
+
+.app-almacen-inventario-identidad-copia {
+  min-width: 0;
+}
+
+.app-almacen-inventario-modulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: 0 0 var(--espacio-1);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-negrita);
+  line-height: 1.4;
+  color: var(--color-info-texto);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio);
+}
+
+.app-almacen-inventario-modulo::before {
+  content: "";
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  background-color: var(--color-primario);
+  border-radius: var(--radio-completo);
+}
+
+.app-almacen-inventario-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-h2);
+  font-weight: var(--peso-negrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  letter-spacing: var(--espaciado-letras-titulos);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-inventario-descripcion {
+  max-width: var(--ancho-lectura);
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-inventario-ruta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  margin-block-start: var(--espacio-3);
+  padding: 0.3rem 0.7rem;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-completo);
+  box-shadow: var(--sombra-xs);
+}
+
+.app-almacen-inventario-ruta-modulo {
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-inventario-ruta-separador {
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-inventario-ruta-vista {
+  font-weight: var(--peso-negrita);
+  color: var(--color-primario);
+}
+
+.app-almacen-inventario-encabezado-acciones {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+}
+
+.app-almacen-inventario-encabezado-acciones .app-btn {
+  min-height: var(--altura-control-compacto);
+}
+
+.app-almacen-inventario-ambito {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+  min-width: 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  color: var(--color-info-texto);
+  background-color: var(--color-info-fondo);
+  border: 1px solid var(--color-info-borde);
+  border-inline-start-width: 4px;
+  border-inline-start-color: var(--color-info);
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-inventario-ambito-icono {
+  flex: 0 0 auto;
+  width: var(--tamano-icono);
+  height: var(--tamano-icono);
+  margin-block-start: 0.1rem;
+}
+
+.app-almacen-inventario-ambito-icono > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.app-almacen-inventario-ambito-texto {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+}
+
+.app-almacen-inventario-ambito-etiqueta {
+  font-weight: var(--peso-negrita);
+  color: var(--color-info-texto);
+}
+
+.app-almacen-inventario-seguridad {
+  margin: 0;
+  padding-inline: var(--espacio-1);
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+  border-inline-start: 2px solid var(--color-borde);
+}
+
+/* ============================================================================
+   3. RESUMEN Y TARJETAS ESTADÍSTICAS
+   ============================================================================ */
+
+.app-almacen-inventario-resumen,
+.app-almacen-inventario-seccion {
+  min-width: 0;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-xs);
+}
+
+.app-almacen-inventario-resumen {
+  padding: clamp(var(--espacio-4), 2.5vw, var(--espacio-6));
+}
+
+.app-almacen-inventario-resumen-cabecera,
+.app-almacen-inventario-seccion-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  min-width: 0;
+  margin-block-end: var(--espacio-4);
+}
+
+.app-almacen-inventario-resumen-texto,
+.app-almacen-inventario-seccion-texto {
+  flex: 1 1 26rem;
+  min-width: 0;
+}
+
+.app-almacen-inventario-resumen-titulo,
+.app-almacen-inventario-seccion-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-h3);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  letter-spacing: var(--espaciado-letras-titulos);
+}
+
+.app-almacen-inventario-resumen-nota,
+.app-almacen-inventario-seccion-descripcion {
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-inventario-resumen-actualizado {
+  flex: 0 1 auto;
+  margin: 0;
+  padding: var(--espacio-1) var(--espacio-3);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto-tenue);
+  background-color: var(--color-fondo-secundario);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-completo);
+}
+
+.app-almacen-inventario-estadisticas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: var(--espacio-3);
+  align-items: stretch;
+}
+
+.app-almacen-inventario-tarjeta {
+  min-width: 0;
+  border-inline-start-width: 3px;
+  border-inline-start-style: solid;
+  border-inline-start-color: var(--color-borde);
+}
+
+.app-almacen-inventario-tarjeta--insumos {
+  border-inline-start-color: var(--color-primario);
+}
+
+.app-almacen-inventario-tarjeta--existencias {
+  border-inline-start-color: var(--color-exito);
+}
+
+.app-almacen-inventario-tarjeta--lotes,
+.app-almacen-inventario-tarjeta--disponibles {
+  border-inline-start-color: var(--color-info);
+}
+
+.app-almacen-inventario-tarjeta--entradas {
+  border-inline-start-color: var(--verde-500);
+}
+
+.app-almacen-inventario-tarjeta--salidas {
+  border-inline-start-color: var(--ambar-500);
+}
+
+.app-almacen-inventario-tarjeta--proximos-vencer {
+  border-inline-start-color: var(--color-advertencia);
+}
+
+.app-almacen-inventario-tarjeta--vencidos {
+  border-inline-start-color: var(--color-error);
+}
+
+.app-almacen-inventario-tarjeta--stock-bajo {
+  border-inline-start-color: var(--ambar-500);
+}
+
+.app-almacen-inventario-tarjeta--agotados {
+  border-inline-start-color: var(--rojo-500);
+}
+
+.app-almacen-inventario-tarjeta-detalle {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+/* ============================================================================
+   4. BUSCADOR, FILTROS Y PERÍODOS
+   ============================================================================ */
+
+.app-almacen-inventario-seccion {
+  padding: clamp(var(--espacio-4), 2.5vw, var(--espacio-6));
+}
+
+.app-almacen-inventario-seccion-cuerpo {
+  min-width: 0;
+}
+
+.app-almacen-inventario-seccion-cuerpo--sin-relleno {
+  margin-inline: calc(-1 * clamp(var(--espacio-4), 2.5vw, var(--espacio-6)));
+  margin-block-end: calc(-1 * clamp(var(--espacio-4), 2.5vw, var(--espacio-6)));
+  padding-inline: clamp(var(--espacio-4), 2.5vw, var(--espacio-6));
+}
+
+.app-almacen-inventario-seccion-acciones {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+}
+
+.app-almacen-inventario-seccion-pie {
+  margin-block-start: var(--espacio-3);
+  padding-block-start: var(--espacio-3);
+  border-block-start: 1px solid var(--color-borde-suave);
+}
+
+.app-almacen-inventario-nota {
+  margin: var(--espacio-3) 0 0;
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-inventario-herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  min-width: 0;
+  margin-block-end: var(--espacio-4);
+}
+
+.app-almacen-inventario-herramientas > .app-campo {
+  flex: 1 1 22rem;
+  min-width: 0;
+}
+
+.app-almacen-inventario-herramientas-acciones {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.app-almacen-inventario-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--espacio-3) var(--espacio-4);
+  align-items: start;
+  min-width: 0;
+  padding: var(--espacio-4);
+  background-color: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-inventario-filtros-campo {
+  min-width: 0;
+}
+
+.app-almacen-inventario-filtros .app-campo__ayuda {
+  display: block;
+  margin-block-start: var(--espacio-1);
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-inventario-seccion .app-formulario__seccion {
+  margin-block-start: var(--espacio-4);
+}
+
+.app-almacen-inventario-seccion .app-formulario__seccion-encabezado {
+  margin-block-end: var(--espacio-3);
+}
+
+/* ============================================================================
+   5. PERÍODOS Y CIERRES
+   ============================================================================ */
+
+.app-almacen-inventario-cierre {
+  border-inline-start-width: 4px;
+  border-inline-start-style: solid;
+  border-inline-start-color: var(--color-primario);
+}
+
+.app-almacen-inventario-cierre-flujo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--espacio-3);
+  align-items: stretch;
+}
+
+.app-almacen-inventario-cierre-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-width: 0;
+  padding: var(--espacio-3);
+  background-color: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-block-start-width: 3px;
+  border-block-start-style: solid;
+  border-block-start-color: var(--color-borde);
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-inventario-cierre-item--inicial {
+  border-block-start-color: var(--color-info);
+}
+
+.app-almacen-inventario-cierre-item--entradas {
+  border-block-start-color: var(--verde-500);
+}
+
+.app-almacen-inventario-cierre-item--salidas {
+  border-block-start-color: var(--ambar-500);
+}
+
+.app-almacen-inventario-cierre-item--ajustes {
+  border-block-start-color: var(--color-primario);
+}
+
+.app-almacen-inventario-cierre-item--final {
+  background-color: var(--color-primario-suave);
+  border-block-start-color: var(--color-primario);
+  border-color: var(--color-primario-borde);
+}
+
+.app-almacen-inventario-cierre-etiqueta {
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-inventario-cierre-valor {
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-xl);
+  font-weight: var(--peso-negrita);
+  line-height: var(--interlineado-compacto);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-inventario-cierre-item--final .app-almacen-inventario-cierre-valor {
+  color: var(--color-primario);
+}
+
+.app-almacen-inventario-cierre-estado {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: var(--espacio-3) 0 0;
+  padding: var(--espacio-1) var(--espacio-3);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto-secundario);
+  background-color: var(--color-fondo-secundario);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-completo);
+}
+
+.app-almacen-inventario-cierre-estado[data-estado="cerrado"],
+.app-almacen-inventario-cierre-estado[data-estado="cerrada"] {
+  color: var(--color-exito-texto);
+  background-color: var(--color-exito-fondo);
+  border-color: var(--color-exito-borde);
+}
+
+.app-almacen-inventario-cierre-estado[data-estado="abierto"],
+.app-almacen-inventario-cierre-estado[data-estado="abierta"] {
+  color: var(--color-advertencia-texto);
+  background-color: var(--color-advertencia-fondo);
+  border-color: var(--color-advertencia-borde);
+}
+
+/* ============================================================================
+   6. TABLA PRINCIPAL DE INVENTARIO
+   ============================================================================ */
+
+.app-almacen-inventario-tabla-marco {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--color-borde) var(--color-fondo-secundario);
+  scrollbar-width: thin;
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-inventario-tabla {
+  min-width: 56rem;
+  table-layout: auto;
+}
+
+.app-almacen-inventario-tabla caption {
+  text-align: start;
+}
+
+.app-almacen-inventario-tabla .app-tabla__celda {
+  vertical-align: middle;
+}
+
+.app-almacen-inventario-tabla .app-tabla__celda--numero {
+  font-family: var(--fuente-monoespaciada);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.app-almacen-inventario-celda-insumo {
+  min-width: 18rem;
+}
+
+.app-almacen-inventario-celda-fecha {
+  white-space: nowrap;
+}
+
+.app-almacen-inventario-celda-estado {
+  min-width: 9.5rem;
+}
+
+.app-almacen-inventario-celda-acciones {
+  min-width: 10rem;
+  white-space: nowrap;
+}
+
+.app-almacen-inventario-tabla-desplazamiento {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-inventario-tabla-desplazamiento-icono {
+  font-size: var(--texto-lg);
+  line-height: 1;
+  color: var(--color-primario);
+}
+
+/* La existencia se destaca sin atenuar las columnas de entradas y salidas. */
+.app-almacen-inventario-pagina #tabla-inventario-general thead th:nth-child(n + 4):nth-child(-n + 8) {
+  text-align: end;
+}
+
+.app-almacen-inventario-pagina #tabla-inventario-general tbody td:nth-child(n + 4):nth-child(-n + 8) {
+  font-family: var(--fuente-monoespaciada);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.app-almacen-inventario-pagina #tabla-inventario-general tbody td:nth-child(7) {
+  font-weight: var(--peso-negrita);
+  color: var(--color-primario);
+  background-color: var(--color-primario-suave);
+  border-inline-end: 2px solid var(--color-primario-borde);
+}
+
+.app-almacen-inventario-pagina #tabla-inventario-general tbody tr:hover td:nth-child(7) {
+  background-color: var(--azul-100);
+}
+
+/* ============================================================================
+   7. LOTES INDIVIDUALES
+   ============================================================================ */
+
+.app-almacen-inventario-pagina #tabla-lotes-insumo {
+  min-width: 78rem;
+}
+
+.app-almacen-inventario-pagina #tabla-lotes-insumo tbody tr {
+  border-inline-start: 3px solid transparent;
+  transition: background-color var(--transicion-rapida), border-color var(--transicion-rapida);
+}
+
+.app-almacen-inventario-pagina #tabla-lotes-insumo tbody tr:nth-child(even) {
+  background-color: var(--color-superficie-alterna);
+}
+
+.app-almacen-inventario-pagina #tabla-lotes-insumo tbody tr:hover {
+  background-color: var(--color-primario-suave);
+  border-inline-start-color: var(--color-primario);
+}
+
+.app-almacen-inventario-pagina #tabla-lotes-insumo tbody tr.app-almacen-inventario-lote-fila--seleccionada,
+.app-almacen-inventario-pagina #tabla-lotes-insumo tbody tr[data-app-lote-seleccionado="true"] {
+  background-color: var(--color-info-fondo);
+  border-inline-start-color: var(--color-info);
+}
+
+.app-almacen-inventario-lote-fila,
+.app-almacen-inventario-celda-lote {
+  font-variant-numeric: tabular-nums;
+}
+
+.app-almacen-inventario-celda-lote {
+  font-family: var(--fuente-monoespaciada);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-info-texto);
+  white-space: nowrap;
+}
+
+.app-almacen-inventario-pagina #tabla-lotes-insumo tbody td:nth-child(6),
+.app-almacen-inventario-pagina #tabla-lotes-insumo tbody td:nth-child(7) {
+  font-family: var(--fuente-monoespaciada);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.app-almacen-inventario-pagina #tabla-lotes-insumo tbody td:nth-child(7) {
+  font-weight: var(--peso-negrita);
+  color: var(--color-exito);
+}
+
+.app-almacen-inventario-pagina #tabla-lotes-insumo tbody td:nth-child(10) {
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-xs);
+  overflow-wrap: anywhere;
+}
+
+/* ============================================================================
+   8. HISTORIAL DE MOVIMIENTOS
+   ============================================================================ */
+
+.app-almacen-inventario-pagina #tabla-movimientos-insumo {
+  min-width: 64rem;
+}
+
+.app-almacen-inventario-pagina #tabla-movimientos-insumo tbody td:nth-child(4) {
+  font-family: var(--fuente-monoespaciada);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.app-almacen-inventario-pagina #tabla-movimientos-insumo tbody td:nth-child(1),
+.app-almacen-inventario-pagina #tabla-movimientos-insumo tbody td:nth-child(2) {
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+}
+
+.app-almacen-inventario-pagina #tabla-movimientos-insumo tbody tr[data-app-movimiento-anulado="true"] {
+  color: var(--color-texto-tenue);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.app-almacen-inventario-pagina #tabla-movimientos-insumo tbody tr[data-app-movimiento-anulado="true"] .app-tabla__celda:first-child {
+  text-decoration: none;
+}
+
+/* ============================================================================
+   9. DISTRIBUCIÓN POR DEPARTAMENTOS Y SERVICIOS
+   ============================================================================ */
+
+.app-almacen-inventario-pagina #tabla-distribucion-servicios {
+  min-width: 52rem;
+}
+
+.app-almacen-inventario-pagina #tabla-distribucion-servicios tbody td:first-child {
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-inventario-pagina #tabla-distribucion-servicios tbody td:nth-child(3),
+.app-almacen-inventario-pagina #tabla-distribucion-servicios tbody td:nth-child(4) {
+  font-family: var(--fuente-monoespaciada);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.app-almacen-inventario-pagina #tabla-distribucion-servicios tbody td:nth-child(3) {
+  text-align: end;
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-primario);
+}
+
+/* ============================================================================
+   10. PANEL LATERAL DE DETALLE DEL INSUMO
+   ============================================================================ */
+
+.app-almacen-inventario-detalle {
+  min-width: 0;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-xs);
+}
+
+.app-almacen-inventario-detalle-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+  padding: var(--espacio-4);
+  border-block-end: 1px solid var(--color-borde-suave);
+}
+
+.app-almacen-inventario-detalle-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-lg);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+}
+
+.app-almacen-inventario-detalle-subtitulo {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-inventario-detalle-cuerpo {
+  display: grid;
+  gap: var(--espacio-4);
+  min-width: 0;
+  padding: var(--espacio-4);
+}
+
+.app-almacen-inventario-detalle-insumo {
+  display: grid;
+  gap: var(--espacio-1);
+  min-width: 0;
+  padding: var(--espacio-3);
+  background-color: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-inline-start: 3px solid var(--color-primario);
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-inventario-detalle-etiqueta {
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-inventario-detalle-valor {
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-inventario-detalle-nombre {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-base);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-inventario-detalle-unidad {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-inventario-detalle-rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.app-almacen-inventario-detalle-dato {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-width: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  background-color: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-sm);
+}
+
+.app-almacen-inventario-detalle-dato .app-almacen-inventario-detalle-valor {
+  font-family: var(--fuente-monoespaciada);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-almacen-inventario-detalle-dato--existencia {
+  background-color: var(--color-primario-suave);
+  border-color: var(--color-primario-borde);
+}
+
+.app-almacen-inventario-detalle-dato--existencia .app-almacen-inventario-detalle-valor {
+  font-size: var(--texto-xl);
+  font-weight: var(--peso-negrita);
+  color: var(--color-primario);
+}
+
+/* ============================================================================
+   11. ETIQUETAS Y CÓDIGOS DE BARRAS REGISTRADOS
+   ============================================================================ */
+
+.app-almacen-inventario-codigo {
+  border-inline-start-width: 3px;
+  border-inline-start-style: solid;
+  border-inline-start-color: var(--color-info);
+}
+
+.app-almacen-inventario-codigo .app-codigo-barras {
+  min-width: 0;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+}
+
+/* Sólo se ajusta el espacio del componente compartido. No se dibuja ni se
+   genera un código de barras con CSS. */
+.app-almacen-inventario-codigo .app-codigo-barras__imagen-envoltura {
+  min-height: 4.5rem;
+  padding: var(--espacio-3);
+  background-color: var(--color-superficie);
+}
+
+.app-almacen-inventario-codigo .app-codigo-barras__imagen {
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-inventario-codigo-datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--espacio-2) var(--espacio-3);
+  min-width: 0;
+  margin: 0;
+}
+
+.app-almacen-inventario-codigo-datos > div {
+  min-width: 0;
+  padding-block-end: var(--espacio-1);
+  border-block-end: 1px dashed var(--color-borde-suave);
+}
+
+.app-almacen-inventario-codigo-datos dt {
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-inventario-codigo-datos dd {
+  margin: 0;
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-inventario-codigo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin-block-start: var(--espacio-3);
+}
+
+.app-almacen-inventario-codigo-acciones .app-btn:disabled,
+.app-almacen-inventario-codigo-acciones .app-btn[aria-disabled="true"] {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ============================================================================
+   12. INDICADORES VISUALES DE ESTADO
+   ============================================================================ */
+
+.app-almacen-inventario-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  max-width: 100%;
+  padding: 0.2rem 0.55rem;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  color: var(--color-texto-secundario);
+  background-color: var(--color-fondo-secundario);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-completo);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-inventario-estado::before {
+  content: "•";
+  flex: 0 0 auto;
+  font-family: var(--fuente-base);
+  font-weight: var(--peso-negrita);
+  line-height: 1;
+}
+
+.app-almacen-inventario-estado--disponible,
+.app-almacen-inventario-pagina [data-app-estado="DISPONIBLE"],
+.app-almacen-inventario-pagina [data-app-estado="ACTIVO"] {
+  color: var(--color-exito-texto);
+  background-color: var(--color-exito-fondo);
+  border-color: var(--color-exito-borde);
+}
+
+.app-almacen-inventario-estado--disponible::before,
+.app-almacen-inventario-pagina [data-app-estado="DISPONIBLE"]::before,
+.app-almacen-inventario-pagina [data-app-estado="ACTIVO"]::before {
+  content: "●";
+}
+
+.app-almacen-inventario-estado--stock-bajo,
+.app-almacen-inventario-pagina [data-app-estado="STOCK_BAJO"] {
+  color: var(--color-advertencia-texto);
+  background-color: var(--color-advertencia-fondo);
+  border-color: var(--color-advertencia-borde);
+  border-style: dashed;
+}
+
+.app-almacen-inventario-estado--stock-bajo::before,
+.app-almacen-inventario-pagina [data-app-estado="STOCK_BAJO"]::before {
+  content: "▲";
+}
+
+.app-almacen-inventario-estado--agotado,
+.app-almacen-inventario-pagina [data-app-estado="AGOTADO"] {
+  color: var(--color-error-texto);
+  background-color: var(--color-error-fondo);
+  border-color: var(--color-error-borde);
+  border-style: double;
+  border-width: 2px;
+}
+
+.app-almacen-inventario-estado--agotado::before,
+.app-almacen-inventario-pagina [data-app-estado="AGOTADO"]::before {
+  content: "■";
+}
+
+.app-almacen-inventario-estado--proximo-vencer,
+.app-almacen-inventario-pagina [data-app-estado="PROXIMO_A_VENCER"] {
+  color: var(--color-advertencia-texto);
+  background-color: var(--color-advertencia-fondo);
+  border-color: var(--color-advertencia-borde);
+  border-style: dotted;
+  border-width: 2px;
+}
+
+.app-almacen-inventario-estado--proximo-vencer::before,
+.app-almacen-inventario-pagina [data-app-estado="PROXIMO_A_VENCER"]::before {
+  content: "◷";
+}
+
+.app-almacen-inventario-estado--vencido,
+.app-almacen-inventario-pagina [data-app-estado="VENCIDO"] {
+  color: var(--color-error-texto);
+  background-color: var(--color-error-fondo);
+  border-color: var(--color-error-borde);
+  border-style: solid;
+}
+
+.app-almacen-inventario-estado--vencido::before,
+.app-almacen-inventario-pagina [data-app-estado="VENCIDO"]::before {
+  content: "✕";
+}
+
+.app-almacen-inventario-estado--inactivo,
+.app-almacen-inventario-pagina [data-app-estado="INACTIVO"] {
+  color: var(--color-texto-tenue);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  border-style: dotted;
+}
+
+.app-almacen-inventario-estado--inactivo::before,
+.app-almacen-inventario-pagina [data-app-estado="INACTIVO"]::before {
+  content: "○";
+}
+
+.app-almacen-inventario-celda-estado .app-almacen-inventario-estado {
+  margin-block: 0.1rem;
+}
+
+/* ============================================================================
+   13. PAGINACIÓN Y ACCESOS A OTROS MÓDULOS
+   ============================================================================ */
+
+.app-almacen-inventario-paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  min-width: 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-xs);
+}
+
+.app-almacen-inventario-paginacion-resumen,
+.app-almacen-inventario-paginacion-tamano {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-inventario-paginacion-cantidad {
+  font-family: var(--fuente-monoespaciada);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto);
+}
+
+.app-almacen-inventario-paginacion-tamano {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.app-almacen-inventario-paginacion-tamano .app-campo {
+  min-width: 0;
+}
+
+/* ============================================================================
+   14. AJUSTES ADAPTABLES
+   ============================================================================ */
+
+@media (min-width: 1200px) {
+  .app-almacen-inventario-cuerpo {
+    grid-template-columns: minmax(0, 1fr) var(--ancho-panel);
+  }
+}
+
+@media (max-width: 960px) {
+  .app-almacen-inventario-encabezado {
+    padding: var(--espacio-4);
+  }
+
+  .app-almacen-inventario-encabezado-acciones {
+    justify-content: flex-start;
+  }
+
+  .app-almacen-inventario-herramientas {
+    align-items: stretch;
+  }
+
+  .app-almacen-inventario-herramientas > .app-campo {
+    flex: 1 1 100%;
+  }
+
+  .app-almacen-inventario-herramientas-acciones {
+    width: 100%;
+  }
+
+  .app-almacen-inventario-filtros {
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+
+  .app-almacen-inventario-cierre-flujo {
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .app-almacen-inventario-contenido {
+    gap: var(--espacio-4);
+  }
+
+  .app-almacen-inventario-identidad {
+    gap: var(--espacio-3);
+  }
+
+  .app-almacen-inventario-identidad-icono {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .app-almacen-inventario-estadisticas {
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  }
+
+  .app-almacen-inventario-seccion-cuerpo--sin-relleno {
+    margin-inline: calc(-1 * var(--espacio-4));
+    padding-inline: var(--espacio-4);
+  }
+
+  .app-almacen-inventario-paginacion {
+    justify-content: flex-start;
+  }
+
+  .app-almacen-inventario-paginacion .app-paginacion {
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .app-almacen-inventario-encabezado-acciones,
+  .app-almacen-inventario-herramientas-acciones,
+  .app-almacen-inventario-seccion-acciones {
+    width: 100%;
+  }
+
+  .app-almacen-inventario-encabezado-acciones .app-btn,
+  .app-almacen-inventario-herramientas-acciones .app-btn,
+  .app-almacen-inventario-seccion-acciones .app-btn {
+    flex: 1 1 100%;
+  }
+
+  .app-almacen-inventario-estadisticas,
+  .app-almacen-inventario-filtros,
+  .app-almacen-inventario-cierre-flujo,
+  .app-almacen-inventario-codigo-datos,
+  .app-almacen-inventario-detalle-rejilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-almacen-inventario-tabla-marco {
+    border: 1px solid var(--color-borde-suave);
+  }
+}
+
+/* ============================================================================
+   15. ACCESIBILIDAD, CONTRASTE Y MOVIMIENTO REDUCIDO
+   ============================================================================ */
+
+.app-almacen-inventario-tabla-marco:focus-visible,
+.app-almacen-inventario-cierre-item:focus-visible,
+.app-almacen-inventario-detalle:focus-visible,
+.app-almacen-inventario-codigo:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--desplazamiento-foco);
+}
+
+.app-almacen-inventario-tabla-marco::-webkit-scrollbar {
+  height: 0.55rem;
+}
+
+.app-almacen-inventario-tabla-marco::-webkit-scrollbar-track {
+  background-color: var(--color-fondo-secundario);
+}
+
+.app-almacen-inventario-tabla-marco::-webkit-scrollbar-thumb {
+  background-color: var(--color-borde);
+  border-radius: var(--radio-completo);
+}
+
+.app-almacen-inventario-encabezado-acciones .app-btn[aria-disabled="true"],
+.app-almacen-inventario-seccion-acciones .app-btn[aria-disabled="true"] {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+@media (prefers-contrast: more) {
+  .app-almacen-inventario-resumen,
+  .app-almacen-inventario-seccion,
+  .app-almacen-inventario-detalle,
+  .app-almacen-inventario-paginacion {
+    border-color: var(--color-borde-fuerte);
+  }
+
+  .app-almacen-inventario-estado {
+    border-width: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-almacen-inventario-pagina .app-btn,
+  .app-almacen-inventario-pagina .app-tabla__celda,
+  .app-almacen-inventario-pagina #tabla-lotes-insumo tbody tr {
+    transition: none !important;
+  }
+}
+
+/* ============================================================================
+   16. IMPRESIÓN DE ETIQUETAS EXISTENTES
+   ============================================================================ */
+
+@media print {
+  .app-almacen-inventario-cuerpo,
+  .app-almacen-inventario-resumen,
+  .app-almacen-inventario-seccion:not(.app-almacen-inventario-codigo),
+  .app-almacen-inventario-paginacion,
+  .app-almacen-inventario-ambito,
+  .app-almacen-inventario-seguridad,
+  .app-almacen-inventario-encabezado-acciones {
+    display: none !important;
+  }
+
+  .app-almacen-inventario-contenido {
+    max-width: none;
+    padding: 0;
+  }
+
+  .app-almacen-inventario-pagina {
+    gap: 0;
+    background-color: var(--color-superficie);
+  }
+
+  .app-almacen-inventario-codigo {
+    break-inside: avoid;
+    box-shadow: none;
+    border-color: var(--color-borde-fuerte);
+  }
+
+  .app-almacen-inventario-codigo .app-codigo-barras__imagen-envoltura {
+    min-height: 3.5rem;
+  }
+
+  .app-almacen-inventario-codigo-acciones {
+    display: none;
+  }
+}

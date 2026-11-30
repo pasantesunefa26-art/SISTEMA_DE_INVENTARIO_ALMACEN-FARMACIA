@@ -1,0 +1,1587 @@
+/**
+ * ============================================================================
+ * SISTEMA INSTITUCIONAL DE INVENTARIO HOSPITALARIO
+ * Archivo: Frontend/Almacen/Salidas_F15_6C/salidas.css
+ * ----------------------------------------------------------------------------
+ * Estilos específicos de la pantalla Salidas F-15-6C de Almacén.
+ *
+ * Esta hoja NO redefine la paleta institucional ni los componentes compartidos.
+ * Trabaja sobre los tokens de ../../Compartidos/CSS/base.css y reutiliza
+ * componentes.css, formularios.css y tablas.css. Sólo ajusta la distribución y
+ * los estados propios del formato F-15-6C: selección manual de lote,
+ * existencias, destinatarios dependientes, fechas retroactivas, referencias
+ * documentales, vista previa, historial y confirmación del backend.
+ *
+ * CONTENIDO
+ *   1. Alcance y estructura
+ *   2. Encabezado Almacén / Salidas F-15-6C
+ *   3. Avisos, seguridad, mensajes y tarjetas de resumen
+ *   4. Estructura principal, secciones y panel lateral
+ *   5. Ajustes del formulario F-15-6C
+ *   6. Selectores buscables, dependencias y estados de carga
+ *   7. Lote seleccionado, cantidades, existencias y código de barras
+ *   8. Fechas, facturas, requisiciones y observaciones
+ *   9. Tabla de lotes, historial y distribución por servicios
+ *  10. Filtros del historial
+ *  11. Vista previa, confirmación y estados informados por el backend
+ *  12. Modal de detalle y mensajes de operación
+ *  13. Accesibilidad, contraste y movimiento reducido
+ *  14. Ajustes adaptables
+ * ============================================================================
+ */
+
+/* ============================================================================
+   1. ALCANCE Y ESTRUCTURA
+   ============================================================================ */
+
+.app-almacen-salidas-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  min-width: 0;
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+}
+
+.app-almacen-salidas-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  width: 100%;
+  max-width: var(--ancho-contenedor);
+  min-width: 0;
+  margin-inline: auto;
+  padding: var(--espacio-pagina);
+}
+
+/* Los elementos ocultos por permisos o por ausencia de confirmación deben
+   permanecer ocultos aunque un componente compartido defina display propio. */
+.app-almacen-salidas-pagina [hidden] {
+  display: none !important;
+}
+
+/* ============================================================================
+   2. ENCABEZADO ALMACÉN / SALIDAS F-15-6C
+   ============================================================================ */
+
+.app-almacen-salidas-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+  min-width: 0;
+  padding: clamp(var(--espacio-4), 3vw, var(--espacio-6));
+  background:
+    linear-gradient(135deg, var(--color-primario-suave) 0%, transparent 58%),
+    var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-xl);
+  box-shadow: var(--sombra-sm);
+}
+
+.app-almacen-salidas-encabezado-texto {
+  flex: 1 1 34rem;
+  min-width: 0;
+}
+
+.app-almacen-salidas-identidad {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-4);
+  min-width: 0;
+}
+
+.app-almacen-salidas-identidad-icono {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 3.25rem;
+  height: 3.25rem;
+  color: var(--color-texto-inverso);
+  background: linear-gradient(145deg, var(--color-primario) 0%, var(--color-secundario) 100%);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-md);
+}
+
+.app-almacen-salidas-identidad-icono > svg,
+.app-almacen-salidas-identidad-icono > img {
+  width: var(--tamano-icono-lg);
+  height: var(--tamano-icono-lg);
+}
+
+.app-almacen-salidas-identidad-copia {
+  min-width: 0;
+}
+
+.app-almacen-salidas-modulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: 0 0 var(--espacio-1);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-negrita);
+  line-height: 1.4;
+  color: var(--color-info-texto);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio);
+}
+
+.app-almacen-salidas-modulo::before {
+  content: "";
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  background-color: var(--color-primario);
+  border-radius: var(--radio-completo);
+}
+
+.app-almacen-salidas-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-h2);
+  font-weight: var(--peso-negrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  letter-spacing: var(--espaciado-letras-titulos);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-salidas-descripcion {
+  max-width: var(--ancho-lectura);
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-salidas-ruta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  margin-block-start: var(--espacio-3);
+  padding: 0.3rem 0.7rem;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-completo);
+  box-shadow: var(--sombra-xs);
+}
+
+.app-almacen-salidas-ruta-modulo {
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-salidas-ruta-separador {
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-salidas-ruta-vista {
+  font-weight: var(--peso-negrita);
+  color: var(--color-primario);
+}
+
+.app-almacen-salidas-encabezado-acciones {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+}
+
+.app-almacen-salidas-encabezado-acciones .app-btn {
+  min-height: var(--altura-control-compacto);
+}
+
+/* ============================================================================
+   3. AVISOS, SEGURIDAD, MENSAJES Y TARJETAS DE RESUMEN
+   ============================================================================ */
+
+.app-almacen-salidas-ambito {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+  min-width: 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  color: var(--color-info-texto);
+  background-color: var(--color-info-fondo);
+  border: 1px solid var(--color-info-borde);
+  border-inline-start-width: 4px;
+  border-inline-start-color: var(--color-info);
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-salidas-ambito-icono {
+  flex: 0 0 auto;
+  width: var(--tamano-icono);
+  height: var(--tamano-icono);
+  margin-block-start: 0.1rem;
+}
+
+.app-almacen-salidas-ambito-icono > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.app-almacen-salidas-ambito-texto {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+}
+
+.app-almacen-salidas-ambito-etiqueta {
+  font-weight: var(--peso-negrita);
+  color: var(--color-info-texto);
+}
+
+.app-almacen-salidas-seguridad {
+  margin: 0;
+  padding-inline: var(--espacio-1);
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+  border-inline-start: 2px solid var(--color-borde);
+}
+
+.app-almacen-salidas-mensaje-contenedor {
+  display: grid;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.app-almacen-salidas-mensaje-contenedor:empty {
+  display: none;
+}
+
+.app-almacen-salidas-mensaje-contenedor .app-mensaje {
+  min-width: 0;
+  margin: 0;
+}
+
+.app-almacen-salidas-mensaje-contenedor [data-app-mensaje="error"],
+.app-almacen-salidas-mensaje-contenedor .app-mensaje--error {
+  border-inline-start-color: var(--color-error);
+}
+
+.app-almacen-salidas-mensaje-contenedor [data-app-mensaje="confirmacion"],
+.app-almacen-salidas-mensaje-contenedor .app-mensaje--confirmacion {
+  border-inline-start-color: var(--color-exito);
+}
+
+.app-almacen-salidas-mensaje-contenedor [data-app-mensaje="advertencia"],
+.app-almacen-salidas-mensaje-contenedor .app-mensaje--advertencia {
+  border-inline-start-color: var(--color-advertencia);
+}
+
+.app-almacen-salidas-mensaje-contenedor [data-app-mensaje="info"],
+.app-almacen-salidas-mensaje-contenedor .app-mensaje--info {
+  border-inline-start-color: var(--color-info);
+}
+
+.app-almacen-salidas-resumen {
+  min-width: 0;
+  padding: clamp(var(--espacio-4), 2.5vw, var(--espacio-6));
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-xs);
+}
+
+.app-almacen-salidas-resumen-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  min-width: 0;
+  margin-block-end: var(--espacio-4);
+}
+
+.app-almacen-salidas-resumen-texto {
+  flex: 1 1 26rem;
+  min-width: 0;
+}
+
+.app-almacen-salidas-resumen-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-h3);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  letter-spacing: var(--espaciado-letras-titulos);
+}
+
+.app-almacen-salidas-resumen-nota,
+.app-almacen-salidas-resumen-nota-pie {
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-salidas-resumen-nota-pie {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-salidas-resumen-actualizado {
+  flex: 0 1 auto;
+  margin: 0;
+  padding: var(--espacio-1) var(--espacio-3);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto-tenue);
+  background-color: var(--color-fondo-secundario);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-completo);
+}
+
+.app-almacen-salidas-estadisticas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: var(--espacio-3);
+  align-items: stretch;
+}
+
+.app-almacen-salidas-tarjeta {
+  min-width: 0;
+  border-inline-start-width: 3px;
+  border-inline-start-style: solid;
+  border-inline-start-color: var(--color-primario);
+}
+
+.app-almacen-salidas-tarjeta:nth-child(2) {
+  border-inline-start-color: var(--color-info);
+}
+
+.app-almacen-salidas-tarjeta:nth-child(3) {
+  border-inline-start-color: var(--color-exito);
+}
+
+.app-almacen-salidas-tarjeta:nth-child(4) {
+  border-inline-start-color: var(--verde-500);
+}
+
+.app-almacen-salidas-tarjeta:nth-child(5) {
+  border-inline-start-color: var(--ambar-500);
+}
+
+.app-almacen-salidas-tarjeta:nth-child(6) {
+  border-inline-start-color: var(--color-exito);
+}
+
+.app-almacen-salidas-tarjeta:nth-child(7) {
+  border-inline-start-color: var(--color-advertencia);
+}
+
+.app-almacen-salidas-tarjeta-detalle {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+/* ============================================================================
+   4. ESTRUCTURA PRINCIPAL, SECCIONES Y PANEL LATERAL
+   ============================================================================ */
+
+.app-almacen-salidas-disposicion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-5);
+  align-items: start;
+  min-width: 0;
+}
+
+.app-almacen-salidas-principal,
+.app-almacen-salidas-lateral {
+  display: grid;
+  gap: var(--espacio-5);
+  align-content: start;
+  min-width: 0;
+}
+
+.app-almacen-salidas-seccion,
+.app-almacen-salidas-detalle {
+  min-width: 0;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-xs);
+}
+
+.app-almacen-salidas-seccion {
+  padding: clamp(var(--espacio-4), 2.5vw, var(--espacio-6));
+}
+
+.app-almacen-salidas-seccion-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  min-width: 0;
+  margin-block-end: var(--espacio-4);
+}
+
+.app-almacen-salidas-seccion-texto {
+  flex: 1 1 26rem;
+  min-width: 0;
+}
+
+.app-almacen-salidas-seccion-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-h3);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  letter-spacing: var(--espaciado-letras-titulos);
+}
+
+.app-almacen-salidas-seccion-descripcion {
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-salidas-seccion-acciones {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+}
+
+.app-almacen-salidas-seccion-cuerpo {
+  min-width: 0;
+}
+
+.app-almacen-salidas-seccion-cuerpo--sin-relleno {
+  margin-inline: calc(-1 * clamp(var(--espacio-4), 2.5vw, var(--espacio-6)));
+  margin-block-end: calc(-1 * clamp(var(--espacio-4), 2.5vw, var(--espacio-6)));
+  padding-inline: clamp(var(--espacio-4), 2.5vw, var(--espacio-6));
+}
+
+.app-almacen-salidas-seccion-pie {
+  margin-block-start: var(--espacio-3);
+  padding-block-start: var(--espacio-3);
+  border-block-start: 1px solid var(--color-borde-suave);
+}
+
+.app-almacen-salidas-nota {
+  margin: var(--espacio-3) 0 0;
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-salidas-seccion-interna {
+  min-width: 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  background-color: var(--color-info-fondo);
+  border: 1px dashed var(--color-info-borde);
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-salidas-seccion-interna .app-almacen-salidas-nota {
+  margin: 0;
+  color: var(--color-info-texto);
+}
+
+/* ============================================================================
+   5. AJUSTES DEL FORMULARIO F-15-6C
+   ============================================================================ */
+
+.app-almacen-salidas-principal .app-formulario__seccion {
+  margin-block-start: var(--espacio-4);
+  padding-block-start: var(--espacio-4);
+  border-block-start: 1px solid var(--color-borde-suave);
+}
+
+.app-almacen-salidas-principal .app-formulario__seccion:first-child {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.app-almacen-salidas-principal .app-formulario__seccion-encabezado {
+  padding-inline-start: var(--espacio-3);
+  border-inline-start: 3px solid var(--color-primario);
+}
+
+.app-almacen-salidas-principal .app-formulario__acciones {
+  margin-block-start: var(--espacio-5);
+}
+
+.app-almacen-salidas-principal .app-formulario__nota-pie {
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-salidas-principal .app-campo__ayuda {
+  display: block;
+  font-size: var(--texto-xs);
+  line-height: 1.45;
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-salidas-principal .app-campo__mensaje:not(:empty) {
+  display: block;
+  margin-block-start: var(--espacio-1);
+  padding: var(--espacio-1) var(--espacio-2);
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-error-texto);
+  background-color: var(--color-error-fondo);
+  border: 1px solid var(--color-error-borde);
+  border-radius: var(--radio-sm);
+}
+
+.app-almacen-salidas-principal .app-campo__control--solo-lectura {
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-almacen-salidas-principal .app-campo__con-accion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.app-almacen-salidas-principal .app-campo__con-accion > .app-lista-buscable,
+.app-almacen-salidas-principal .app-campo__con-accion > .app-campo__control {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
+.app-almacen-salidas-principal .app-campo__accion {
+  flex: 0 0 auto;
+}
+
+.app-almacen-salidas-principal .app-campo__accion .app-btn {
+  min-height: var(--altura-control);
+  white-space: nowrap;
+}
+
+.app-almacen-salidas-principal .app-campo__accion .app-btn:disabled,
+.app-almacen-salidas-principal .app-campo__accion .app-btn[aria-disabled="true"] {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ============================================================================
+   6. SELECTORES BUSCABLES, DEPENDENCIAS Y ESTADOS DE CARGA
+   ----------------------------------------------------------------------------
+   El componente compartido .app-lista-buscable no define estilos propios. Se
+   ajusta aquí sólo dentro del prefijo de esta pantalla. Las opciones y sus
+   estados (carga, error, vacío, selección) se preparan para el proveedor real
+   inyectado desde JavaScript; CSS no crea catálogos ni sugerencias.
+   ============================================================================ */
+
+.app-almacen-salidas-lista-buscable {
+  position: relative;
+  min-width: 0;
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__wrapper {
+  position: relative;
+  min-width: 0;
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--espacio-1);
+  min-width: 0;
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--altura-control);
+  padding: var(--espacio-2) var(--espacio-3);
+  font-family: var(--fuente-base);
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto);
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  transition: border-color var(--transicion-rapida), box-shadow var(--transicion-rapida);
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__input::placeholder {
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__input:focus-visible,
+.app-almacen-salidas-lista-buscable .app-lista-buscable__toggle:focus-visible,
+.app-almacen-salidas-lista-buscable .app-lista-buscable__lista:focus-visible,
+.app-almacen-salidas-lista-buscable .app-lista-buscable__item:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--desplazamiento-foco);
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: var(--altura-control);
+  min-height: var(--altura-control);
+  padding: 0 var(--espacio-2);
+  color: var(--color-texto-secundario);
+  background-color: var(--color-fondo-secundario);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__toggle:hover:not(:disabled) {
+  color: var(--color-primario);
+  background-color: var(--color-primario-suave);
+  border-color: var(--color-primario-borde);
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__lista {
+  position: absolute;
+  z-index: var(--z-menu);
+  inset-block-start: calc(100% + 0.2rem);
+  inset-inline: 0;
+  max-height: 20rem;
+  margin: 0;
+  padding: var(--espacio-1);
+  overflow: auto;
+  list-style: none;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-lg);
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__lista.is-hidden {
+  display: none;
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  color: var(--color-texto);
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__item:hover,
+.app-almacen-salidas-lista-buscable .app-lista-buscable__item.is-focus {
+  background-color: var(--color-fondo-secundario);
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__item.is-selected {
+  color: var(--color-primario);
+  background-color: var(--color-primario-suave);
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__titulo {
+  min-width: 0;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__codigo,
+.app-almacen-salidas-lista-buscable .app-lista-buscable__detalle {
+  min-width: 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__codigo {
+  font-family: var(--fuente-monoespaciada);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__vacio,
+.app-almacen-salidas-lista-buscable .app-lista-buscable__estado {
+  min-width: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__vacio {
+  text-align: center;
+}
+
+.app-almacen-salidas-lista-buscable.is-loading .app-lista-buscable__input,
+.app-almacen-salidas-lista-buscable[data-app-cargando="true"] .app-lista-buscable__input {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-fondo-secundario) 0%,
+    var(--color-primario-suave) 50%,
+    var(--color-fondo-secundario) 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  border-color: var(--color-primario-borde);
+}
+
+.app-almacen-salidas-lista-buscable.is-loading .app-lista-buscable__estado,
+.app-almacen-salidas-lista-buscable[data-app-cargando="true"] .app-lista-buscable__estado {
+  color: var(--color-info-texto);
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__estado.is-error {
+  color: var(--color-error-texto);
+}
+
+.app-almacen-salidas-lista-buscable.is-error .app-lista-buscable__input {
+  border-color: var(--color-error-borde);
+  background-color: var(--color-error-fondo);
+}
+
+.app-almacen-salidas-lista-buscable.is-disabled .app-lista-buscable__input,
+.app-almacen-salidas-lista-buscable.is-disabled .app-lista-buscable__toggle,
+.app-almacen-salidas-lista-buscable .app-lista-buscable__input:disabled,
+.app-almacen-salidas-lista-buscable .app-lista-buscable__toggle:disabled {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  cursor: not-allowed;
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__agregar {
+  margin-block-start: var(--espacio-2);
+  white-space: nowrap;
+}
+
+.app-almacen-salidas-lista-buscable .app-lista-buscable__agregar:disabled,
+.app-almacen-salidas-lista-buscable .app-lista-buscable__agregar[aria-disabled="true"] {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* El selector de insumo se distingue por su borde, sin crear insumos nuevos
+   desde el formulario: el botón autorizado queda fuera de la lista. */
+.app-almacen-salidas-lista-buscable[data-app-lista-tipo="insumo"] .app-lista-buscable__input {
+  border-inline-start-width: 3px;
+  border-inline-start-color: var(--color-primario);
+}
+
+/* El selector de lotes queda supeditado al insumo elegido. El borde de carga
+   sólo indica que se consulta el backend; no ordena ni sugiere lotes. */
+.app-almacen-salidas-lista-buscable[data-app-lista-tipo="lote"] .app-lista-buscable__input {
+  border-inline-start-width: 3px;
+  border-inline-start-color: var(--color-info);
+}
+
+.app-almacen-salidas-lista-buscable[data-app-lista-tipo="lote"] .app-lista-buscable__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.1rem var(--espacio-3);
+}
+
+.app-almacen-salidas-lista-buscable[data-app-lista-tipo="lote"] .app-lista-buscable__titulo {
+  grid-column: 1 / -1;
+}
+
+.app-almacen-salidas-lista-buscable[data-app-lista-tipo="lote"] .app-lista-buscable__codigo {
+  grid-column: 1;
+}
+
+.app-almacen-salidas-lista-buscable[data-app-lista-tipo="lote"] .app-lista-buscable__detalle {
+  grid-column: 1 / -1;
+}
+
+/* Selección manual obligatoria: el lote elegido se hace evidente, sin reglas
+   FEFO ni selección automática por vencimiento. */
+.app-almacen-salidas-lista-buscable[data-app-lista-tipo="lote"] .app-lista-buscable__item.is-selected {
+  color: var(--color-primario);
+  background-color: var(--color-primario-suave);
+  border-inline-start: 4px solid var(--color-primario);
+  box-shadow: var(--sombra-xs);
+}
+
+.app-almacen-salidas-lista-buscable[data-app-lista-tipo="lote"][data-app-lista-seleccionado]:not([data-app-lista-seleccionado=""]) .app-lista-buscable__input {
+  color: var(--color-primario);
+  background-color: var(--color-primario-suave);
+  border-color: var(--color-primario-borde);
+  box-shadow: var(--sombra-interna);
+}
+
+.app-almacen-salidas-lista-buscable[data-app-lista-tipo="lote"] .app-lista-buscable__item[data-app-estado="Stock insuficiente"] {
+  color: var(--color-error-texto);
+  background-color: var(--color-error-fondo);
+}
+
+/* Departamento → Servicio: el campo dependiente se reconoce por su borde y
+   permanece con aspecto no disponible hasta que el backend permita cargarlo. */
+.app-almacen-salidas-lista-buscable[data-app-control-dependencia] {
+  padding-block-end: var(--espacio-1);
+  border-block-end: 1px dashed var(--color-info-borde);
+}
+
+.app-almacen-salidas-lista-buscable[data-app-dependencia] .app-lista-buscable__input {
+  border-inline-start-width: 3px;
+  border-inline-start-color: var(--color-info);
+}
+
+.app-almacen-salidas-lista-buscable[data-app-dependencia][data-app-dependencia-listo="false"] .app-lista-buscable__input,
+.app-almacen-salidas-lista-buscable[data-app-dependencia][data-app-dependencia-listo="false"] .app-lista-buscable__toggle {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  cursor: not-allowed;
+}
+
+.app-almacen-salidas-principal .app-campo__control[data-app-dependencia] {
+  border-inline-start-width: 3px;
+  border-inline-start-color: var(--color-info);
+}
+
+/* ============================================================================
+   7. LOTE SELECCIONADO, CANTIDADES, EXISTENCIAS Y CÓDIGO DE BARRAS
+   ============================================================================ */
+
+.app-almacen-salidas-principal .app-formulario__fila--4 {
+  padding: var(--espacio-3);
+  background-color: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-salidas-principal .app-formulario__fila--4 .app-campo__control--solo-lectura {
+  min-height: var(--altura-control-compacto);
+  padding-block: var(--espacio-1);
+  background-color: var(--color-superficie);
+}
+
+.app-almacen-salidas-principal .app-campo__control[data-app-origen-codigo="backend"],
+.app-almacen-salidas-principal .app-campo__control--solo-lectura[id^="detalle-codigo-barras"] {
+  font-family: var(--fuente-monoespaciada);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--espaciado-letras-amplio);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-salidas-principal .app-campo__control[data-app-validar-saldo="true"] {
+  font-variant-numeric: tabular-nums;
+}
+
+.app-almacen-salidas-principal output.app-campo__control {
+  min-height: var(--altura-control);
+  padding: var(--espacio-2) var(--espacio-3);
+  font-size: var(--texto-lg);
+  font-weight: var(--peso-negrita);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-primario);
+  background-color: var(--color-primario-suave);
+  border-color: var(--color-primario-borde);
+}
+
+.app-almacen-salidas-principal output.app-campo__control[data-app-saldo-insuficiente="true"] {
+  color: var(--color-error-texto);
+  background-color: var(--color-error-fondo);
+  border-color: var(--color-error-borde);
+}
+
+.app-almacen-salidas-principal .app-campo__control[data-app-saldo-insuficiente="true"],
+.app-almacen-salidas-principal .app-campo__control[aria-invalid="true"] {
+  color: var(--color-error-texto);
+  background-color: var(--color-error-fondo);
+  border-color: var(--color-error-borde);
+  box-shadow: 0 0 0 1px var(--color-error-borde);
+}
+
+/* ============================================================================
+   8. FECHAS, FACTURAS, REQUISICIONES Y OBSERVACIONES
+   ============================================================================ */
+
+.app-almacen-salidas-principal .app-campo__control[type="date"] {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  cursor: text;
+}
+
+.app-almacen-salidas-principal .app-campo__control[data-app-fecha-retroactiva="true"] {
+  color: var(--color-texto);
+  background-color: var(--color-superficie);
+  border-inline-start-width: 3px;
+  border-inline-start-color: var(--color-info);
+}
+
+.app-almacen-salidas-principal .app-campo__control[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+
+.app-almacen-salidas-principal .app-campo__control[data-app-modificable-por-permiso="true"] {
+  background-color: var(--color-superficie);
+}
+
+.app-almacen-salidas-principal .app-campo__control[data-app-modificable-por-permiso="true"]:not(:disabled):not([readonly]) {
+  border-inline-start-width: 3px;
+  border-inline-start-color: var(--color-advertencia);
+}
+
+.app-almacen-salidas-principal .app-campo__control[data-app-modificable-por-permiso="true"]:disabled,
+.app-almacen-salidas-principal .app-campo__control[data-app-modificable-por-permiso="true"][readonly],
+.app-almacen-salidas-principal .app-campo__control[data-app-valor-confirmado="true"] {
+  color: var(--color-texto-secundario);
+  background-color: var(--color-fondo-secundario);
+  border-color: var(--color-deshabilitado-borde);
+  cursor: not-allowed;
+}
+
+.app-almacen-salidas-principal .app-campo__control--textarea {
+  min-height: calc(var(--altura-control) * 2.5);
+  resize: vertical;
+}
+
+/* ============================================================================
+   9. TABLA DE LOTES, HISTORIAL Y DISTRIBUCIÓN POR SERVICIOS
+   ============================================================================ */
+
+.app-almacen-salidas-tabla-marco {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.app-almacen-salidas-tabla-marco:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--desplazamiento-foco);
+}
+
+.app-almacen-salidas-tabla-marco::-webkit-scrollbar {
+  height: 0.55rem;
+}
+
+.app-almacen-salidas-tabla-marco::-webkit-scrollbar-track {
+  background-color: var(--color-fondo-secundario);
+}
+
+.app-almacen-salidas-tabla-marco::-webkit-scrollbar-thumb {
+  background-color: var(--color-borde);
+  border-radius: var(--radio-completo);
+}
+
+.app-almacen-salidas-tabla {
+  width: 100%;
+  min-width: 62rem;
+}
+
+.app-almacen-salidas-tabla[data-app-seleccion="manual"] {
+  min-width: 64rem;
+}
+
+.app-almacen-salidas-tabla[data-app-origen-movimiento="salida-f15-6c"] {
+  min-width: 92rem;
+}
+
+.app-almacen-salidas-tabla[data-app-duplicar-movimiento="false"] {
+  min-width: 48rem;
+}
+
+.app-almacen-salidas-tabla .app-tabla__celda--numero {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.app-almacen-salidas-tabla .app-tabla__estado-vacio,
+.app-almacen-salidas-tabla .app-tabla__celda--estado .app-tabla__estado-vacio {
+  min-width: 18rem;
+}
+
+.app-almacen-salidas-tabla .app-tabla__celda--codigo-barras,
+.app-almacen-salidas-tabla .app-tabla__celda[data-app-columna="codigo-barras"] {
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--espaciado-letras-amplio);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-salidas-tabla .app-tabla__celda[data-app-tipo="lote"] {
+  font-family: var(--fuente-monoespaciada);
+  font-weight: var(--peso-seminegrita);
+  white-space: nowrap;
+}
+
+.app-almacen-salidas-tabla .app-tabla__fila--seleccionada > .app-tabla__celda {
+  background-color: var(--color-primario-suave);
+}
+
+.app-almacen-salidas-tabla .app-tabla__fila--seleccionada > :first-child {
+  box-shadow: inset 4px 0 0 var(--color-primario);
+}
+
+.app-almacen-salidas-tabla .app-tabla__fila[data-app-estado-fila="Anulado"] > .app-tabla__celda {
+  color: var(--color-texto-tenue);
+  background-color: var(--color-deshabilitado-fondo);
+}
+
+.app-almacen-salidas-tabla .app-tabla__fila[data-app-estado-fila="Pendiente"] > :first-child {
+  box-shadow: inset 4px 0 0 var(--color-advertencia);
+}
+
+.app-almacen-salidas-tabla .app-tabla__fila[data-app-estado-fila="Fallido"] > :first-child {
+  box-shadow: inset 4px 0 0 var(--color-error);
+}
+
+.app-almacen-salidas-tabla-desplazamiento {
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-salidas-tabla-desplazamiento-icono {
+  margin-inline-end: var(--espacio-1);
+  font-size: var(--texto-sm);
+}
+
+.app-almacen-salidas-tabla-cargando .app-tabla__cuerpo {
+  position: relative;
+}
+
+.app-almacen-salidas-tabla-cargando .app-tabla__cuerpo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-fondo-secundario);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* ============================================================================
+   10. FILTROS DEL HISTORIAL
+   ============================================================================ */
+
+.app-almacen-salidas-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--espacio-3) var(--espacio-4);
+  align-items: start;
+  min-width: 0;
+  padding: var(--espacio-4);
+  background-color: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-salidas-filtro-busqueda {
+  grid-column: 1 / -1;
+}
+
+.app-almacen-salidas-filtro-fechas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--espacio-3);
+  align-items: start;
+  min-width: 0;
+  padding: var(--espacio-3);
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-sm);
+}
+
+.app-almacen-salidas-filtro-fechas .app-campo__ayuda {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-salidas-filtros .app-campo__ayuda {
+  display: block;
+  margin-block-start: var(--espacio-1);
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-salidas-filtros-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espacio-2);
+  grid-column: 1 / -1;
+}
+
+.app-almacen-salidas-filtros .app-campo__busqueda {
+  display: block;
+  position: relative;
+  min-width: 0;
+}
+
+.app-almacen-salidas-filtros .app-campo__busqueda-icono {
+  pointer-events: none;
+}
+
+/* ============================================================================
+   11. VISTA PREVIA, CONFIRMACIÓN Y ESTADOS INFORMADOS POR EL BACKEND
+   ============================================================================ */
+
+.app-almacen-salidas-detalle-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  min-width: 0;
+  padding: var(--espacio-4);
+  border-block-end: 1px solid var(--color-borde-suave);
+}
+
+.app-almacen-salidas-detalle-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-h4);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  letter-spacing: var(--espaciado-letras-titulos);
+}
+
+.app-almacen-salidas-detalle-subtitulo {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-salidas-detalle-cuerpo {
+  min-width: 0;
+  padding: var(--espacio-4);
+}
+
+.app-almacen-salidas-resumen-lista {
+  display: grid;
+  gap: var(--espacio-2);
+  min-width: 0;
+  margin: 0;
+}
+
+.app-almacen-salidas-resumen-item {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+  padding-block-end: var(--espacio-2);
+  border-block-end: 1px dashed var(--color-borde-suave);
+}
+
+.app-almacen-salidas-resumen-item:last-child {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+.app-almacen-salidas-resumen-item dt {
+  margin: 0;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio);
+}
+
+.app-almacen-salidas-resumen-item dd {
+  margin: 0;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-salidas-detalle #resumen-existencia-salida,
+.app-almacen-salidas-detalle #resumen-cantidad-salida,
+.app-almacen-salidas-detalle #existencia-resultante-salida {
+  font-size: var(--texto-base);
+  font-weight: var(--peso-negrita);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-primario);
+}
+
+.app-almacen-salidas-detalle #existencia-resultante-salida[data-app-resultado-saldo="negativo"] {
+  color: var(--color-error-texto);
+  background-color: var(--color-error-fondo);
+  border: 1px solid var(--color-error-borde);
+  border-radius: var(--radio-sm);
+  padding: var(--espacio-1) var(--espacio-2);
+}
+
+.app-almacen-salidas-detalle[data-app-procesando="true"] .app-almacen-salidas-detalle-cuerpo {
+  opacity: 0.75;
+}
+
+.app-almacen-salidas-modal-detalle .app-almacen-salidas-resumen-lista {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--espacio-3) var(--espacio-4);
+}
+
+.app-almacen-salidas-modal-estado {
+  min-height: 1.25rem;
+  margin: var(--espacio-3) 0 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-salidas-modal-estado[data-app-mensaje="error"] {
+  color: var(--color-error-texto);
+}
+
+.app-almacen-salidas-modal-estado[data-app-mensaje="confirmacion"] {
+  color: var(--color-exito-texto);
+}
+
+/* Indicadores de estado. Sólo se aplican cuando el backend informa uno de los
+   valores definidos para el procedimiento: no se crean estados nuevos. */
+.app-almacen-salidas-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  max-width: 100%;
+  padding: 0.2rem 0.55rem;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  color: var(--color-texto-secundario);
+  background-color: var(--color-fondo-secundario);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-completo);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-salidas-estado::before {
+  content: "•";
+  flex: 0 0 auto;
+  font-family: var(--fuente-base);
+  font-weight: var(--peso-negrita);
+  line-height: 1;
+}
+
+.app-almacen-salidas-detalle :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Disponible"],
+.app-almacen-salidas-tabla :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Disponible"] {
+  color: var(--color-exito-texto);
+  background-color: var(--color-exito-fondo);
+  border-color: var(--color-exito-borde);
+}
+
+.app-almacen-salidas-detalle :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Disponible"]::before,
+.app-almacen-salidas-tabla :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Disponible"]::before {
+  content: "●";
+}
+
+.app-almacen-salidas-detalle :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Stock insuficiente"],
+.app-almacen-salidas-tabla :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Stock insuficiente"] {
+  color: var(--color-error-texto);
+  background-color: var(--color-error-fondo);
+  border-color: var(--color-error-borde);
+}
+
+.app-almacen-salidas-detalle :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Stock insuficiente"]::before,
+.app-almacen-salidas-tabla :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Stock insuficiente"]::before {
+  content: "✕";
+}
+
+.app-almacen-salidas-detalle :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Confirmado"],
+.app-almacen-salidas-tabla :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Confirmado"] {
+  color: var(--color-exito-texto);
+  background-color: var(--color-exito-fondo);
+  border-color: var(--color-exito-borde);
+}
+
+.app-almacen-salidas-detalle :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Confirmado"]::before,
+.app-almacen-salidas-tabla :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Confirmado"]::before {
+  content: "●";
+}
+
+.app-almacen-salidas-detalle :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Pendiente"],
+.app-almacen-salidas-tabla :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Pendiente"] {
+  color: var(--color-advertencia-texto);
+  background-color: var(--color-advertencia-fondo);
+  border-color: var(--color-advertencia-borde);
+  border-style: dashed;
+}
+
+.app-almacen-salidas-detalle :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Pendiente"]::before,
+.app-almacen-salidas-tabla :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Pendiente"]::before {
+  content: "◷";
+}
+
+.app-almacen-salidas-detalle :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Anulado"],
+.app-almacen-salidas-tabla :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Anulado"] {
+  color: var(--color-texto-tenue);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  border-style: dotted;
+}
+
+.app-almacen-salidas-detalle :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Anulado"]::before,
+.app-almacen-salidas-tabla :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Anulado"]::before {
+  content: "○";
+}
+
+.app-almacen-salidas-detalle :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Fallido"],
+.app-almacen-salidas-tabla :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Fallido"] {
+  color: var(--color-error-texto);
+  background-color: var(--color-error-fondo);
+  border-color: var(--color-error-borde);
+  border-style: double;
+  border-width: 2px;
+}
+
+.app-almacen-salidas-detalle :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Fallido"]::before,
+.app-almacen-salidas-tabla :is(.app-badge, .app-almacen-salidas-estado, .app-tabla__celda--estado)[data-app-estado="Fallido"]::before {
+  content: "✕";
+}
+
+/* Procesamiento: el resultado sólo se presenta cuando el backend confirma. */
+.app-almacen-salidas-pagina .app-btn[data-app-procesando="true"],
+.app-almacen-salidas-pagina .app-btn--cargando,
+#modal-detalle-salida .app-btn[data-app-procesando="true"],
+#modal-detalle-salida .app-btn--cargando {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  box-shadow: none;
+  cursor: progress;
+  pointer-events: none;
+}
+
+/* ============================================================================
+   12. MODAL DE DETALLE Y MENSAJES DE OPERACIÓN
+   ============================================================================ */
+
+/* El modal conserva el identificador obligatorio del contrato HTML; las reglas
+   de contenido usan el prefijo de la pantalla. */
+#modal-detalle-salida .app-modal__dialogo {
+  max-width: 60rem;
+}
+
+#modal-detalle-salida .app-modal__cuerpo {
+  min-width: 0;
+}
+
+#modal-detalle-salida .app-modal__pie {
+  justify-content: flex-end;
+}
+
+#modal-detalle-salida .app-modal__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+#modal-detalle-salida .app-modal__cerrar {
+  flex: 0 0 auto;
+}
+
+/* Confirmación reutiliza .app-modal--confirmacion y se distingue con la clase
+   propia de esta pantalla cuando el backend solicita confirmar la operación. */
+.app-almacen-salidas-confirmacion .app-modal__dialogo {
+  max-width: 34rem;
+}
+
+.app-almacen-salidas-confirmacion .app-modal__cuerpo {
+  padding-block: var(--espacio-5);
+}
+
+.app-almacen-salidas-confirmacion .app-modal__pie {
+  justify-content: flex-end;
+  border-block-start: 1px solid var(--color-borde-suave);
+}
+
+.app-almacen-salidas-confirmacion .app-almacen-salidas-resumen-item:last-child {
+  padding-block-end: var(--espacio-2);
+  border-block-end: 1px dashed var(--color-borde-suave);
+}
+
+/* ============================================================================
+   13. ACCESIBILIDAD, CONTRASTE Y MOVIMIENTO REDUCIDO
+   ============================================================================ */
+
+.app-almacen-salidas-encabezado-acciones .app-btn:focus-visible,
+.app-almacen-salidas-seccion-acciones .app-btn:focus-visible,
+.app-almacen-salidas-filtros-acciones .app-btn:focus-visible,
+.app-almacen-salidas-principal .app-formulario__acciones .app-btn:focus-visible,
+#modal-detalle-salida .app-btn:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--desplazamiento-foco);
+}
+
+.app-almacen-salidas-encabezado-acciones .app-btn[aria-disabled="true"],
+.app-almacen-salidas-seccion-acciones .app-btn[aria-disabled="true"],
+.app-almacen-salidas-filtros-acciones .app-btn[aria-disabled="true"],
+.app-almacen-salidas-principal .app-formulario__acciones .app-btn[aria-disabled="true"],
+#modal-detalle-salida .app-btn[aria-disabled="true"] {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.app-almacen-salidas-principal .app-campo__control:disabled,
+.app-almacen-salidas-filtros .app-campo__control:disabled {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  cursor: not-allowed;
+}
+
+@media (prefers-contrast: more) {
+  .app-almacen-salidas-resumen,
+  .app-almacen-salidas-seccion,
+  .app-almacen-salidas-detalle,
+  .app-almacen-salidas-ambito,
+  .app-almacen-salidas-filtros,
+  .app-almacen-salidas-filtro-fechas,
+  .app-almacen-salidas-seccion-interna {
+    border-color: var(--color-borde-fuerte);
+  }
+
+  .app-almacen-salidas-estado {
+    border-width: 2px;
+  }
+
+  .app-almacen-salidas-lista-buscable .app-lista-buscable__input,
+  .app-almacen-salidas-lista-buscable .app-lista-buscable__toggle,
+  .app-almacen-salidas-principal .app-campo__control {
+    border-color: var(--color-borde-fuerte);
+  }
+
+  .app-almacen-salidas-principal .app-campo__control[data-app-saldo-insuficiente="true"],
+  .app-almacen-salidas-principal .app-campo__control[aria-invalid="true"] {
+    border-color: var(--color-error);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-almacen-salidas-pagina .app-btn,
+  .app-almacen-salidas-pagina .app-tabla__celda,
+  .app-almacen-salidas-lista-buscable .app-lista-buscable__input {
+    transition: none !important;
+  }
+}
+
+/* ============================================================================
+   14. AJUSTES ADAPTABLES
+   ============================================================================ */
+
+@media (min-width: 1200px) {
+  .app-almacen-salidas-disposicion {
+    grid-template-columns: minmax(0, 1fr) var(--ancho-panel);
+  }
+}
+
+@media (max-width: 960px) {
+  .app-almacen-salidas-encabezado {
+    padding: var(--espacio-4);
+  }
+
+  .app-almacen-salidas-encabezado-acciones {
+    justify-content: flex-start;
+  }
+
+  .app-almacen-salidas-filtros {
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .app-almacen-salidas-contenido {
+    gap: var(--espacio-4);
+  }
+
+  .app-almacen-salidas-identidad {
+    gap: var(--espacio-3);
+  }
+
+  .app-almacen-salidas-identidad-icono {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .app-almacen-salidas-estadisticas {
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  }
+
+  .app-almacen-salidas-seccion-cuerpo--sin-relleno {
+    margin-inline: calc(-1 * var(--espacio-4));
+    padding-inline: var(--espacio-4);
+  }
+
+  .app-almacen-salidas-principal .app-campo__con-accion > .app-lista-buscable,
+  .app-almacen-salidas-principal .app-campo__con-accion > .app-campo__control,
+  .app-almacen-salidas-principal .app-campo__accion,
+  .app-almacen-salidas-principal .app-campo__accion .app-btn {
+    flex: 1 1 100%;
+  }
+
+  .app-almacen-salidas-lista-buscable .app-lista-buscable__lista {
+    max-height: 16rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .app-almacen-salidas-encabezado-acciones,
+  .app-almacen-salidas-seccion-acciones,
+  .app-almacen-salidas-filtros-acciones,
+  .app-almacen-salidas-principal .app-formulario__acciones,
+  #modal-detalle-salida .app-modal__acciones {
+    width: 100%;
+  }
+
+  .app-almacen-salidas-encabezado-acciones .app-btn,
+  .app-almacen-salidas-seccion-acciones .app-btn,
+  .app-almacen-salidas-filtros-acciones .app-btn,
+  .app-almacen-salidas-principal .app-formulario__acciones .app-btn,
+  #modal-detalle-salida .app-modal__acciones .app-btn {
+    flex: 1 1 100%;
+  }
+
+  .app-almacen-salidas-estadisticas,
+  .app-almacen-salidas-filtros,
+  .app-almacen-salidas-filtro-fechas,
+  .app-almacen-salidas-modal-detalle .app-almacen-salidas-resumen-lista {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-almacen-salidas-tabla-marco {
+    border: 1px solid var(--color-borde-suave);
+  }
+
+  #modal-detalle-salida .app-modal__dialogo,
+  .app-almacen-salidas-confirmacion .app-modal__dialogo {
+    max-width: 100%;
+  }
+}

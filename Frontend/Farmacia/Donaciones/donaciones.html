@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Donaciones de Farmacia del Sistema Institucional de Inventario Hospitalario. Registro y consulta de medicamentos recibidos mediante donación, identificados como tales e incorporados al Inventario Mayor."
+    />
+    <title>Farmacia / Donaciones</title>
+    <link rel="stylesheet" href="../../Compartidos/CSS/base.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/componentes.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/formularios.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/tablas.css" />
+    <link rel="stylesheet" href="donaciones.css" />
+  </head>
+  <body>
+    <div class="app-farmacia-donaciones-pagina">
+      <div class="app-farmacia-donaciones-contenido">
+        <!-- Encabezado -->
+        <header class="app-farmacia-donaciones-encabezado" aria-label="Encabezado de donaciones de Farmacia">
+          <div class="app-farmacia-donaciones-encabezado-texto">
+            <p class="app-farmacia-donaciones-ruta" aria-label="Ruta del módulo">Farmacia / Donaciones</p>
+            <h1 class="app-farmacia-donaciones-titulo">Donaciones</h1>
+            <p class="app-farmacia-donaciones-descripcion">
+              Registro y consulta de medicamentos recibidos mediante donaciones. Cada donación permanece identificada como tal, se asocia a su lote y movimiento de entrada correspondiente y se incorpora a Inventario Mayor
+              únicamente después de la confirmación del backend. No se duplican entradas ni se contabiliza dos veces la misma cantidad. Para abastecer Inventario Detal debe utilizarse el proceso de transferencia Mayor → Detal.
+            </p>
+          </div>
+          <div class="app-farmacia-donaciones-encabezado-acciones" aria-label="Accesos relacionados y acciones">
+            <button type="button" id="btn-nueva-donacion" class="app-btn app-btn--primario">Nueva donación</button>
+            <a class="app-btn app-btn--secundario" href="../Inventario_Mayor/mayor.html" id="acceso-inventario-mayor-donaciones">Acceso a Inventario Mayor</a>
+            <a class="app-btn app-btn--secundario" href="../Recepciones/recepciones.html" id="acceso-recepciones-donaciones">Acceso a Recepciones</a>
+          </div>
+        </header>
+
+        <!-- Mensajes y validaciones visuales -->
+        <section class="app-farmacia-donaciones-mensajes" aria-label="Mensajes de donación">
+          <div id="mensaje-donacion" class="app-farmacia-donaciones-mensaje-contenedor" role="status" aria-live="polite" aria-atomic="true"></div>
+        </section>
+
+        <!-- Tarjetas de resumen -->
+        <section class="app-farmacia-donaciones-resumen" aria-labelledby="titulo-resumen-donaciones">
+          <h2 id="titulo-resumen-donaciones" class="app-farmacia-donaciones-seccion-titulo-sr">Resumen de donaciones</h2>
+          <div class="app-farmacia-donaciones-tarjetas" role="list">
+            <article class="app-tarjeta app-farmacia-donaciones-tarjeta" role="listitem" aria-labelledby="tarjeta-total-donaciones-titulo">
+              <div class="app-tarjeta__cuerpo">
+                <p id="tarjeta-total-donaciones-titulo" class="app-farmacia-donaciones-tarjeta-etiqueta">Total de donaciones registradas</p>
+                <p class="app-farmacia-donaciones-tarjeta-valor" id="donaciones-total-registros">—</p>
+                <p class="app-farmacia-donaciones-tarjeta-ayuda">Registros reales consultados en el sistema.</p>
+              </div>
+            </article>
+            <article class="app-tarjeta app-farmacia-donaciones-tarjeta" role="listitem" aria-labelledby="tarjeta-total-cantidad-titulo">
+              <div class="app-tarjeta__cuerpo">
+                <p id="tarjeta-total-cantidad-titulo" class="app-farmacia-donaciones-tarjeta-etiqueta">Medicamentos recibidos por donación</p>
+                <p class="app-farmacia-donaciones-tarjeta-valor" id="donaciones-total-cantidad">—</p>
+                <p class="app-farmacia-donaciones-tarjeta-ayuda">Cantidad efectivamente recibida y confirmada.</p>
+              </div>
+            </article>
+            <article class="app-tarjeta app-farmacia-donaciones-tarjeta" role="listitem" aria-labelledby="tarjeta-total-lotes-titulo">
+              <div class="app-tarjeta__cuerpo">
+                <p id="tarjeta-total-lotes-titulo" class="app-farmacia-donaciones-tarjeta-etiqueta">Lotes relacionados</p>
+                <p class="app-farmacia-donaciones-tarjeta-valor" id="donaciones-total-lotes">—</p>
+                <p class="app-farmacia-donaciones-tarjeta-ayuda">Cada lote mantiene su existencia individual.</p>
+              </div>
+            </article>
+            <article class="app-tarjeta app-farmacia-donaciones-tarjeta" role="listitem" aria-labelledby="tarjeta-periodo-titulo">
+              <div class="app-tarjeta__cuerpo">
+                <p id="tarjeta-periodo-titulo" class="app-farmacia-donaciones-tarjeta-etiqueta">Donaciones del período</p>
+                <p class="app-farmacia-donaciones-tarjeta-valor" id="donaciones-periodo">—</p>
+                <p class="app-farmacia-donaciones-tarjeta-ayuda">Según los filtros consultados.</p>
+              </div>
+            </article>
+            <article class="app-tarjeta app-farmacia-donaciones-tarjeta" role="listitem" aria-labelledby="tarjeta-confirmadas-titulo">
+              <div class="app-tarjeta__cuerpo">
+                <p id="tarjeta-confirmadas-titulo" class="app-farmacia-donaciones-tarjeta-etiqueta">Donaciones confirmadas</p>
+                <p class="app-farmacia-donaciones-tarjeta-valor" id="donaciones-confirmadas">—</p>
+                <p class="app-farmacia-donaciones-tarjeta-ayuda">Confirmadas por el backend.</p>
+              </div>
+            </article>
+            <article class="app-tarjeta app-farmacia-donaciones-tarjeta" role="listitem" aria-labelledby="tarjeta-pendientes-titulo">
+              <div class="app-tarjeta__cuerpo">
+                <p id="tarjeta-pendientes-titulo" class="app-farmacia-donaciones-tarjeta-etiqueta">Donaciones pendientes</p>
+                <p class="app-farmacia-donaciones-tarjeta-valor" id="donaciones-pendientes">—</p>
+                <p class="app-farmacia-donaciones-tarjeta-ayuda">Cuando el estado exista en el sistema.</p>
+              </div>
+            </article>
+          </div>
+          <p class="app-farmacia-donaciones-resumen-nota">Todos los valores proceden del backend y de los movimientos reales registrados. No se incluyen cantidades estáticas.</p>
+        </section>
+
+        <!-- Sumatoria separada de medicamentos y donaciones -->
+        <section class="app-farmacia-donaciones-seccion app-farmacia-donaciones-sumatoria" aria-labelledby="titulo-sumatoria-donaciones">
+          <div class="app-farmacia-donaciones-seccion-cabecera">
+            <div class="app-farmacia-donaciones-seccion-texto">
+              <h2 id="titulo-sumatoria-donaciones" class="app-farmacia-donaciones-seccion-titulo">Sumatoria de medicamentos y donaciones</h2>
+              <p class="app-farmacia-donaciones-seccion-descripcion">Se muestran por separado las recepciones de otras procedencias y las donaciones, de modo que una donación vinculada a un movimiento de entrada aparezca una sola vez en la suma consolidada.</p>
+            </div>
+          </div>
+          <div class="app-farmacia-donaciones-seccion-cuerpo">
+            <dl class="app-farmacia-donaciones-resumen-lista app-farmacia-donaciones-sumatoria-lista">
+              <div class="app-farmacia-donaciones-resumen-item">
+                <dt>Total de medicamentos recibidos por otras procedencias</dt>
+                <dd id="donaciones-otras-procedencias">—</dd>
+              </div>
+              <div class="app-farmacia-donaciones-resumen-item">
+                <dt>Total de medicamentos recibidos mediante donaciones</dt>
+                <dd id="donaciones-solo-donaciones">—</dd>
+              </div>
+              <div class="app-farmacia-donaciones-resumen-item app-farmacia-donaciones-resumen-item--destacado">
+                <dt>Sumatoria total de medicamentos más donaciones (sin duplicar)</dt>
+                <dd id="donaciones-sumatoria">—</dd>
+              </div>
+            </dl>
+            <p class="app-campo__ayuda">La donación puede estar relacionada con un movimiento de entrada; la cantidad se contabiliza una sola vez.</p>
+          </div>
+        </section>
+
+        <div class="app-farmacia-donaciones-disposicion">
+          <main class="app-farmacia-donaciones-principal">
+            <!-- Formulario de nueva donación -->
+            <section class="app-farmacia-donaciones-seccion" aria-labelledby="titulo-formulario-donacion">
+              <div class="app-farmacia-donaciones-seccion-cabecera">
+                <div class="app-farmacia-donaciones-seccion-texto">
+                  <h2 id="titulo-formulario-donacion" class="app-farmacia-donaciones-seccion-titulo">Nueva donación</h2>
+                  <p class="app-farmacia-donaciones-seccion-descripcion">
+                    Registre una donación ordinaria de Farmacia. El medicamento y el lote se consultan desde registros reales; la creación/validación del lote y la incorporación a Inventario Mayor se realizan en el backend.
+                  </p>
+                </div>
+              </div>
+              <div class="app-farmacia-donaciones-seccion-cuerpo">
+                <form id="form-donacion" class="app-formulario" novalidate autocomplete="off">
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Medicamento y lote</h3>
+                      <p class="app-formulario__seccion-descripcion">Seleccione manualmente el medicamento registrado y el lote relacionado, o proporcione los datos de un lote nuevo recibido mediante la donación.</p>
+                    </div>
+
+                    <!-- A. Medicamento -->
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div class="app-campo" id="grupo-medicamento-donacion">
+                        <label class="app-campo__etiqueta" for="campo-medicamento-donacion">Medicamento <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                        <div class="app-campo__con-accion">
+                          <div
+                            id="campo-medicamento-donacion"
+                            class="app-lista-buscable app-farmacia-donaciones-lista-buscable"
+                            data-app-lista-tipo="medicamento"
+                            data-requerido="true"
+                            aria-label="Medicamento para donación"
+                          ></div>
+                          <button
+                            type="button"
+                            id="btn-agregar-medicamento-donacion"
+                            class="app-btn app-btn--secundario app-campo__accion"
+                            hidden
+                            aria-hidden="true"
+                          >+ Agregar medicamento</button>
+                        </div>
+                        <p class="app-campo__ayuda">Busque por nombre o código. Solo se muestran medicamentos registrados. Si no existe, utilice el proceso autorizado de catálogos cuando tenga permiso.</p>
+                        <p class="app-campo__mensaje" id="error-medicamento-donacion" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+
+                    <!-- B. Lote -->
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div class="app-campo" id="grupo-lote-donacion">
+                        <span class="app-campo__etiqueta">Lote <span class="app-campo__obligatorio" aria-hidden="true">*</span></span>
+                        <p class="app-campo__ayuda">Seleccione un lote existente del medicamento o registre la identificación del lote nuevo recibido. No se permiten lotes de otro medicamento ni combinación de lotes.</p>
+
+                        <div class="app-farmacia-donaciones-lote-opciones" role="group" aria-label="Tipo de lote para la donación">
+                          <label class="app-opcion-seleccion">
+                            <input type="radio" name="tipo-lote-donacion" id="tipo-lote-existente-donacion" value="existente" checked />
+                            <span>Lote existente del medicamento</span>
+                          </label>
+                          <label class="app-opcion-seleccion">
+                            <input type="radio" name="tipo-lote-donacion" id="tipo-lote-nuevo-donacion" value="nuevo" />
+                            <span>Lote nuevo recibido por donación</span>
+                          </label>
+                        </div>
+
+                        <div id="contenedor-lote-existente-donacion" class="app-farmacia-donaciones-lote-bloque">
+                          <label class="app-campo__etiqueta" for="campo-lote-donacion">Seleccionar lote existente</label>
+                          <div
+                            id="campo-lote-donacion"
+                            class="app-lista-buscable app-farmacia-donaciones-lista-buscable"
+                            data-app-lista-tipo="lote"
+                            data-requerido="false"
+                            aria-label="Lote existente perteneciente al medicamento"
+                          ></div>
+                          <p class="app-campo__ayuda">Se muestran número de lote, vencimiento y existencia relacionada cuando esté disponible. La selección es manual.</p>
+                          <p class="app-campo__ayuda" id="existencia-relacionada-lote-donacion">Existencia relacionada del lote: <strong id="existencia-lote-donacion">—</strong></p>
+                        </div>
+
+                        <div id="contenedor-lote-nuevo-donacion" class="app-farmacia-donaciones-lote-bloque" hidden aria-hidden="true">
+                          <div class="app-formulario__fila app-formulario__fila--2">
+                            <div class="app-campo">
+                              <label class="app-campo__etiqueta" for="campo-numero-lote-donacion">Número de lote recibido</label>
+                              <input type="text" id="campo-numero-lote-donacion" name="numeroLote" class="app-campo__control" autocomplete="off" placeholder="Número de lote" />
+                            </div>
+                            <div class="app-campo">
+                              <label class="app-campo__etiqueta" for="campo-fecha-vencimiento-lote-donacion">Fecha de vencimiento</label>
+                              <input type="date" id="campo-fecha-vencimiento-lote-donacion" name="fechaVencimientoLote" class="app-campo__control" />
+                            </div>
+                          </div>
+                          <div class="app-formulario__fila app-formulario__fila--2">
+                            <div class="app-campo">
+                              <label class="app-campo__etiqueta" for="campo-fecha-entrada-lote-donacion">Fecha de entrada del lote <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                              <input type="date" id="campo-fecha-entrada-lote-donacion" name="fechaEntradaLote" class="app-campo__control" />
+                            </div>
+                            <div class="app-campo">
+                              <label class="app-campo__etiqueta" for="campo-identificacion-lote-donacion">Identificación adicional del lote <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                              <input type="text" id="campo-identificacion-lote-donacion" name="identificacionLote" class="app-campo__control" autocomplete="off" placeholder="Identificación disponible del lote" />
+                            </div>
+                          </div>
+                          <p class="app-campo__ayuda">El lote y su existencia individual serán validados y registrados por el backend según el procedimiento autorizado.</p>
+                        </div>
+
+                        <p class="app-campo__mensaje" id="error-lote-donacion" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Datos de la donación</h3>
+                      <p class="app-formulario__seccion-descripcion">Registre la cantidad efectivamente recibida, la fecha efectiva y la procedencia. La donación confirmada se reflejará en Inventario Mayor.</p>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <!-- C. Cantidad donada -->
+                      <div class="app-campo" id="grupo-cantidad-donacion">
+                        <label class="app-campo__etiqueta" for="campo-cantidad-donacion">Cantidad recibida por donación <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                        <input
+                          type="number"
+                          id="campo-cantidad-donacion"
+                          name="cantidadDonada"
+                          class="app-campo__control"
+                          min="1"
+                          step="1"
+                          inputmode="numeric"
+                          placeholder="Cantidad efectivamente recibida"
+                          aria-describedby="ayuda-cantidad-donacion"
+                        />
+                        <p class="app-campo__ayuda" id="ayuda-cantidad-donacion">Registre la cantidad efectivamente recibida, no la cantidad ofrecida o pendiente. La incorporación al inventario depende de la confirmación del backend.</p>
+                        <p class="app-campo__mensaje" id="error-cantidad-donacion" role="alert" aria-live="polite"></p>
+                      </div>
+
+                      <!-- D. Fecha de recepción -->
+                      <div class="app-campo" id="grupo-fecha-donacion">
+                        <label class="app-campo__etiqueta" for="campo-fecha-donacion">Fecha de recepción de la donación (fecha efectiva) <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                        <input
+                          type="date"
+                          id="campo-fecha-donacion"
+                          name="fechaEfectivaDonacion"
+                          class="app-campo__control"
+                          aria-describedby="ayuda-fecha-donacion"
+                        />
+                        <p class="app-campo__ayuda" id="ayuda-fecha-donacion">
+                          Puede seleccionar o introducir manualmente la fecha, incluyendo fechas anteriores. La fecha y hora reales de registro serán determinadas por el servidor, sin reemplazar la fecha efectiva indicada.
+                        </p>
+                        <p class="app-campo__mensaje" id="error-fecha-donacion" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <!-- E. Procedencia de la donación -->
+                      <div class="app-campo" id="grupo-procedencia-donacion">
+                        <label class="app-campo__etiqueta" for="campo-procedencia-donacion">Procedencia de la donación <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                        <select id="campo-procedencia-donacion" name="procedenciaDonacion" class="app-campo__control app-campo__control--select" aria-describedby="ayuda-procedencia-donacion">
+                          <option value="">Seleccione una procedencia</option>
+                        </select>
+                        <p class="app-campo__ayuda" id="ayuda-procedencia-donacion">Las opciones se consultan desde los catálogos definidos por el sistema. No se registran entidades donantes inventadas.</p>
+                        <p class="app-campo__mensaje" id="error-procedencia-donacion" role="alert" aria-live="polite"></p>
+                      </div>
+
+                      <div class="app-campo" id="grupo-entidad-donante-donacion">
+                        <label class="app-campo__etiqueta" for="campo-entidad-donante-donacion">Entidad o institución donante <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                        <input type="text" id="campo-entidad-donante-donacion" name="entidadDonante" class="app-campo__control" autocomplete="off" placeholder="Entidad o institución donante registrada" />
+                        <p class="app-campo__ayuda">Solo se registran datos reales identificados en el procedimiento de Farmacia.</p>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo">
+                        <label class="app-campo__etiqueta" for="campo-identificacion-origen-donacion">Identificación del origen <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                        <input type="text" id="campo-identificacion-origen-donacion" name="identificacionOrigen" class="app-campo__control" autocomplete="off" placeholder="Identificación disponible del origen" />
+                      </div>
+                      <div class="app-campo">
+                        <span class="app-campo__etiqueta">Destino del inventario</span>
+                        <div id="destino-donacion" class="app-campo__control app-campo__control--solo-lectura" aria-readonly="true">Inventario Mayor</div>
+                        <p class="app-campo__ayuda">La donación se identifica como tal en el inventario. No se incorpora directamente a Detal.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Información documental y observaciones</h3>
+                      <p class="app-formulario__seccion-descripcion">Use únicamente las referencias documentales reales que exija el proceso de Farmacia. No se inventan formatos ni números de documento.</p>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-documento-donacion">
+                        <label class="app-campo__etiqueta" for="campo-documento-donacion">Referencia documental <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                        <input type="text" id="campo-documento-donacion" name="referenciaDocumental" class="app-campo__control" autocomplete="off" placeholder="Referencia del documento" />
+                      </div>
+                      <div class="app-campo">
+                        <label class="app-campo__etiqueta" for="campo-numero-documento-donacion">Número de documento <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                        <input type="text" id="campo-numero-documento-donacion" name="numeroDocumento" class="app-campo__control" autocomplete="off" placeholder="Número de documento" />
+                      </div>
+                    </div>
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <p class="app-campo__mensaje" id="error-documento-donacion" role="alert" aria-live="polite"></p>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div class="app-campo" id="grupo-observaciones-donacion">
+                        <label class="app-campo__etiqueta" for="campo-observaciones-donacion">Observaciones <span class="app-campo__opcional">(opcional)</span></label>
+                        <textarea
+                          id="campo-observaciones-donacion"
+                          name="observaciones"
+                          class="app-campo__control app-campo__control--textarea"
+                          rows="3"
+                          placeholder="Registre observaciones relevantes de la donación"
+                        ></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__acciones" role="group" aria-label="Acciones del formulario de donación">
+                    <button type="button" id="btn-cancelar-donacion" class="app-btn app-btn--secundario">Cancelar</button>
+                    <button type="submit" id="btn-guardar-donacion" class="app-btn app-btn--primario">Guardar donación</button>
+                  </div>
+                  <p class="app-formulario__nota-pie">
+                    La donación no se anunciará como confirmada hasta recibir la respuesta del backend. No se crearán donantes, lotes ni documentos ficticios y no se duplicará la cantidad en el inventario consolidado.
+                  </p>
+                </form>
+              </div>
+            </section>
+          </main>
+
+          <aside class="app-farmacia-donaciones-lateral" aria-label="Detalle de la donación y del lote">
+            <section class="app-farmacia-donaciones-seccion" aria-labelledby="titulo-detalle-donacion">
+              <div class="app-farmacia-donaciones-seccion-cabecera">
+                <div class="app-farmacia-donaciones-seccion-texto">
+                  <h2 id="titulo-detalle-donacion" class="app-farmacia-donaciones-seccion-titulo">Detalle de la donación</h2>
+                  <p class="app-farmacia-donaciones-seccion-descripcion">Datos de la donación y del lote asociado. Cada lote conserva su identidad y existencia individual; no se combinan lotes diferentes.</p>
+                </div>
+              </div>
+              <div class="app-farmacia-donaciones-seccion-cuerpo">
+                <dl class="app-farmacia-donaciones-resumen-lista" aria-label="Datos de la donación">
+                  <div class="app-farmacia-donaciones-resumen-item"><dt>Código del medicamento</dt><dd id="detalle-donacion-codigo-medicamento">—</dd></div>
+                  <div class="app-farmacia-donaciones-resumen-item"><dt>Nombre del medicamento</dt><dd id="detalle-donacion-nombre-medicamento">—</dd></div>
+                  <div class="app-farmacia-donaciones-resumen-item"><dt>Número de lote</dt><dd id="detalle-donacion-numero-lote">—</dd></div>
+                  <div class="app-farmacia-donaciones-resumen-item"><dt>Cantidad recibida</dt><dd id="detalle-donacion-cantidad">—</dd></div>
+                  <div class="app-farmacia-donaciones-resumen-item"><dt>Fecha de vencimiento</dt><dd id="detalle-donacion-fecha-vencimiento">—</dd></div>
+                  <div class="app-farmacia-donaciones-resumen-item"><dt>Existencia relacionada del lote</dt><dd id="detalle-donacion-existencia-lote">—</dd></div>
+                  <div class="app-farmacia-donaciones-resumen-item"><dt>Entidad donante</dt><dd id="detalle-donacion-entidad">—</dd></div>
+                  <div class="app-farmacia-donaciones-resumen-item"><dt>Procedencia</dt><dd id="detalle-donacion-procedencia">—</dd></div>
+                  <div class="app-farmacia-donaciones-resumen-item"><dt>Documento relacionado</dt><dd id="detalle-donacion-documento">—</dd></div>
+                  <div class="app-farmacia-donaciones-resumen-item"><dt>Estado</dt><dd id="detalle-donacion-estado">—</dd></div>
+                </dl>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <!-- Historial de donaciones -->
+        <section class="app-farmacia-donaciones-seccion" aria-labelledby="titulo-historial-donaciones">
+          <div class="app-farmacia-donaciones-seccion-cabecera">
+            <div class="app-farmacia-donaciones-seccion-texto">
+              <h2 id="titulo-historial-donaciones" class="app-farmacia-donaciones-seccion-titulo">Historial de donaciones</h2>
+              <p class="app-farmacia-donaciones-seccion-descripcion">Consulte las donaciones registradas, su fecha efectiva, registro real, responsable y estado. El detalle permite ver la información completa sin editar registros históricos.</p>
+            </div>
+          </div>
+
+          <div class="app-farmacia-donaciones-seccion-cuerpo">
+            <form id="form-filtros-donaciones" class="app-formulario app-formulario--plano" novalidate>
+              <div class="app-farmacia-donaciones-filtros" role="group" aria-label="Búsqueda y filtros del historial de donaciones">
+                <div class="app-campo app-farmacia-donaciones-filtro-busqueda">
+                  <label class="app-campo__etiqueta" for="busqueda-donaciones">Buscar</label>
+                  <span class="app-campo__busqueda">
+                    <span class="app-campo__busqueda-icono" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </span>
+                    <input
+                      type="search"
+                      id="busqueda-donaciones"
+                      name="busqueda"
+                      class="app-campo__control"
+                      placeholder="Medicamento, código, lote o responsable"
+                      autocomplete="off"
+                    />
+                  </span>
+                  <p class="app-campo__ayuda">La búsqueda se realiza sobre donaciones consultadas en el sistema.</p>
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-medicamento-donaciones">Medicamento</label>
+                  <input type="text" id="filtro-medicamento-donaciones" name="medicamento" class="app-campo__control" placeholder="Nombre del medicamento" autocomplete="off" />
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-codigo-donaciones">Código</label>
+                  <input type="text" id="filtro-codigo-donaciones" name="codigo" class="app-campo__control" placeholder="Código del medicamento" autocomplete="off" />
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-lote-donaciones">Lote</label>
+                  <input type="text" id="filtro-lote-donaciones" name="lote" class="app-campo__control" placeholder="Número de lote" autocomplete="off" />
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-procedencia-donaciones">Procedencia</label>
+                  <select id="filtro-procedencia-donaciones" name="procedencia" class="app-campo__control app-campo__control--select">
+                    <option value="">Todas</option>
+                  </select>
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-entidad-donante-donaciones">Entidad donante</label>
+                  <input type="text" id="filtro-entidad-donante-donaciones" name="entidadDonante" class="app-campo__control" placeholder="Entidad o institución donante" autocomplete="off" />
+                </div>
+
+                <div id="filtro-fecha-donaciones" class="app-farmacia-donaciones-filtro-fechas" role="group" aria-label="Filtro por rango de fechas">
+                  <div class="app-campo">
+                    <label class="app-campo__etiqueta" for="filtro-fecha-inicial-donaciones">Fecha inicial</label>
+                    <input type="date" id="filtro-fecha-inicial-donaciones" name="fechaInicial" class="app-campo__control" />
+                  </div>
+                  <div class="app-campo">
+                    <label class="app-campo__etiqueta" for="filtro-fecha-final-donaciones">Fecha final</label>
+                    <input type="date" id="filtro-fecha-final-donaciones" name="fechaFinal" class="app-campo__control" />
+                  </div>
+                  <p class="app-campo__ayuda">Puede seleccionar períodos anteriores para consultar donaciones históricas.</p>
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-estado-donaciones">Estado</label>
+                  <select id="filtro-estado-donaciones" name="estado" class="app-campo__control app-campo__control--select">
+                    <option value="">Todos</option>
+                  </select>
+                </div>
+
+                <div class="app-farmacia-donaciones-filtros-acciones">
+                  <button type="submit" id="btn-buscar-donaciones" class="app-btn app-btn--primario">Buscar</button>
+                  <button type="reset" id="btn-limpiar-filtros-donaciones" class="app-btn app-btn--secundario">Limpiar filtros</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="app-farmacia-donaciones-seccion-cuerpo app-farmacia-donaciones-seccion-cuerpo--sin-relleno">
+            <div class="app-farmacia-donaciones-tabla-marco" tabindex="0" aria-label="Tabla de historial de donaciones con desplazamiento horizontal">
+              <table class="app-tabla app-tabla--amplia app-farmacia-donaciones-tabla" id="tabla-donaciones">
+                <caption class="app-tabla__titulo app-tabla__titulo--oculto">Historial de donaciones de Farmacia</caption>
+                <thead class="app-tabla__encabezado">
+                  <tr class="app-tabla__fila">
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Identificador</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha efectiva</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Medicamento</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Lote</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Procedencia</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Documento</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Usuario responsable</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Estado</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--acciones">Acción</th>
+                  </tr>
+                </thead>
+                <tbody class="app-tabla__cuerpo">
+                  <tr class="app-tabla__fila">
+                    <td colspan="10" class="app-tabla__celda app-tabla__celda--estado">
+                      <div class="app-tabla__estado-vacio">
+                        <p class="app-tabla__estado-vacio-titulo">No hay donaciones para mostrar</p>
+                        <p class="app-tabla__estado-vacio-texto">Use la búsqueda y los filtros para consultar las donaciones registradas en el sistema.</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="app-farmacia-donaciones-tabla-desplazamiento">
+              <span aria-hidden="true">↔</span> Desplácese horizontalmente para ver todas las columnas del historial.
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Modal de detalle de donación -->
+    <div id="modal-detalle-donacion" class="app-modal" hidden aria-hidden="true">
+      <div class="app-modal__dialogo" role="dialog" aria-modal="true" aria-labelledby="modal-detalle-donacion-titulo" aria-describedby="modal-detalle-donacion-descripcion">
+        <div class="app-modal__encabezado">
+          <div>
+            <h2 id="modal-detalle-donacion-titulo" class="app-modal__titulo">Detalle de donación</h2>
+            <p id="modal-detalle-donacion-descripcion" class="app-modal__descripcion">Información registrada de la donación seleccionada. Los datos corresponden a registros consultados en el sistema.</p>
+          </div>
+          <button type="button" class="app-modal__cerrar" id="modal-detalle-donacion-cerrar" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="app-modal__cuerpo">
+          <div id="modal-detalle-donacion-contenido" class="app-farmacia-donaciones-modal-detalle">
+            <dl class="app-farmacia-donaciones-resumen-lista" aria-label="Datos del detalle de donación">
+              <div class="app-farmacia-donaciones-resumen-item"><dt>Identificador</dt><dd id="modal-detalle-donacion-id">—</dd></div>
+              <div class="app-farmacia-donaciones-resumen-item"><dt>Medicamento</dt><dd id="modal-detalle-donacion-medicamento">—</dd></div>
+              <div class="app-farmacia-donaciones-resumen-item"><dt>Lote</dt><dd id="modal-detalle-donacion-lote">—</dd></div>
+              <div class="app-farmacia-donaciones-resumen-item"><dt>Cantidad recibida</dt><dd id="modal-detalle-donacion-cantidad">—</dd></div>
+              <div class="app-farmacia-donaciones-resumen-item"><dt>Fecha efectiva</dt><dd id="modal-detalle-donacion-fecha-efectiva">—</dd></div>
+              <div class="app-farmacia-donaciones-resumen-item"><dt>Fecha y hora real de registro</dt><dd id="modal-detalle-donacion-fecha-registro">—</dd></div>
+              <div class="app-farmacia-donaciones-resumen-item"><dt>Procedencia</dt><dd id="modal-detalle-donacion-procedencia">—</dd></div>
+              <div class="app-farmacia-donaciones-resumen-item"><dt>Entidad donante</dt><dd id="modal-detalle-donacion-entidad">—</dd></div>
+              <div class="app-farmacia-donaciones-resumen-item"><dt>Documento</dt><dd id="modal-detalle-donacion-documento">—</dd></div>
+              <div class="app-farmacia-donaciones-resumen-item"><dt>Responsable</dt><dd id="modal-detalle-donacion-responsable">—</dd></div>
+              <div class="app-farmacia-donaciones-resumen-item"><dt>Estado</dt><dd id="modal-detalle-donacion-estado">—</dd></div>
+              <div class="app-farmacia-donaciones-resumen-item"><dt>Observaciones</dt><dd id="modal-detalle-donacion-observaciones">—</dd></div>
+            </dl>
+          </div>
+          <p id="modal-detalle-donacion-estado-carga" class="app-farmacia-donaciones-modal-estado" role="status" aria-live="polite"></p>
+        </div>
+        <div class="app-modal__pie">
+          <div class="app-modal__acciones">
+            <button type="button" id="modal-detalle-donacion-aceptar" class="app-btn app-btn--primario">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="donaciones.js"></script>
+  </body>
+</html>

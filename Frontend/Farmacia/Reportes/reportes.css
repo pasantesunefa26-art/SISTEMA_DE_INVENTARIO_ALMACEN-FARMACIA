@@ -1,0 +1,1531 @@
+/**
+ * ============================================================================
+ * SISTEMA INSTITUCIONAL DE INVENTARIO HOSPITALARIO
+ * Archivo: Frontend/Farmacia/Reportes/reportes.css
+ * ----------------------------------------------------------------------------
+ * Estilos específicos del módulo de Reportes de Farmacia.
+ *
+ * Esta hoja NO redefine la identidad institucional ni la paleta general.
+ * Utiliza los tokens de ../../Compartidos/CSS/base.css y reutiliza los
+ * componentes de componentes.css, formularios.css y tablas.css.
+ *
+ * CONTENIDO
+ *   1. Alcance y estructura de la pantalla
+ *   2. Encabezado, descripción y accesos
+ *   3. Mensajes y estados de validación
+ *   4. Secciones generales
+ *   5. Tarjetas de tipos de reporte
+ *   6. Panel de filtros y selectores buscables
+ *   7. Exportación autorizada
+ *   8. Área de resultados, resumen y tablas
+ *   9. Comparación de inventarios
+ *  10. Cierre mensual
+ *  11. Vista previa
+ *  12. Ajustes adaptables (responsive)
+ *  13. Accesibilidad, foco, contraste y movimiento reducido
+ *
+ * NOMENCLATURA
+ *   Todas las clases propias de esta pantalla comienzan con el prefijo
+ *   app-farmacia-reportes-. No se usan selectores globales.
+ *
+ * NOTA DE DATOS
+ *   Los colores de categoría son ayudas visuales. No representan resultados
+ *   clínicos, no validan inventarios y no sustituyen la autorización del
+ *   backend. Ningún estilo genera ni calcula datos.
+ * ============================================================================
+ */
+
+/* ============================================================================
+   1. ALCANCE Y ESTRUCTURA DE LA PANTALLA
+   ============================================================================ */
+
+.app-farmacia-reportes-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  min-width: 0;
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+}
+
+.app-farmacia-reportes-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  width: 100%;
+  max-width: var(--ancho-contenedor);
+  min-width: 0;
+  margin-inline: auto;
+  padding: var(--espacio-pagina);
+}
+
+/* ============================================================================
+   2. ENCABEZADO, DESCRIPCIÓN Y ACCESOS
+   ============================================================================ */
+
+.app-farmacia-reportes-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+  min-width: 0;
+  padding: clamp(var(--espacio-4), 3vw, var(--espacio-6));
+  background:
+    linear-gradient(135deg, var(--color-primario-suave) 0%, transparent 58%),
+    var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-inline-start: 4px solid var(--color-primario);
+  border-radius: var(--radio-xl);
+  box-shadow: var(--sombra-sm);
+}
+
+.app-farmacia-reportes-encabezado-texto {
+  flex: 1 1 40rem;
+  min-width: 0;
+}
+
+.app-farmacia-reportes-ruta {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 var(--espacio-2);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-negrita);
+  line-height: 1.4;
+  color: var(--color-primario);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio);
+}
+
+.app-farmacia-reportes-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-3xl);
+  font-weight: var(--peso-negrita);
+  line-height: var(--interlineado-titulos);
+  letter-spacing: var(--espaciado-letras-titulos);
+  color: var(--color-texto);
+}
+
+.app-farmacia-reportes-descripcion {
+  max-width: var(--ancho-lectura);
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+}
+
+.app-farmacia-reportes-nota {
+  max-width: var(--ancho-lectura);
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+}
+
+.app-farmacia-reportes-encabezado-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--espacio-3);
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.app-farmacia-reportes-encabezado-acciones .app-btn {
+  min-height: var(--altura-control);
+  white-space: nowrap;
+}
+
+/* ============================================================================
+   3. MENSAJES Y ESTADOS DE VALIDACIÓN
+   ============================================================================ */
+
+.app-farmacia-reportes-mensajes {
+  min-width: 0;
+}
+
+.app-farmacia-reportes-mensaje-contenedor {
+  display: grid;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.app-farmacia-reportes-mensaje-contenedor:empty {
+  display: none;
+}
+
+.app-farmacia-reportes-mensaje-contenedor > .app-alerta {
+  margin: 0;
+}
+
+.app-farmacia-reportes-mensaje-contenedor[data-tipo="error"] > .app-alerta,
+.app-farmacia-reportes-mensaje-contenedor[data-estado="error"] > .app-alerta {
+  border-inline-start-color: var(--color-error);
+}
+
+.app-farmacia-reportes-mensaje-contenedor[data-tipo="advertencia"] > .app-alerta,
+.app-farmacia-reportes-mensaje-contenedor[data-estado="cargando"] > .app-alerta {
+  border-inline-start-color: var(--color-advertencia);
+}
+
+/* ============================================================================
+   4. SECCIONES GENERALES
+   ============================================================================ */
+
+.app-farmacia-reportes-seccion {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-xl);
+  box-shadow: var(--sombra-xs);
+}
+
+.app-farmacia-reportes-seccion[hidden] {
+  display: none;
+}
+
+.app-farmacia-reportes-seccion-cabecera {
+  padding: var(--espacio-5) var(--espacio-6);
+  background: var(--color-superficie-alterna);
+  border-block-end: 1px solid var(--color-borde-suave);
+}
+
+.app-farmacia-reportes-seccion-texto {
+  min-width: 0;
+}
+
+.app-farmacia-reportes-seccion-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-xl);
+  font-weight: var(--peso-negrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+}
+
+.app-farmacia-reportes-seccion-descripcion {
+  max-width: var(--ancho-lectura);
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+}
+
+.app-farmacia-reportes-seccion-cuerpo {
+  min-width: 0;
+  padding: var(--espacio-6);
+}
+
+/* ============================================================================
+   5. TARJETAS DE TIPOS DE REPORTE
+   ============================================================================ */
+
+.app-farmacia-reportes-tipos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--espacio-4);
+  align-items: stretch;
+  min-width: 0;
+}
+
+.app-farmacia-reportes-tipo.app-tarjeta {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-inline-start: 4px solid var(--color-primario);
+  border-radius: var(--radio-lg);
+  transition: border-color var(--transicion-rapida), box-shadow var(--transicion-rapida);
+}
+
+.app-farmacia-reportes-tipo.app-tarjeta::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-primario-suave), transparent);
+}
+
+.app-farmacia-reportes-tipo.app-tarjeta:hover {
+  border-color: var(--color-primario-borde);
+  box-shadow: var(--sombra-sm);
+}
+
+.app-farmacia-reportes-tipo .app-tarjeta__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--espacio-5);
+}
+
+.app-farmacia-reportes-tipo-codigo {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 1.75rem;
+  padding: var(--espacio-1) var(--espacio-2);
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-negrita);
+  line-height: 1.3;
+  color: var(--color-info-texto);
+  background: var(--color-info-fondo);
+  border: 1px solid var(--color-info-borde);
+  border-radius: var(--radio-completo);
+}
+
+.app-farmacia-reportes-tipo-titulo {
+  margin: 0;
+  font-size: var(--texto-base);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+}
+
+.app-farmacia-reportes-tipo-descripcion {
+  margin: 0;
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+}
+
+/* Categorías: acento visual para cada informe independiente. */
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="INVENTARIO_MAYOR"] {
+  border-inline-start-color: var(--color-primario);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="INVENTARIO_DETAL"] {
+  border-inline-start-color: var(--color-secundario);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="INVENTARIO_DETAL"] .app-farmacia-reportes-tipo-codigo {
+  color: var(--color-texto);
+  background: var(--color-fondo-secundario);
+  border-color: var(--color-borde);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="INVENTARIO_CONSOLIDADO"] {
+  border-inline-start-color: var(--color-info);
+  border-inline-start-style: dashed;
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="INVENTARIO_CONSOLIDADO"] .app-farmacia-reportes-tipo-codigo {
+  color: var(--color-info-texto);
+  background: var(--color-info-fondo);
+  border-color: var(--color-info-borde);
+  border-style: dashed;
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="RECEPCIONES"] {
+  border-inline-start-color: var(--color-exito);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="RECEPCIONES"] .app-farmacia-reportes-tipo-codigo {
+  color: var(--color-exito-texto);
+  background: var(--color-exito-fondo);
+  border-color: var(--color-exito-borde);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="DONACIONES"] {
+  border-inline-start-color: var(--color-advertencia);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="DONACIONES"] .app-farmacia-reportes-tipo-codigo {
+  color: var(--color-advertencia-texto);
+  background: var(--color-advertencia-fondo);
+  border-color: var(--color-advertencia-borde);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="TRANSFERENCIAS_MAYOR_DETAL"] {
+  border-inline-start-color: var(--color-info);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="TRANSFERENCIAS_MAYOR_DETAL"] .app-farmacia-reportes-tipo-codigo {
+  color: var(--color-info-texto);
+  background: var(--color-info-fondo);
+  border-color: var(--color-info-borde);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="MEDICAMENTOS_ENTREGADOS"] {
+  border-inline-start-color: var(--color-exito);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="MEDICAMENTOS_ENTREGADOS"] .app-farmacia-reportes-tipo-codigo {
+  color: var(--color-exito-texto);
+  background: var(--color-exito-fondo);
+  border-color: var(--color-exito-borde);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="MOVIMIENTOS_KARDEX"] {
+  border-inline-start-color: var(--color-primario);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="MOVIMIENTOS_KARDEX"] .app-farmacia-reportes-tipo-codigo {
+  color: var(--color-info-texto);
+  background: var(--color-info-fondo);
+  border-color: var(--color-info-borde);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="TRATAMIENTOS"] {
+  border-inline-start-color: var(--color-advertencia);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="TRATAMIENTOS"] .app-farmacia-reportes-tipo-codigo {
+  color: var(--color-advertencia-texto);
+  background: var(--color-advertencia-fondo);
+  border-color: var(--color-advertencia-borde);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="CONTROL_INSULINA"] {
+  border-inline-start-color: var(--color-advertencia);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="CONTROL_INSULINA"] .app-farmacia-reportes-tipo-codigo {
+  color: var(--color-advertencia-texto);
+  background: var(--color-advertencia-fondo);
+  border-color: var(--color-advertencia-borde);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="CIERRE_MENSUAL"] {
+  border-inline-start-color: var(--color-secundario);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-tipo="CIERRE_MENSUAL"] .app-farmacia-reportes-tipo-codigo {
+  color: var(--color-texto);
+  background: var(--color-fondo-secundario);
+  border-color: var(--color-borde);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-sensible="true"] .app-farmacia-reportes-tipo-codigo::after {
+  content: " · sensible";
+  font-family: var(--fuente-base);
+  font-size: var(--texto-xs);
+  color: var(--color-advertencia-texto);
+}
+
+.app-farmacia-reportes-tipo[data-app-reportes-requiere-backend] .app-farmacia-reportes-tipo-codigo {
+  border-style: dashed;
+}
+
+/* ============================================================================
+   6. PANEL DE FILTROS Y SELECTORES BUSCABLES
+   ============================================================================ */
+
+.app-farmacia-reportes-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--espacio-4);
+  align-items: start;
+  min-width: 0;
+}
+
+.app-farmacia-reportes-filtros .app-campo {
+  min-width: 0;
+}
+
+.app-farmacia-reportes-filtros .app-campo__control {
+  min-height: var(--altura-control);
+}
+
+.app-farmacia-reportes-filtros .app-campo__control--select {
+  cursor: pointer;
+}
+
+.app-farmacia-reportes-filtros .app-campo__control:hover:not(:disabled) {
+  border-color: var(--color-borde-fuerte);
+}
+
+.app-farmacia-reportes-filtros .app-campo__ayuda {
+  margin-block-start: var(--espacio-1);
+}
+
+.app-farmacia-reportes-filtros .app-campo[data-app-reportes-sensible="true"] {
+  border-inline-start: 3px solid var(--color-advertencia);
+  border-radius: var(--radio-sm);
+  padding-inline-start: var(--espacio-3);
+}
+
+.app-farmacia-reportes-filtros select option[data-app-reportes-requiere-backend] {
+  color: var(--color-texto-tenue);
+}
+
+.app-farmacia-reportes-filtros #selector-tipo-reporte {
+  font-weight: var(--peso-seminegrita);
+}
+
+.app-farmacia-reportes-filtros .app-campo__control:disabled {
+  cursor: not-allowed;
+  background: var(--color-deshabilitado-fondo);
+  color: var(--color-deshabilitado-texto);
+  border-color: var(--color-deshabilitado-borde);
+}
+
+.app-farmacia-reportes-filtro-medicamento,
+.app-farmacia-reportes-filtro-lote {
+  min-width: 0;
+}
+
+.app-farmacia-reportes-fechas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-3);
+  align-items: start;
+  min-width: 0;
+}
+
+.app-farmacia-reportes-fechas .app-campo {
+  min-width: 0;
+}
+
+.app-farmacia-reportes-fechas .app-campo__ayuda {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.app-farmacia-reportes-filtros-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin-block-start: var(--espacio-5);
+  padding-block-start: var(--espacio-5);
+  border-block-start: 1px solid var(--color-borde-suave);
+}
+
+.app-farmacia-reportes-filtros-acciones .app-btn {
+  min-height: var(--altura-control);
+}
+
+.app-farmacia-reportes-filtros-acciones .app-btn[hidden] {
+  display: none;
+}
+
+.app-farmacia-reportes-filtros-acciones .app-btn:disabled {
+  cursor: not-allowed;
+}
+
+/* Listas buscables: la base del componente se completa aquí, dentro del alcance
+   del módulo, porque el proveedor de datos es el backend de Farmacia. */
+.app-farmacia-reportes-lista-buscable {
+  min-width: 0;
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__wrapper {
+  position: relative;
+  min-width: 0;
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__fila {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-width: 0;
+  padding: var(--espacio-1);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  transition: border-color var(--transicion-rapida), box-shadow var(--transicion-rapida);
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__fila:focus-within {
+  border-color: var(--color-foco);
+  box-shadow: var(--sombra-foco);
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: calc(var(--altura-control) - var(--espacio-4));
+  padding-inline: var(--espacio-2);
+  font: inherit;
+  font-size: var(--texto-sm);
+  color: var(--color-texto);
+  background: transparent;
+  border: 0;
+  outline: 0;
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__input::placeholder {
+  color: var(--color-texto-tenue);
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__input:disabled {
+  cursor: not-allowed;
+  color: var(--color-deshabilitado-texto);
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__toggle,
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__agregar {
+  flex: 0 0 auto;
+  min-height: calc(var(--altura-control) - var(--espacio-4));
+  padding-inline: var(--espacio-2);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-primario);
+  background: var(--color-primario-suave);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__toggle:hover:not(:disabled),
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__agregar:hover:not(:disabled) {
+  color: var(--color-info-texto);
+  border-color: var(--color-primario);
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__toggle:disabled,
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__agregar:disabled {
+  cursor: not-allowed;
+  color: var(--color-deshabilitado-texto);
+  background: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__lista {
+  position: absolute;
+  z-index: var(--z-menu);
+  inset-block-start: calc(100% + var(--espacio-1));
+  inset-inline: 0;
+  max-height: 16rem;
+  overflow-y: auto;
+  padding: var(--espacio-1);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-md);
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__lista.is-hidden {
+  display: none;
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__item,
+.app-farmacia-reportes-lista-buscable [data-app-lista-item] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  width: 100%;
+  padding: var(--espacio-2) var(--espacio-3);
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-compacto);
+  text-align: start;
+  color: var(--color-texto);
+  background: var(--color-superficie);
+  border: 0;
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__item:hover,
+.app-farmacia-reportes-lista-buscable [data-app-lista-item]:hover,
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__item.is-focus,
+.app-farmacia-reportes-lista-buscable [data-app-lista-item].is-focus {
+  background: var(--color-primario-suave);
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__item.is-selected,
+.app-farmacia-reportes-lista-buscable [data-app-lista-item].is-selected {
+  background: var(--color-info-fondo);
+  color: var(--color-info-texto);
+  font-weight: var(--peso-seminegrita);
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__item.is-disabled,
+.app-farmacia-reportes-lista-buscable [data-app-lista-item].is-disabled {
+  cursor: not-allowed;
+  color: var(--color-deshabilitado-texto);
+  background: var(--color-deshabilitado-fondo);
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__titulo {
+  font-weight: var(--peso-seminegrita);
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__codigo,
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__detalle {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__codigo {
+  font-family: var(--fuente-monoespaciada);
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__vacio,
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__estado {
+  margin: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__vacio.is-error,
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__estado.is-error,
+.app-farmacia-reportes-lista-buscable.app-farmacia-reportes--error .app-lista-buscable__fila {
+  color: var(--color-error-texto);
+  border-color: var(--color-error-borde);
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__vacio.is-loading,
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__estado.is-loading,
+.app-farmacia-reportes-lista-buscable.app-farmacia-reportes--cargando .app-lista-buscable__estado::after {
+  color: var(--color-primario);
+}
+
+.app-farmacia-reportes-lista-buscable.app-farmacia-reportes--cargando .app-lista-buscable__estado::after {
+  content: "Cargando opciones…";
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+}
+
+.app-farmacia-reportes-lista-buscable.app-farmacia-reportes--vacio .app-lista-buscable__fila,
+.app-farmacia-reportes-lista-buscable.is-empty .app-lista-buscable__fila {
+  border-color: var(--color-borde-suave);
+}
+
+.app-farmacia-reportes-lista-buscable.app-farmacia-reportes--deshabilitado .app-lista-buscable__fila,
+.app-farmacia-reportes-lista-buscable.is-disabled .app-lista-buscable__fila {
+  background: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+}
+
+.app-farmacia-reportes-lista-buscable[data-requerido="true"] .app-lista-buscable__fila {
+  border-inline-start: 3px solid var(--color-primario);
+}
+
+.app-farmacia-reportes-lista-buscable[data-app-lista-tipo="lote"] .app-lista-buscable__lista {
+  min-width: min(100%, 18rem);
+}
+
+/* ============================================================================
+   7. EXPORTACIÓN AUTORIZADA
+   ============================================================================ */
+
+.app-farmacia-reportes-exportacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.app-farmacia-reportes-exportacion .app-btn[data-app-reportes-formato] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-height: var(--altura-control);
+}
+
+.app-farmacia-reportes-exportacion .app-btn[data-app-reportes-formato]::before {
+  content: attr(data-app-reportes-formato);
+  padding: var(--espacio-1) var(--espacio-2);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-negrita);
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio);
+  color: var(--color-info-texto);
+  background: var(--color-info-fondo);
+  border: 1px solid var(--color-info-borde);
+  border-radius: var(--radio-completo);
+}
+
+.app-farmacia-reportes-exportacion .app-btn[hidden] {
+  display: none;
+}
+
+.app-farmacia-reportes-exportacion .app-btn:disabled {
+  cursor: not-allowed;
+}
+
+.app-farmacia-reportes-exportacion .app-farmacia-reportes-nota {
+  flex: 1 1 24rem;
+  margin: 0;
+}
+
+/* ============================================================================
+   8. ÁREA DE RESULTADOS, RESUMEN Y TABLAS
+   ============================================================================ */
+
+.app-farmacia-reportes-resultados {
+  display: grid;
+  gap: var(--espacio-5);
+  min-width: 0;
+  border-inline-start: 3px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  padding-inline-start: var(--espacio-4);
+}
+
+.app-farmacia-reportes-resultados-cabecera {
+  min-width: 0;
+}
+
+.app-farmacia-reportes-resultados-metadata {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--espacio-3);
+  margin: 0;
+}
+
+.app-farmacia-reportes-resultados-item {
+  min-width: 0;
+  padding: var(--espacio-3);
+  background: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+}
+
+.app-farmacia-reportes-resultados-item--amplio {
+  grid-column: 1 / -1;
+}
+
+.app-farmacia-reportes-resultados-etiqueta {
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-compacto);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio);
+  color: var(--color-texto-tenue);
+}
+
+.app-farmacia-reportes-resultados-valor {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.app-farmacia-reportes-resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.app-farmacia-reportes-resumen .app-tarjeta {
+  min-width: 0;
+  background: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+}
+
+.app-farmacia-reportes-resumen .app-tarjeta__cuerpo {
+  min-width: 0;
+  padding: var(--espacio-4);
+}
+
+.app-farmacia-reportes-resumen .app-farmacia-reportes-nota {
+  margin: 0;
+}
+
+.app-farmacia-reportes-resumen-etiqueta {
+  display: block;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio);
+  color: var(--color-texto-tenue);
+}
+
+.app-farmacia-reportes-resumen-valor {
+  display: block;
+  margin-block-start: var(--espacio-1);
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-xl);
+  font-weight: var(--peso-negrita);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+}
+
+.app-farmacia-reportes-tabla-marco {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+}
+
+.app-farmacia-reportes-tabla {
+  width: 100%;
+  min-width: 54rem;
+  border-collapse: collapse;
+}
+
+.app-farmacia-reportes-tabla .app-tabla__celda {
+  padding: var(--espacio-3);
+  text-align: start;
+  vertical-align: top;
+  border-block-end: 1px solid var(--color-borde-suave);
+}
+
+.app-farmacia-reportes-tabla .app-tabla__celda--encabezado {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-contenido);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-negrita);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio);
+  color: var(--color-texto-secundario);
+  background: var(--color-fondo-secundario);
+}
+
+.app-farmacia-reportes-tabla .app-tabla__estado-vacio {
+  display: grid;
+  gap: var(--espacio-2);
+  padding: var(--espacio-8);
+  text-align: center;
+}
+
+.app-farmacia-reportes-tabla .app-tabla__estado-vacio-titulo {
+  margin: 0;
+  font-size: var(--texto-base);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto);
+}
+
+.app-farmacia-reportes-tabla .app-tabla__estado-vacio-texto {
+  max-width: var(--ancho-lectura);
+  margin: 0 auto;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+}
+
+.app-farmacia-reportes-tabla [data-app-reportes-tipo-celda="cantidad"],
+.app-farmacia-reportes-tabla [data-app-reportes-tipo-celda="saldo"],
+.app-farmacia-reportes-tabla .app-farmacia-reportes-celda-numero {
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+  color: var(--color-texto);
+}
+
+.app-farmacia-reportes-tabla .app-farmacia-reportes-celda-fecha {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--color-texto-secundario);
+}
+
+.app-farmacia-reportes-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  max-width: 100%;
+  padding: var(--espacio-1) var(--espacio-2);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  white-space: nowrap;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-completo);
+  background: var(--color-superficie-alterna);
+  color: var(--color-texto-secundario);
+}
+
+.app-farmacia-reportes-estado::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radio-completo);
+  background: currentColor;
+}
+
+.app-farmacia-reportes-estado--conforme {
+  color: var(--color-exito-texto);
+  background: var(--color-exito-fondo);
+  border-color: var(--color-exito-borde);
+}
+
+.app-farmacia-reportes-estado--pendiente {
+  color: var(--color-advertencia-texto);
+  background: var(--color-advertencia-fondo);
+  border-color: var(--color-advertencia-borde);
+}
+
+.app-farmacia-reportes-estado--anulado {
+  color: var(--color-error-texto);
+  background: var(--color-error-fondo);
+  border-color: var(--color-error-borde);
+}
+
+.app-farmacia-reportes-estado--informacion {
+  color: var(--color-info-texto);
+  background: var(--color-info-fondo);
+  border-color: var(--color-info-borde);
+}
+
+.app-farmacia-reportes-tabla-desplazamiento {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+.app-farmacia-reportes-tabla-desplazamiento > span {
+  font-size: var(--texto-base);
+  color: var(--color-primario);
+}
+
+.app-farmacia-reportes-totales {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--espacio-3);
+  min-width: 0;
+  padding: var(--espacio-4);
+  background: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+}
+
+.app-farmacia-reportes-totales .app-farmacia-reportes-nota {
+  margin: 0;
+}
+
+.app-farmacia-reportes-total {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-width: 8rem;
+  padding: var(--espacio-3);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+}
+
+.app-farmacia-reportes-total-etiqueta {
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio);
+  color: var(--color-texto-tenue);
+}
+
+.app-farmacia-reportes-total-valor {
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-lg);
+  font-weight: var(--peso-negrita);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-texto);
+}
+
+.app-farmacia-reportes-paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.app-farmacia-reportes-paginacion:empty {
+  display: none;
+}
+
+.app-farmacia-reportes-paginacion .app-btn {
+  min-height: var(--altura-control-compacto);
+}
+
+.app-farmacia-reportes-paginacion .app-btn:disabled {
+  cursor: not-allowed;
+}
+
+.app-farmacia-reportes-paginacion-info {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+/* Estados generales del área de resultados, informados por el backend. */
+.app-farmacia-reportes-resultados[data-app-reportes-estado="cargando"],
+.app-farmacia-reportes-resultados.app-farmacia-reportes-cargando {
+  position: relative;
+}
+
+.app-farmacia-reportes-resultados[data-app-reportes-estado="cargando"]::after,
+.app-farmacia-reportes-resultados.app-farmacia-reportes-cargando::after {
+  content: "Consultando reporte…";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-contenido);
+  display: grid;
+  place-items: center;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-primario);
+  background: var(--color-superficie);
+  border-radius: var(--radio-md);
+  pointer-events: none;
+}
+
+.app-farmacia-reportes-resultados[data-app-reportes-estado="error"],
+.app-farmacia-reportes-resultados.app-farmacia-reportes-error {
+  border-inline-start-color: var(--color-error);
+}
+
+.app-farmacia-reportes-resultados[data-app-reportes-estado="error"] .app-farmacia-reportes-nota,
+.app-farmacia-reportes-resultados.app-farmacia-reportes-error .app-farmacia-reportes-nota {
+  color: var(--color-error-texto);
+}
+
+.app-farmacia-reportes-resultados[data-app-reportes-estado="vacio"] .app-farmacia-reportes-tabla-marco {
+  border-style: dashed;
+}
+
+/* ============================================================================
+   9. COMPARACIÓN DE INVENTARIOS
+   ============================================================================ */
+
+.app-farmacia-reportes-inventario {
+  display: grid;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.app-farmacia-reportes-inventario-comparacion {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.app-farmacia-reportes-inventario-item,
+.app-farmacia-reportes-inventario--mayor,
+.app-farmacia-reportes-inventario--detal,
+.app-farmacia-reportes-inventario--consolidado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  min-width: 0;
+  padding: var(--espacio-4);
+  background: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-inline-start: 4px solid var(--color-primario);
+  border-radius: var(--radio-md);
+}
+
+.app-farmacia-reportes-inventario-item[data-app-reportes-inventario="MAYOR"],
+.app-farmacia-reportes-inventario-item[data-app-reportes-inventario="mayor"],
+.app-farmacia-reportes-inventario--mayor {
+  border-inline-start-color: var(--color-primario);
+}
+
+.app-farmacia-reportes-inventario-item[data-app-reportes-inventario="DETAL"],
+.app-farmacia-reportes-inventario-item[data-app-reportes-inventario="detal"],
+.app-farmacia-reportes-inventario--detal {
+  border-inline-start-color: var(--color-secundario);
+}
+
+.app-farmacia-reportes-inventario-item[data-app-reportes-inventario="CONSOLIDADA"],
+.app-farmacia-reportes-inventario-item[data-app-reportes-inventario="consolidada"],
+.app-farmacia-reportes-inventario-item[data-app-reportes-inventario="CONSOLIDADO"],
+.app-farmacia-reportes-inventario--consolidado {
+  border-inline-start-color: var(--color-info);
+  border-inline-start-style: double;
+  border-inline-start-width: 6px;
+  background: var(--color-info-fondo);
+}
+
+.app-farmacia-reportes-inventario-etiqueta {
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio);
+  color: var(--color-texto-tenue);
+}
+
+.app-farmacia-reportes-inventario-valor {
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-xl);
+  font-weight: var(--peso-negrita);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+}
+
+.app-farmacia-reportes-inventario-item[data-app-reportes-inventario="CONSOLIDADA"] .app-farmacia-reportes-inventario-valor,
+.app-farmacia-reportes-inventario-item[data-app-reportes-inventario="consolidada"] .app-farmacia-reportes-inventario-valor,
+.app-farmacia-reportes-inventario-item[data-app-reportes-inventario="CONSOLIDADO"] .app-farmacia-reportes-inventario-valor,
+.app-farmacia-reportes-inventario--consolidado .app-farmacia-reportes-inventario-valor {
+  color: var(--color-info-texto);
+}
+
+.app-farmacia-reportes-inventario-nota {
+  margin: 0;
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+}
+
+.app-farmacia-reportes-inventario-item[data-app-reportes-inventario="CONSOLIDADA"] .app-farmacia-reportes-inventario-nota::before,
+.app-farmacia-reportes-inventario-item[data-app-reportes-inventario="consolidada"] .app-farmacia-reportes-inventario-nota::before,
+.app-farmacia-reportes-inventario-item[data-app-reportes-inventario="CONSOLIDADO"] .app-farmacia-reportes-inventario-nota::before,
+.app-farmacia-reportes-inventario--consolidado .app-farmacia-reportes-inventario-nota::before {
+  content: "Total único. ";
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-info-texto);
+}
+
+/* ============================================================================
+   10. CIERRE MENSUAL
+   ============================================================================ */
+
+.app-farmacia-reportes-cierre {
+  display: grid;
+  gap: var(--espacio-4);
+  min-width: 0;
+}
+
+.app-farmacia-reportes-cierre-flujo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--espacio-5);
+  align-items: stretch;
+  min-width: 0;
+}
+
+.app-farmacia-reportes-cierre-item,
+.app-farmacia-reportes-cierre-siguiente {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  min-width: 0;
+  padding: var(--espacio-4);
+  background: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-inline-start: 4px solid var(--color-primario);
+  border-radius: var(--radio-md);
+}
+
+.app-farmacia-reportes-cierre-item:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: calc(0rem - var(--espacio-3));
+  transform: translateY(-50%);
+  font-size: var(--texto-lg);
+  font-weight: var(--peso-negrita);
+  color: var(--color-primario);
+}
+
+.app-farmacia-reportes-cierre-item--inicial {
+  border-inline-start-color: var(--color-info);
+}
+
+.app-farmacia-reportes-cierre-item--entradas {
+  border-inline-start-color: var(--color-exito);
+}
+
+.app-farmacia-reportes-cierre-item--salidas {
+  border-inline-start-color: var(--color-advertencia);
+}
+
+.app-farmacia-reportes-cierre-item--ajustes {
+  border-inline-start-color: var(--color-secundario);
+}
+
+.app-farmacia-reportes-cierre-item--final {
+  border-inline-start-color: var(--color-info);
+  background: var(--color-info-fondo);
+}
+
+.app-farmacia-reportes-cierre-item--final::before {
+  content: "Saldo continuo";
+  align-self: flex-start;
+  padding: var(--espacio-1) var(--espacio-2);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-info-texto);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-info-borde);
+  border-radius: var(--radio-completo);
+}
+
+.app-farmacia-reportes-cierre-siguiente {
+  border-inline-start: 3px solid var(--color-info);
+}
+
+.app-farmacia-reportes-cierre-siguiente::before {
+  content: "≡ ";
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-negrita);
+  color: var(--color-info-texto);
+}
+
+.app-farmacia-reportes-cierre-etiqueta {
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio);
+  color: var(--color-texto-tenue);
+}
+
+.app-farmacia-reportes-cierre-valor {
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-lg);
+  font-weight: var(--peso-negrita);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+}
+
+.app-farmacia-reportes-cierre-item--final .app-farmacia-reportes-cierre-valor,
+.app-farmacia-reportes-cierre-siguiente .app-farmacia-reportes-cierre-valor {
+  color: var(--color-info-texto);
+}
+
+.app-farmacia-reportes-cierre-estado {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--espacio-2);
+  padding: var(--espacio-1) var(--espacio-2);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-info-texto);
+  background: var(--color-info-fondo);
+  border: 1px solid var(--color-info-borde);
+  border-radius: var(--radio-completo);
+}
+
+.app-farmacia-reportes-cierre-estado[data-estado="pendiente"] {
+  color: var(--color-advertencia-texto);
+  background: var(--color-advertencia-fondo);
+  border-color: var(--color-advertencia-borde);
+}
+
+.app-farmacia-reportes-cierre-estado[data-estado="cerrado"] {
+  color: var(--color-exito-texto);
+  background: var(--color-exito-fondo);
+  border-color: var(--color-exito-borde);
+}
+
+/* ============================================================================
+   11. VISTA PREVIA
+   ============================================================================ */
+
+.app-farmacia-reportes-modal-estado {
+  margin: 0 0 var(--espacio-3);
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+}
+
+.app-farmacia-reportes-modal-estado:empty {
+  display: none;
+}
+
+.app-farmacia-reportes-modal-estado[data-estado="cargando"]::after {
+  content: "Cargando vista previa…";
+  color: var(--color-primario);
+  font-weight: var(--peso-seminegrita);
+}
+
+.app-farmacia-reportes-modal-estado[data-estado="error"] {
+  color: var(--color-error-texto);
+}
+
+.app-farmacia-reportes-vista-previa {
+  max-height: 60vh;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--espacio-4);
+  background: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+}
+
+.app-farmacia-reportes-vista-previa .app-farmacia-reportes-nota {
+  margin: 0;
+}
+
+.app-farmacia-reportes-vista-previa .app-farmacia-reportes-tabla {
+  min-width: 44rem;
+}
+
+/* ============================================================================
+   12. AJUSTES ADAPTABLES (RESPONSIVE)
+   ============================================================================ */
+
+@media (max-width: 75rem) {
+  .app-farmacia-reportes-tipos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-farmacia-reportes-filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 61.99rem) {
+  .app-farmacia-reportes-encabezado-acciones {
+    width: 100%;
+  }
+
+  .app-farmacia-reportes-seccion-cabecera,
+  .app-farmacia-reportes-seccion-cuerpo {
+    padding: var(--espacio-4);
+  }
+
+  .app-farmacia-reportes-resultados-metadata {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-farmacia-reportes-inventario-comparacion,
+  .app-farmacia-reportes-cierre-flujo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-farmacia-reportes-cierre-item:not(:last-child)::after {
+    content: "↓";
+    inset-block-start: auto;
+    inset-block-end: calc(0rem - var(--espacio-3));
+    inset-inline-end: 50%;
+    transform: translateX(50%);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .app-farmacia-reportes-contenido {
+    padding: var(--espacio-4);
+  }
+
+  .app-farmacia-reportes-encabezado {
+    border-inline-start-width: 3px;
+  }
+
+  .app-farmacia-reportes-encabezado-acciones .app-btn {
+    flex: 1 1 12rem;
+  }
+
+  .app-farmacia-reportes-tipos,
+  .app-farmacia-reportes-filtros,
+  .app-farmacia-reportes-fechas,
+  .app-farmacia-reportes-resumen,
+  .app-farmacia-reportes-resultados-metadata {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-farmacia-reportes-fechas .app-campo__ayuda {
+    grid-column: auto;
+  }
+
+  .app-farmacia-reportes-filtros-acciones .app-btn,
+  .app-farmacia-reportes-exportacion .app-btn[data-app-reportes-formato] {
+    flex: 1 1 12rem;
+  }
+
+  .app-farmacia-reportes-resultados {
+    padding-inline-start: var(--espacio-3);
+  }
+
+  .app-farmacia-reportes-tabla {
+    min-width: 48rem;
+  }
+
+  .app-farmacia-reportes-totales {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .app-farmacia-reportes-vista-previa {
+    max-height: none;
+  }
+}
+
+@media (max-width: 30rem) {
+  .app-farmacia-reportes-encabezado-acciones .app-btn,
+  .app-farmacia-reportes-filtros-acciones .app-btn,
+  .app-farmacia-reportes-exportacion .app-btn[data-app-reportes-formato] {
+    width: 100%;
+  }
+
+  .app-farmacia-reportes-tabla {
+    min-width: 42rem;
+  }
+
+  .app-farmacia-reportes-resultados-item--amplio {
+    grid-column: auto;
+  }
+}
+
+/* ============================================================================
+   13. ACCESIBILIDAD, FOCO, CONTRASTE Y MOVIMIENTO REDUCIDO
+   ============================================================================ */
+
+.app-farmacia-reportes-contenido a:focus-visible,
+.app-farmacia-reportes-contenido button:focus-visible,
+.app-farmacia-reportes-contenido input:focus-visible,
+.app-farmacia-reportes-contenido select:focus-visible,
+.app-farmacia-reportes-contenido textarea:focus-visible,
+.app-farmacia-reportes-contenido [tabindex]:focus-visible,
+.app-farmacia-reportes-vista-previa a:focus-visible,
+.app-farmacia-reportes-vista-previa button:focus-visible,
+.app-farmacia-reportes-vista-previa input:focus-visible,
+.app-farmacia-reportes-vista-previa select:focus-visible,
+.app-farmacia-reportes-vista-previa textarea:focus-visible,
+.app-farmacia-reportes-vista-previa [tabindex]:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--desplazamiento-foco);
+  box-shadow: var(--sombra-foco);
+}
+
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__input:focus-visible,
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__lista:focus-visible,
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__item:focus-visible,
+.app-farmacia-reportes-lista-buscable [data-app-lista-item]:focus-visible,
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__toggle:focus-visible,
+.app-farmacia-reportes-lista-buscable .app-lista-buscable__agregar:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--desplazamiento-foco);
+}
+
+.app-farmacia-reportes-tabla-marco:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--desplazamiento-foco);
+}
+
+.app-farmacia-reportes-tipo.app-tarjeta:hover {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-farmacia-reportes-tipo.app-tarjeta,
+  .app-farmacia-reportes-tabla-marco,
+  .app-farmacia-reportes-vista-previa,
+  .app-farmacia-reportes-exportacion .app-btn,
+  .app-farmacia-reportes-paginacion .app-btn,
+  .app-farmacia-reportes-filtros-acciones .app-btn,
+  .app-farmacia-reportes-lista-buscable .app-lista-buscable__fila,
+  .app-farmacia-reportes-lista-buscable .app-lista-buscable__item,
+  .app-farmacia-reportes-lista-buscable [data-app-lista-item] {
+    scroll-behavior: auto;
+    animation: none;
+    transition: none;
+  }
+}
