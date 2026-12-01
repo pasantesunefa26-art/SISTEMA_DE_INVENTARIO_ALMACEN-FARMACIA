@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Despachos de Almacén del Sistema Institucional de Inventario Hospitalario. Preparación y entrega de insumos relacionados con pedidos y salidas F-15-6C, sin duplicar descuentos de inventario."
+    />
+    <title>Almacén / Despachos</title>
+    <link rel="stylesheet" href="../../Compartidos/CSS/base.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/componentes.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/formularios.css" />
+    <link rel="stylesheet" href="../../Compartidos/CSS/tablas.css" />
+    <link rel="stylesheet" href="despachos.css" />
+  </head>
+  <body>
+    <div class="app-almacen-despachos-pagina">
+      <div class="app-almacen-despachos-contenido">
+        <!-- Encabezado -->
+        <header class="app-almacen-despachos-encabezado" aria-label="Encabezado del módulo de despachos de Almacén">
+          <div class="app-almacen-despachos-encabezado-texto">
+            <div class="app-almacen-despachos-identidad">
+              <span class="app-almacen-despachos-identidad-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="1" y="3" width="15" height="13"></rect>
+                  <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                  <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                  <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                </svg>
+              </span>
+              <div class="app-almacen-despachos-identidad-copia">
+                <p class="app-almacen-despachos-modulo">Almacén</p>
+                <h1 class="app-almacen-despachos-titulo">Despachos</h1>
+                <p class="app-almacen-despachos-descripcion">
+                  Gestión y consulta de la preparación y entrega de insumos médicos destinados a departamentos, servicios y demás destinatarios contemplados por el procedimiento institucional. El despacho se relaciona con pedidos y salidas F-15-6C, pero la salida F-15-6C es el movimiento responsable del descuento de inventario y se aplica una sola vez.
+                </p>
+                <p class="app-almacen-despachos-ruta" aria-label="Ruta del módulo">
+                  <span class="app-almacen-despachos-ruta-modulo">Almacén</span>
+                  <span class="app-almacen-despachos-ruta-separador">/</span>
+                  <span class="app-almacen-despachos-ruta-vista">Despachos</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="app-almacen-despachos-encabezado-acciones" role="group" aria-label="Acciones y accesos del módulo de despachos">
+            <button type="button" id="btn-nuevo-despacho" class="app-btn app-btn--primario" data-app-accion="nuevo-despacho">
+              Nuevo despacho
+            </button>
+            <a class="app-btn app-btn--secundario" id="acceso-pedidos-despachos" href="../Pedidos/pedidos.html">
+              Acceso a Pedidos
+            </a>
+            <a class="app-btn app-btn--secundario" id="acceso-salidas-f15-6c-despachos" href="../Salidas_F15_6C/salidas.html">
+              Acceso a Salidas F-15-6C
+            </a>
+            <a class="app-btn app-btn--secundario" id="acceso-inventario-general-despachos" href="../Inventario_General/inventario.html">
+              Acceso a Inventario General
+            </a>
+            <a
+              class="app-btn app-btn--secundario"
+              id="acceso-distribucion-servicios-despachos"
+              href="../Inventario_General/inventario.html#seccion-distribucion-servicios"
+            >
+              Acceso a Distribución por servicios
+            </a>
+          </div>
+        </header>
+
+        <div class="app-almacen-despachos-ambito" role="status" data-app-origen="backend">
+          <span class="app-almacen-despachos-ambito-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </span>
+          <p class="app-almacen-despachos-ambito-texto">
+            <strong class="app-almacen-despachos-ambito-etiqueta">Regla de inventario:</strong>
+            despacho y salida son operaciones relacionadas, pero no provocan dos descuentos de existencias. La salida F-15-6C descuenta inventario una sola vez y el despacho se relaciona con ese movimiento. No se implementa FEFO ni selección automática de lotes.
+          </p>
+        </div>
+
+        <p
+          class="app-almacen-despachos-seguridad"
+          data-app-acceso="ALMACEN,SUPERADMIN"
+          data-app-rechazar="FARMACIA"
+          data-app-contexto-backend="true"
+          data-app-autorizacion-servidor="true"
+        >
+          Acceso para usuarios autorizados de Almacén y SuperAdmin con contexto de Almacén confirmado por el backend. No se permite el acceso desde Farmacia. La autorización definitiva y la validación de permisos se realizan en el servidor en cada operación.
+        </p>
+
+        <!-- Mensajes -->
+        <section class="app-almacen-despachos-mensajes" aria-label="Mensajes del módulo de despachos">
+          <div id="mensaje-despacho" class="app-almacen-despachos-mensaje-contenedor" role="status" aria-live="polite" aria-atomic="true"></div>
+        </section>
+
+        <!-- Tarjetas de resumen -->
+        <section class="app-almacen-despachos-resumen" aria-labelledby="titulo-resumen-despachos">
+          <div class="app-almacen-despachos-resumen-cabecera">
+            <div class="app-almacen-despachos-resumen-texto">
+              <h2 id="titulo-resumen-despachos" class="app-almacen-despachos-resumen-titulo">Resumen de despachos</h2>
+              <p class="app-almacen-despachos-resumen-nota">Indicadores devueltos por el backend. Solo se muestran estados y cantidades existentes en el modelo real.</p>
+            </div>
+            <p class="app-almacen-despachos-resumen-actualizado" id="resumen-despachos-actualizado" aria-live="polite">Sin datos cargados</p>
+          </div>
+
+          <div class="app-almacen-despachos-estadisticas" role="list" aria-label="Tarjetas de resumen de despachos">
+            <article class="app-card app-card--estadistica app-almacen-despachos-tarjeta" role="listitem" data-app-indicador="total">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Total de despachos</p>
+                  <p class="app-card__valor" id="resumen-total-despachos" aria-live="polite">—</p>
+                  <p class="app-almacen-despachos-tarjeta-detalle">Registros reales del sistema</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-despachos-tarjeta" role="listitem" data-app-indicador="en-proceso" data-app-estado-condicionado="true">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Despachos en proceso</p>
+                  <p class="app-card__valor" id="resumen-despachos-en-proceso" aria-live="polite">—</p>
+                  <p class="app-almacen-despachos-tarjeta-detalle">Cuando el backend informe el estado</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-despachos-tarjeta" role="listitem" data-app-indicador="completados" data-app-estado-condicionado="true">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Despachos completados</p>
+                  <p class="app-card__valor" id="resumen-despachos-completados" aria-live="polite">—</p>
+                  <p class="app-almacen-despachos-tarjeta-detalle">Cuando el backend informe el estado</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-despachos-tarjeta" role="listitem" data-app-indicador="pendientes" data-app-estado-condicionado="true">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Despachos pendientes</p>
+                  <p class="app-card__valor" id="resumen-despachos-pendientes" aria-live="polite">—</p>
+                  <p class="app-almacen-despachos-tarjeta-detalle">Cuando el backend informe el estado</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"></path><circle cx="12" cy="12" r="10"></circle></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-despachos-tarjeta" role="listitem" data-app-indicador="periodo">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Despachos del período</p>
+                  <p class="app-card__valor" id="resumen-despachos-periodo" aria-live="polite">—</p>
+                  <p class="app-almacen-despachos-tarjeta-detalle">Según filtros consultados</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                </span>
+              </div>
+            </article>
+
+            <article class="app-card app-card--estadistica app-almacen-despachos-tarjeta" role="listitem" data-app-indicador="insumos-entregados">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Insumos entregados</p>
+                  <p class="app-card__valor" id="resumen-insumos-entregados-despachos" aria-live="polite">—</p>
+                  <p class="app-almacen-despachos-tarjeta-detalle">Cantidad confirmada por el backend</p>
+                </div>
+                <span class="app-card__icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+              </div>
+            </article>
+          </div>
+          <p class="app-almacen-despachos-resumen-nota-pie">
+            Los valores se consultan al backend. No se inventan estados, no se duplican salidas y no se descuenta inventario desde la interfaz.
+          </p>
+        </section>
+
+        <!-- Pedidos relacionados -->
+        <section class="app-almacen-despachos-seccion" aria-labelledby="titulo-pedidos-despacho">
+          <div class="app-almacen-despachos-seccion-cabecera">
+            <div class="app-almacen-despachos-seccion-texto">
+              <h2 id="titulo-pedidos-despacho" class="app-almacen-despachos-seccion-titulo">Pedidos relacionados</h2>
+              <p class="app-almacen-despachos-seccion-descripcion">
+                Consulte pedidos registrados que puedan relacionarse con un despacho. Al seleccionar un pedido, se cargan sus líneas, cantidades solicitadas, atención existente y destinatario desde el backend.
+              </p>
+            </div>
+            <div class="app-almacen-despachos-seccion-acciones">
+              <button type="button" id="btn-actualizar-pedidos-despacho" class="app-btn app-btn--sm app-btn--secundario" data-app-accion="actualizar-pedidos-despacho">
+                Actualizar pedidos
+              </button>
+            </div>
+          </div>
+          <div class="app-almacen-despachos-seccion-cuerpo app-almacen-despachos-seccion-cuerpo--sin-relleno">
+            <div class="app-almacen-despachos-tabla-marco" tabindex="0" aria-label="Tabla de pedidos relacionados con despachos">
+              <table class="app-tabla app-tabla--amplia app-almacen-despachos-tabla" id="tabla-pedidos-despacho" data-app-origen="backend">
+                <caption class="app-tabla__titulo app-tabla__titulo--oculto">Pedidos disponibles para relacionar con despachos</caption>
+                <thead class="app-tabla__encabezado">
+                  <tr class="app-tabla__fila">
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Identificador</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Departamento solicitante</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Servicio</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumos solicitados</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidades solicitadas</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidades despachadas</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Estado</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Acción</th>
+                  </tr>
+                </thead>
+                <tbody class="app-tabla__cuerpo">
+                  <tr class="app-tabla__fila">
+                    <td colspan="9" class="app-tabla__celda app-tabla__celda--estado">
+                      <div class="app-tabla__estado-vacio">
+                        <p class="app-tabla__estado-vacio-titulo">No hay pedidos para mostrar</p>
+                        <p class="app-tabla__estado-vacio-texto">Los pedidos relacionados se consultan al backend cuando el procedimiento lo permita.</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <div class="app-almacen-despachos-disposicion">
+          <main class="app-almacen-despachos-principal">
+            <!-- Formulario / panel de gestión del despacho -->
+            <section class="app-almacen-despachos-seccion" aria-labelledby="titulo-formulario-despacho">
+              <div class="app-almacen-despachos-seccion-cabecera">
+                <div class="app-almacen-despachos-seccion-texto">
+                  <h2 id="titulo-formulario-despacho" class="app-almacen-despachos-seccion-titulo">Gestión del despacho</h2>
+                  <p class="app-almacen-despachos-seccion-descripcion">
+                    Registre o gestione un despacho según el proceso real de Almacén. Si existe una salida F-15-6C confirmada relacionada, no se creará una salida adicional ni se descontará el inventario dos veces.
+                  </p>
+                </div>
+              </div>
+
+              <div class="app-almacen-despachos-seccion-cuerpo">
+                <form
+                  id="form-despacho"
+                  class="app-formulario"
+                  novalidate
+                  autocomplete="off"
+                  data-app-origen="backend"
+                  data-app-operacion="DESPACHO_ALMACEN"
+                  data-app-descuento-inventario="salida-f15-6c"
+                  data-app-duplicar-salida="false"
+                  data-app-fefo="false"
+                  data-app-seleccion-lote="manual"
+                >
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Pedido y destinatario</h3>
+                      <p class="app-formulario__seccion-descripcion">Relacione el despacho con un pedido cuando el procedimiento lo exija. Los destinatarios se consultan desde catálogos reales y habilitados.</p>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-pedido-despacho">
+                        <span class="app-campo__etiqueta">Pedido relacionado <span class="app-campo__opcional">(cuando corresponda)</span></span>
+                        <div
+                          id="campo-pedido-despacho"
+                          class="app-lista-buscable app-almacen-despachos-lista-buscable"
+                          data-app-lista-tipo="pedido"
+                          data-app-origen="backend"
+                          aria-label="Pedido relacionado con el despacho"
+                        ></div>
+                        <p class="app-campo__ayuda">Al seleccionar un pedido se consultan sus líneas, cantidades solicitadas y cantidades ya despachadas. El pedido original no se modifica directamente.</p>
+                        <p class="app-campo__mensaje" id="error-pedido-despacho" role="alert" aria-live="polite"></p>
+                      </div>
+
+                      <div class="app-campo" id="grupo-referencia-f15-6c-despacho">
+                        <label class="app-campo__etiqueta" for="campo-referencia-f15-6c">Referencia de salida F-15-6C <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                        <input
+                          type="text"
+                          id="campo-referencia-f15-6c"
+                          name="referenciaF156C"
+                          class="app-campo__control"
+                          autocomplete="off"
+                          placeholder="Identificador o documento F-15-6C"
+                          aria-describedby="ayuda-referencia-f15-6c-despacho"
+                        />
+                        <p class="app-campo__ayuda" id="ayuda-referencia-f15-6c-despacho">El despacho debe relacionarse con la salida F-15-6C correspondiente. Si ya existe una salida confirmada, no se crea otra.</p>
+                        <p class="app-campo__mensaje" id="error-referencia-f15-6c-despacho" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-departamento-despacho">
+                        <span class="app-campo__etiqueta">Departamento destinatario <span class="app-campo__obligatorio" aria-hidden="true">*</span></span>
+                        <div
+                          id="campo-departamento-despacho"
+                          class="app-lista-buscable app-almacen-despachos-lista-buscable"
+                          data-app-lista-tipo="departamento"
+                          data-app-origen="backend"
+                          data-app-solo-habilitados="true"
+                          data-app-control-dependencia="campo-servicio-despacho"
+                          aria-label="Departamento destinatario registrado"
+                        ></div>
+                        <p class="app-campo__ayuda">Catálogo real de MySQL consultado por el backend. Solo opciones registradas y habilitadas.</p>
+                        <p class="app-campo__mensaje" id="error-departamento-despacho" role="alert" aria-live="polite"></p>
+                      </div>
+
+                      <div class="app-campo" id="grupo-servicio-despacho">
+                        <span class="app-campo__etiqueta">Servicio destinatario <span class="app-campo__opcional">(cuando corresponda)</span></span>
+                        <div
+                          id="campo-servicio-despacho"
+                          class="app-lista-buscable app-almacen-despachos-lista-buscable"
+                          data-app-lista-tipo="servicio"
+                          data-app-origen="backend"
+                          data-app-solo-habilitados="true"
+                          data-app-dependencia="campo-departamento-despacho"
+                          aria-label="Servicio destinatario registrado"
+                        ></div>
+                        <p class="app-campo__ayuda">Cuando corresponda, seleccione primero el departamento. Las opciones dependen del catálogo real.</p>
+                        <p class="app-campo__mensaje" id="error-servicio-despacho" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Insumos, lotes y cantidades</h3>
+                      <p class="app-formulario__seccion-descripcion">Los insumos y lotes se consultan desde registros reales. El lote se selecciona manualmente y la cantidad no puede superar lo autorizado ni lo disponible.</p>
+                    </div>
+
+                    <div id="contenedor-insumos-despacho" class="app-almacen-despachos-lineas" data-app-lineas="true" data-app-origen="backend">
+                      <article class="app-almacen-despachos-linea" data-app-linea="1">
+                        <div class="app-almacen-despachos-linea-cabecera">
+                          <h4 class="app-almacen-despachos-linea-titulo">Línea 1</h4>
+                          <p class="app-almacen-despachos-linea-nota">Selección manual de insumo y lote.</p>
+                        </div>
+                        <div class="app-almacen-despachos-linea-cuerpo">
+                          <div class="app-campo" id="grupo-insumo-despacho">
+                            <span class="app-campo__etiqueta">Insumo <span class="app-campo__obligatorio" aria-hidden="true">*</span></span>
+                            <div
+                              id="campo-insumo-despacho"
+                              class="app-lista-buscable app-almacen-despachos-lista-buscable"
+                              data-app-lista-tipo="insumo"
+                              data-app-origen="backend"
+                              data-app-solo-existentes="true"
+                              aria-label="Insumo registrado para despacho"
+                            ></div>
+                            <p class="app-campo__ayuda">Busque por nombre, descripción o código. Solo insumos existentes.</p>
+                            <p class="app-campo__mensaje" id="error-insumo-despacho" role="alert" aria-live="polite"></p>
+                          </div>
+
+                          <div class="app-campo" id="grupo-lote-despacho">
+                            <span class="app-campo__etiqueta">Lote <span class="app-campo__obligatorio" aria-hidden="true">*</span></span>
+                            <div
+                              id="campo-lote-despacho"
+                              class="app-lista-buscable app-almacen-despachos-lista-buscable"
+                              data-app-lista-tipo="lote"
+                              data-app-origen="backend"
+                              data-app-seleccion-manual="true"
+                              data-app-fefo="false"
+                              data-app-filtro-insumo="campo-insumo-despacho"
+                              aria-label="Lote del insumo seleccionado"
+                            ></div>
+                            <p class="app-campo__ayuda">Solo lotes relacionados con el insumo seleccionado. La existencia disponible se consulta al backend. El escaneo del código de barras no confirma la entrega.</p>
+                            <p class="app-campo__mensaje" id="error-lote-despacho" role="alert" aria-live="polite"></p>
+                          </div>
+
+                          <div class="app-campo">
+                            <span class="app-campo__etiqueta">Existencia disponible del lote</span>
+                            <output id="existencia-disponible-despacho" class="app-campo__control app-campo__control--solo-lectura" aria-live="polite">—</output>
+                          </div>
+
+                          <div class="app-campo" id="grupo-cantidad-despacho">
+                            <label class="app-campo__etiqueta" for="campo-cantidad-despacho">Cantidad a despachar <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                            <input
+                              type="number"
+                              id="campo-cantidad-despacho"
+                              name="cantidadDespacho"
+                              class="app-campo__control"
+                              min="0"
+                              step="any"
+                              inputmode="decimal"
+                              placeholder="Cantidad a entregar"
+                              aria-describedby="ayuda-cantidad-despacho"
+                            />
+                            <p class="app-campo__ayuda" id="ayuda-cantidad-despacho">Debe ser numérica, positiva y no superar la cantidad autorizada ni la existencia disponible del lote.</p>
+                            <p class="app-campo__mensaje" id="error-cantidad-despacho" role="alert" aria-live="polite"></p>
+                          </div>
+                        </div>
+                      </article>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__seccion">
+                    <div class="app-formulario__seccion-encabezado">
+                      <h3 class="app-formulario__seccion-titulo">Fecha, documentos y responsables</h3>
+                      <p class="app-formulario__seccion-descripcion">La fecha efectiva puede ser anterior cuando el proceso lo admita. La fecha y hora real de registro la conserva el servidor.</p>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-fecha-despacho">
+                        <label class="app-campo__etiqueta" for="campo-fecha-despacho">Fecha efectiva del despacho <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                        <input
+                          type="date"
+                          id="campo-fecha-despacho"
+                          name="fechaEfectivaDespacho"
+                          class="app-campo__control"
+                          aria-describedby="ayuda-fecha-despacho"
+                          data-app-fecha-retroactiva="true"
+                          data-app-fecha-minima="false"
+                        />
+                        <p class="app-campo__ayuda" id="ayuda-fecha-despacho">Puede seleccionar o ingresar manualmente la fecha efectiva, incluidas fechas anteriores cuando las reglas del proceso lo admitan. La fecha real de registro proviene del servidor.</p>
+                        <p class="app-campo__mensaje" id="error-fecha-despacho" role="alert" aria-live="polite"></p>
+                      </div>
+
+                      <div class="app-campo" id="grupo-factura-despacho">
+                        <label class="app-campo__etiqueta" for="campo-factura-despacho">Factura / requisición interna <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                        <input
+                          type="text"
+                          id="campo-factura-despacho"
+                          name="facturaDespacho"
+                          class="app-campo__control"
+                          autocomplete="off"
+                          placeholder="Referencia documental real"
+                          aria-describedby="ayuda-factura-despacho"
+                        />
+                        <p class="app-campo__ayuda" id="ayuda-factura-despacho">Consulte o registre solo referencias documentales reales. Los cambios autorizados deben conservar trazabilidad en el backend.</p>
+                        <p class="app-campo__mensaje" id="error-factura-despacho" role="alert" aria-live="polite"></p>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--2">
+                      <div class="app-campo" id="grupo-responsable-entrega-despacho">
+                        <label class="app-campo__etiqueta" for="campo-responsable-entrega">Responsable de entrega <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                        <input
+                          type="text"
+                          id="campo-responsable-entrega"
+                          name="responsableEntrega"
+                          class="app-campo__control"
+                          autocomplete="off"
+                          placeholder="Responsable de entrega"
+                        />
+                        <p class="app-campo__ayuda">Solo cuando el procedimiento institucional lo requiera y el backend lo autorice.</p>
+                      </div>
+
+                      <div class="app-campo" id="grupo-responsable-recepcion-despacho">
+                        <label class="app-campo__etiqueta" for="campo-responsable-recepcion">Responsable de recepción <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                        <input
+                          type="text"
+                          id="campo-responsable-recepcion"
+                          name="responsableRecepcion"
+                          class="app-campo__control"
+                          autocomplete="off"
+                          placeholder="Responsable de recepción"
+                        />
+                        <p class="app-campo__ayuda">Solo cuando el procedimiento institucional lo requiera y el backend lo autorice.</p>
+                      </div>
+                    </div>
+
+                    <div class="app-formulario__fila app-formulario__fila--1">
+                      <div class="app-campo" id="grupo-observaciones-despacho">
+                        <label class="app-campo__etiqueta" for="campo-observaciones-despacho">Observaciones <span class="app-campo__opcional">(opcional)</span></label>
+                        <textarea
+                          id="campo-observaciones-despacho"
+                          name="observacionesDespacho"
+                          class="app-campo__control app-campo__control--textarea"
+                          rows="3"
+                          placeholder="Observaciones relevantes del despacho"
+                        ></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__acciones" role="group" aria-label="Acciones del formulario de despacho">
+                    <button type="button" id="btn-cancelar-despacho" class="app-btn app-btn--secundario" data-app-accion="cancelar-despacho">
+                      Cancelar
+                    </button>
+                    <button type="submit" id="btn-confirmar-despacho" class="app-btn app-btn--primario" data-app-accion="confirmar-despacho">
+                      Confirmar despacho
+                    </button>
+                  </div>
+                  <p class="app-formulario__nota-pie">
+                    El despacho no se presenta como confirmado hasta recibir la respuesta del backend. Si la operación genera o relaciona una salida F-15-6C, el descuento de inventario ocurre una sola vez y en transacción controlada por el servidor.
+                  </p>
+                </form>
+              </div>
+            </section>
+
+            <!-- Tabla de despachos -->
+            <section class="app-almacen-despachos-seccion" aria-labelledby="titulo-historial-despachos">
+              <div class="app-almacen-despachos-seccion-cabecera">
+                <div class="app-almacen-despachos-seccion-texto">
+                  <h2 id="titulo-historial-despachos" class="app-almacen-despachos-seccion-titulo">Historial de despachos</h2>
+                  <p class="app-almacen-despachos-seccion-descripcion">Consulte despachos registrados, su relación con pedidos y salidas F-15-6C, y su detalle de solo lectura cuando el registro esté confirmado.</p>
+                </div>
+                <div class="app-almacen-despachos-seccion-acciones">
+                  <button type="button" id="btn-actualizar-despachos" class="app-btn app-btn--sm app-btn--secundario" data-app-accion="actualizar-despachos">
+                    Actualizar historial
+                  </button>
+                </div>
+              </div>
+
+              <div class="app-almacen-despachos-seccion-cuerpo">
+                <form id="form-filtros-despachos" class="app-formulario app-formulario--plano" novalidate data-app-origen="backend">
+                  <div class="app-almacen-despachos-filtros" role="group" aria-label="Búsqueda y filtros del historial de despachos">
+                    <div class="app-campo app-almacen-despachos-filtro-busqueda">
+                      <label class="app-campo__etiqueta" for="busqueda-despachos">Buscar</label>
+                      <span class="app-campo__busqueda">
+                        <span class="app-campo__busqueda-icono" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        </span>
+                        <input
+                          type="search"
+                          id="busqueda-despachos"
+                          name="busqueda"
+                          class="app-campo__control"
+                          placeholder="Despacho, pedido, documento, insumo, lote o responsable"
+                          autocomplete="off"
+                        />
+                      </span>
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-pedido-despacho">Pedido</label>
+                      <input type="text" id="filtro-pedido-despacho" name="pedido" class="app-campo__control" placeholder="Identificador de pedido" autocomplete="off" />
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-servicio-despacho">Servicio</label>
+                      <input type="text" id="filtro-servicio-despacho" name="servicio" class="app-campo__control" placeholder="Servicio destinatario" autocomplete="off" />
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-departamento-despacho">Departamento</label>
+                      <select id="filtro-departamento-despacho" name="departamento" class="app-campo__control app-campo__control--select" data-app-origen="backend">
+                        <option value="">Todos los departamentos registrados</option>
+                      </select>
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-insumo-despacho">Insumo</label>
+                      <input type="text" id="filtro-insumo-despacho" name="insumo" class="app-campo__control" placeholder="Nombre o código del insumo" autocomplete="off" />
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-lote-despacho">Lote</label>
+                      <input type="text" id="filtro-lote-despacho" name="lote" class="app-campo__control" placeholder="Número de lote" autocomplete="off" />
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-responsable-despacho">Responsable</label>
+                      <input type="text" id="filtro-responsable-despacho" name="responsable" class="app-campo__control" placeholder="Responsable de entrega o registro" autocomplete="off" />
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-fecha-despacho">Fecha / rango</label>
+                      <div id="filtro-fecha-despacho" class="app-almacen-despachos-filtro-fechas" role="group" aria-label="Filtro por rango de fechas efectivas del despacho">
+                        <input type="date" id="filtro-fecha-inicial-despacho" name="fechaInicial" class="app-campo__control" aria-label="Fecha inicial del despacho" />
+                        <input type="date" id="filtro-fecha-final-despacho" name="fechaFinal" class="app-campo__control" aria-label="Fecha final del despacho" />
+                      </div>
+                      <p class="app-campo__ayuda">Puede consultar fechas anteriores. No se limita al día actual.</p>
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-estado-despacho">Estado</label>
+                      <select id="filtro-estado-despacho" name="estado" class="app-campo__control app-campo__control--select" data-app-origen="backend" data-app-solo-estados-definidos="true">
+                        <option value="">Todos los estados informados por el backend</option>
+                      </select>
+                    </div>
+
+                    <div class="app-almacen-despachos-filtros-acciones">
+                      <button type="submit" id="btn-buscar-despachos" class="app-btn app-btn--primario">Buscar</button>
+                      <button type="reset" id="btn-limpiar-filtros-despachos" class="app-btn app-btn--secundario">Limpiar filtros</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+              <div class="app-almacen-despachos-seccion-cuerpo app-almacen-despachos-seccion-cuerpo--sin-relleno">
+                <div class="app-almacen-despachos-tabla-marco" tabindex="0" aria-label="Tabla de historial de despachos con desplazamiento horizontal">
+                  <table class="app-tabla app-tabla--amplia app-almacen-despachos-tabla" id="tabla-despachos" data-app-origen="backend">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Historial de despachos de Almacén</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Identificador</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Pedido relacionado</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Documento F-15-6C</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Departamento</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Servicio</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha efectiva</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha y hora de registro</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad de insumos</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Responsable</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Estado</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Acción</th>
+                      </tr>
+                    </thead>
+                    <tbody class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="11" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">No hay despachos para mostrar</p>
+                            <p class="app-tabla__estado-vacio-texto">Use la búsqueda y los filtros para consultar los despachos registrados en el sistema.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="app-almacen-despachos-tabla-desplazamiento">
+                  <span class="app-almacen-despachos-tabla-desplazamiento-icono" aria-hidden="true">↔</span>
+                  Desplácese horizontalmente para ver todas las columnas del historial.
+                </p>
+                <div id="paginacion-despachos" class="app-almacen-despachos-filtros-acciones" data-app-paginacion="despachos" aria-label="Paginación del historial de despachos"></div>
+              </div>
+            </section>
+          </main>
+
+          <!-- Panel de detalle -->
+          <aside class="app-almacen-despachos-lateral" aria-label="Panel de detalle del despacho">
+            <section class="app-almacen-despachos-detalle" id="panel-detalle-despacho" aria-labelledby="titulo-panel-detalle-despacho" data-app-panel-detalle="true">
+              <div class="app-almacen-despachos-detalle-cabecera">
+                <div>
+                  <h2 id="titulo-panel-detalle-despacho" class="app-almacen-despachos-detalle-titulo">Detalle del despacho</h2>
+                  <p class="app-almacen-despachos-detalle-subtitulo">Información consultada del backend</p>
+                </div>
+                <span class="app-badge app-badge--neutro" id="panel-detalle-despacho-estado">—</span>
+              </div>
+              <div class="app-almacen-despachos-detalle-cuerpo">
+                <dl class="app-almacen-despachos-resumen-lista" aria-label="Resumen del despacho consultado">
+                  <div class="app-almacen-despachos-resumen-item">
+                    <dt>Identificador</dt>
+                    <dd id="panel-detalle-despacho-id">—</dd>
+                  </div>
+                  <div class="app-almacen-despachos-resumen-item">
+                    <dt>Pedido relacionado</dt>
+                    <dd id="panel-detalle-despacho-pedido">—</dd>
+                  </div>
+                  <div class="app-almacen-despachos-resumen-item">
+                    <dt>Documento F-15-6C</dt>
+                    <dd id="panel-detalle-despacho-f15-6c">—</dd>
+                  </div>
+                  <div class="app-almacen-despachos-resumen-item">
+                    <dt>Destinatario</dt>
+                    <dd id="panel-detalle-despacho-destinatario">—</dd>
+                  </div>
+                  <div class="app-almacen-despachos-resumen-item">
+                    <dt>Fecha efectiva</dt>
+                    <dd id="panel-detalle-despacho-fecha-efectiva">—</dd>
+                  </div>
+                  <div class="app-almacen-despachos-resumen-item">
+                    <dt>Fecha real de registro</dt>
+                    <dd id="panel-detalle-despacho-fecha-registro">—</dd>
+                  </div>
+                  <div class="app-almacen-despachos-resumen-item">
+                    <dt>Responsable</dt>
+                    <dd id="panel-detalle-despacho-responsable">—</dd>
+                  </div>
+                </dl>
+                <p class="app-almacen-despachos-nota">
+                  Los registros confirmados se muestran en modo de solo lectura. Use la acción «Consultar» del historial para ver el detalle completo.
+                </p>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de detalle del despacho -->
+    <div id="modal-detalle-despacho" class="app-modal" hidden aria-hidden="true">
+      <div class="app-modal__dialogo" role="dialog" aria-modal="true" aria-labelledby="modal-detalle-despacho-titulo" aria-describedby="modal-detalle-despacho-descripcion">
+        <div class="app-modal__encabezado">
+          <div>
+            <h2 id="modal-detalle-despacho-titulo" class="app-modal__titulo">Detalle del despacho</h2>
+            <p id="modal-detalle-despacho-descripcion" class="app-modal__descripcion">Información registrada del despacho consultado. Los datos provienen del backend y los registros confirmados son de solo lectura.</p>
+          </div>
+          <button type="button" class="app-modal__cerrar" id="modal-detalle-despacho-cerrar" aria-label="Cerrar detalle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="app-modal__cuerpo">
+          <dl class="app-almacen-despachos-resumen-lista" aria-label="Datos del despacho">
+            <div class="app-almacen-despachos-resumen-item">
+              <dt>Identificador</dt>
+              <dd id="modal-detalle-despacho-id">—</dd>
+            </div>
+            <div class="app-almacen-despachos-resumen-item">
+              <dt>Pedido relacionado</dt>
+              <dd id="modal-detalle-despacho-pedido">—</dd>
+            </div>
+            <div class="app-almacen-despachos-resumen-item">
+              <dt>Destinatario</dt>
+              <dd id="modal-detalle-despacho-destinatario">—</dd>
+            </div>
+            <div class="app-almacen-despachos-resumen-item">
+              <dt>Documento F-15-6C</dt>
+              <dd id="modal-detalle-despacho-f15-6c">—</dd>
+            </div>
+            <div class="app-almacen-despachos-resumen-item">
+              <dt>Factura / requisición interna</dt>
+              <dd id="modal-detalle-despacho-factura">—</dd>
+            </div>
+            <div class="app-almacen-despachos-resumen-item">
+              <dt>Fecha efectiva</dt>
+              <dd id="modal-detalle-despacho-fecha-efectiva">—</dd>
+            </div>
+            <div class="app-almacen-despachos-resumen-item">
+              <dt>Fecha y hora real de registro</dt>
+              <dd id="modal-detalle-despacho-fecha-registro">—</dd>
+            </div>
+            <div class="app-almacen-despachos-resumen-item">
+              <dt>Responsable de entrega</dt>
+              <dd id="modal-detalle-despacho-responsable-entrega">—</dd>
+            </div>
+            <div class="app-almacen-despachos-resumen-item">
+              <dt>Responsable de recepción</dt>
+              <dd id="modal-detalle-despacho-responsable-recepcion">—</dd>
+            </div>
+            <div class="app-almacen-despachos-resumen-item">
+              <dt>Responsable</dt>
+              <dd id="modal-detalle-despacho-responsable">—</dd>
+            </div>
+            <div class="app-almacen-despachos-resumen-item">
+              <dt>Estado</dt>
+              <dd id="modal-detalle-despacho-estado">—</dd>
+            </div>
+            <div class="app-almacen-despachos-resumen-item">
+              <dt>Observaciones</dt>
+              <dd id="modal-detalle-despacho-observaciones">—</dd>
+            </div>
+          </dl>
+
+          <h3 class="app-almacen-despachos-modal-subtitulo">Insumos y lotes del despacho</h3>
+          <div class="app-almacen-despachos-tabla-marco" tabindex="0" aria-label="Líneas de insumos y lotes del despacho">
+            <table class="app-tabla app-tabla--amplia app-almacen-despachos-tabla" id="modal-detalle-despacho-tabla-lineas" data-app-origen="backend">
+              <caption class="app-tabla__titulo app-tabla__titulo--oculto">Líneas de insumos, lotes y cantidades del despacho</caption>
+              <thead class="app-tabla__encabezado">
+                <tr class="app-tabla__fila">
+                  <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                  <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Código</th>
+                  <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Lote</th>
+                  <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad</th>
+                  <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Observaciones</th>
+                </tr>
+              </thead>
+              <tbody class="app-tabla__cuerpo">
+                <tr class="app-tabla__fila">
+                  <td colspan="5" class="app-tabla__celda app-tabla__celda--estado">
+                    <div class="app-tabla__estado-vacio">
+                      <p class="app-tabla__estado-vacio-titulo">Sin líneas cargadas</p>
+                      <p class="app-tabla__estado-vacio-texto">Las líneas se consultan al abrir el detalle del despacho.</p>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p id="modal-detalle-despacho-estado-carga" class="app-almacen-despachos-modal-estado" role="status" aria-live="polite"></p>
+        </div>
+        <div class="app-modal__pie">
+          <div class="app-modal__acciones">
+            <button type="button" id="modal-detalle-despacho-aceptar" class="app-btn app-btn--primario">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="despachos.js"></script>
+  </body>
+</html>

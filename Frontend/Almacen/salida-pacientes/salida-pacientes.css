@@ -1,0 +1,616 @@
+/**
+ * ============================================================================
+ * SISTEMA INSTITUCIONAL DE INVENTARIO HOSPITALARIO
+ * Archivo: Frontend/Almacen/salida-pacientes/salida-pacientes.css
+ * ----------------------------------------------------------------------------
+ * Estilos específicos del módulo Salida a pacientes de Almacén.
+ *
+ * Esta hoja NO redefine variables ni componentes compartidos. Trabaja sobre
+ * los tokens de ../../compartidos/css/base.css y reutiliza componentes.css,
+ * formularios.css y tablas.css. Solo ajusta la presentación del módulo:
+ * encabezado, ámbito, mensajes, formulario, listas buscables, filtros,
+ * historial, detalle, paginación y estados.
+ *
+ * La salida a paciente se registra y consulta mediante el backend. Ningún
+ * estilo aquí implica lógica de inventario, confirmación automática o
+ * captura de datos no respaldados por el procedimiento institucional.
+ *
+ * Prefijo: app-almacen-salida-pacientes-
+ * ============================================================================
+ */
+
+/* 1. Estructura y alcance */
+.app-almacen-salida-pacientes-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  min-width: 0;
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+}
+
+.app-almacen-salida-pacientes-pagina [hidden] { display: none !important; }
+
+.app-almacen-salida-pacientes-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  width: 100%;
+  max-width: var(--ancho-contenedor);
+  min-width: 0;
+  margin-inline: auto;
+  padding: var(--espacio-pagina);
+}
+
+.app-almacen-salida-pacientes-principal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  min-width: 0;
+}
+
+/* 2. Encabezado */
+.app-almacen-salida-pacientes-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+  min-width: 0;
+  padding: clamp(var(--espacio-4), 3vw, var(--espacio-6));
+  background:
+    linear-gradient(135deg, var(--color-primario-suave) 0%, transparent 58%),
+    var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-xl);
+  box-shadow: var(--sombra-sm);
+}
+
+.app-almacen-salida-pacientes-encabezado-texto { flex: 1 1 32rem; min-width: 0; }
+
+.app-almacen-salida-pacientes-modulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: 0 0 var(--espacio-1);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-negrita);
+  line-height: 1.4;
+  color: var(--color-info-texto);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio);
+}
+
+.app-almacen-salida-pacientes-modulo::before {
+  content: "";
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  background-color: var(--color-primario);
+  border-radius: var(--radio-completo);
+}
+
+.app-almacen-salida-pacientes-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-h2);
+  font-weight: var(--peso-negrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  letter-spacing: var(--espaciado-letras-titulos);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-salida-pacientes-descripcion {
+  max-width: var(--ancho-lectura);
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-salida-pacientes-ruta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  margin: var(--espacio-3) 0 0;
+  padding: 0.3rem 0.7rem;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-secundario);
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-completo);
+  box-shadow: var(--sombra-xs);
+}
+
+.app-almacen-salida-pacientes-ruta > span:last-child {
+  font-weight: var(--peso-negrita);
+  color: var(--color-primario);
+}
+
+.app-almacen-salida-pacientes-encabezado-acciones {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.app-almacen-salida-pacientes-encabezado-acciones .app-btn {
+  min-height: var(--altura-control-compacto);
+}
+
+/* 3. Ámbito y mensajes */
+.app-almacen-salida-pacientes-ambito {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  min-width: 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  color: var(--color-info-texto);
+  background-color: var(--color-info-fondo);
+  border: 1px solid var(--color-info-borde);
+  border-inline-start-width: 0.3rem;
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-salida-pacientes-ambito p {
+  margin: 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-salida-pacientes-mensajes { min-width: 0; }
+.app-almacen-salida-pacientes-mensaje-contenedor { min-width: 0; }
+.app-almacen-salida-pacientes-mensaje-contenedor:empty { display: none; }
+.app-almacen-salida-pacientes-mensaje-contenedor .app-alerta,
+.app-almacen-salida-pacientes-mensaje-contenedor .app-mensaje { margin: 0; min-width: 0; }
+
+/* 4. Secciones */
+.app-almacen-salida-pacientes-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  min-width: 0;
+  padding: clamp(var(--espacio-4), 2.5vw, var(--espacio-6));
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-xl);
+  box-shadow: var(--sombra-sm);
+}
+
+.app-almacen-salida-pacientes-seccion-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.app-almacen-salida-pacientes-seccion-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-h4);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  letter-spacing: var(--espaciado-letras-titulos);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-salida-pacientes-seccion-descripcion {
+  max-width: var(--ancho-lectura);
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-salida-pacientes-seccion-cuerpo { min-width: 0; }
+
+.app-almacen-salida-pacientes-seccion-cuerpo--sin-relleno {
+  margin-inline: calc(-1 * clamp(var(--espacio-4), 2.5vw, var(--espacio-6)));
+  margin-block-end: calc(-1 * clamp(var(--espacio-4), 2.5vw, var(--espacio-6)));
+  padding-inline: clamp(var(--espacio-4), 2.5vw, var(--espacio-6));
+}
+
+.app-almacen-salida-pacientes-nota {
+  min-width: 0;
+  margin: 0;
+  padding: var(--espacio-3);
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+  background-color: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  overflow-wrap: anywhere;
+}
+
+/* 5. Formulario */
+.app-almacen-salida-pacientes-seccion-cuerpo > .app-formulario,
+.app-almacen-salida-pacientes-seccion-cuerpo > .app-formulario--plano {
+  gap: var(--espacio-4);
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.app-almacen-salida-pacientes-pagina .app-formulario__seccion {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.app-almacen-salida-pacientes-pagina .app-formulario__seccion-encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-width: 0;
+  margin-block-end: var(--espacio-4);
+  padding: 0;
+}
+
+.app-almacen-salida-pacientes-pagina .app-formulario__seccion-titulo {
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-base);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto);
+}
+
+.app-almacen-salida-pacientes-pagina .app-formulario__seccion-descripcion {
+  font-size: var(--texto-sm);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-salida-pacientes-campos-autorizados {
+  min-width: 0;
+  margin-block-end: var(--espacio-4);
+}
+
+.app-almacen-salida-pacientes-pagina .app-campo,
+.app-almacen-salida-pacientes-pagina .app-formulario__fila { min-width: 0; }
+
+.app-almacen-salida-pacientes-pagina .app-campo__etiqueta,
+.app-almacen-salida-pacientes-pagina .app-campo__ayuda,
+.app-almacen-salida-pacientes-pagina .app-campo__mensaje { overflow-wrap: anywhere; }
+
+.app-almacen-salida-pacientes-pagina .app-campo__mensaje:not(:empty) {
+  margin-block-start: var(--espacio-1);
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-error-texto);
+}
+
+.app-almacen-salida-pacientes-pagina .app-campo__control--solo-lectura,
+.app-almacen-salida-pacientes-pagina output.app-campo__control {
+  display: flex;
+  align-items: center;
+  min-height: var(--altura-control);
+  color: var(--color-texto-secundario);
+  background-color: var(--color-fondo-secundario);
+}
+
+/* 6. Listas buscables / selectores */
+.app-almacen-salida-pacientes-lista-buscable,
+.app-almacen-salida-pacientes-pagina .app-lista-buscable,
+.app-almacen-salida-pacientes-pagina .app-campo--lista-buscable {
+  position: relative;
+  min-width: 0;
+}
+
+.app-almacen-salida-pacientes-pagina .app-lista-buscable__control,
+.app-almacen-salida-pacientes-pagina .app-lista-buscable__input,
+.app-almacen-salida-pacientes-pagina select.app-campo__control {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--altura-control);
+}
+
+.app-almacen-salida-pacientes-pagina .app-lista-buscable.is-open .app-lista-buscable__control,
+.app-almacen-salida-pacientes-pagina .app-lista-buscable[data-app-estado="abierto"] .app-lista-buscable__control {
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 var(--grosor-foco) var(--color-foco-suave);
+}
+
+.app-almacen-salida-pacientes-pagina .app-lista-buscable.is-loading .app-lista-buscable__control,
+.app-almacen-salida-pacientes-pagina .app-lista-buscable[data-app-estado="cargando"] .app-lista-buscable__control,
+.app-almacen-salida-pacientes-pagina .app-campo__control[aria-busy="true"] {
+  background-image: linear-gradient(90deg, var(--color-fondo-secundario) 0%, var(--color-primario-suave) 50%, var(--color-fondo-secundario) 100%);
+  border-color: var(--color-primario-borde);
+  cursor: progress;
+}
+
+.app-almacen-salida-pacientes-pagina .app-lista-buscable.is-empty .app-lista-buscable__mensaje,
+.app-almacen-salida-pacientes-pagina .app-lista-buscable[data-app-estado="sin-resultados"] .app-lista-buscable__mensaje {
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-xs);
+}
+
+.app-almacen-salida-pacientes-pagina .app-lista-buscable.is-error .app-lista-buscable__control,
+.app-almacen-salida-pacientes-pagina .app-lista-buscable[data-app-estado="error"] .app-lista-buscable__control,
+.app-almacen-salida-pacientes-pagina .app-campo.app-campo--invalido .app-campo__control,
+.app-almacen-salida-pacientes-pagina .app-campo[data-app-invalido="true"] .app-campo__control {
+  border-color: var(--color-error-borde);
+  background-color: var(--color-error-fondo);
+}
+
+.app-almacen-salida-pacientes-pagina .app-lista-buscable.is-disabled .app-lista-buscable__control,
+.app-almacen-salida-pacientes-pagina .app-lista-buscable[data-app-estado="deshabilitado"] .app-lista-buscable__control,
+.app-almacen-salida-pacientes-pagina .app-campo__control:disabled {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  cursor: not-allowed;
+}
+
+.app-almacen-salida-pacientes-pagina .app-lista-buscable__panel,
+.app-almacen-salida-pacientes-pagina .app-lista-buscable__lista {
+  position: absolute;
+  z-index: var(--z-menu);
+  inset-block-start: calc(100% + 0.2rem);
+  inset-inline: 0;
+  max-height: 20rem;
+  overflow: auto;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-lg);
+}
+
+/* 7. Filtros */
+.app-almacen-salida-pacientes-filtros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espacio-3);
+  align-items: end;
+  min-width: 0;
+}
+
+.app-almacen-salida-pacientes-filtros-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.app-almacen-salida-pacientes-filtros-acciones .app-btn {
+  min-height: var(--altura-control-compacto);
+}
+
+/* 8. Tabla / historial */
+.app-almacen-salida-pacientes-tabla-marco {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-salida-pacientes-tabla-marco:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--desplazamiento-foco);
+}
+
+.app-almacen-salida-pacientes-tabla-marco::-webkit-scrollbar { height: 0.55rem; }
+.app-almacen-salida-pacientes-tabla-marco::-webkit-scrollbar-track { background-color: var(--color-fondo-secundario); }
+.app-almacen-salida-pacientes-tabla-marco::-webkit-scrollbar-thumb { background-color: var(--color-borde); border-radius: var(--radio-completo); }
+
+.app-almacen-salida-pacientes-pagina .app-tabla {
+  width: 100%;
+  min-width: 72rem;
+  table-layout: auto;
+}
+
+.app-almacen-salida-pacientes-pagina .app-tabla__celda {
+  min-width: 0;
+  padding: var(--espacio-3);
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto);
+  text-align: start;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-salida-pacientes-pagina .app-tabla__celda--encabezado {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-contenido);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto-secundario);
+  background-color: var(--color-fondo-secundario);
+  border-block-end: 1px solid var(--color-borde);
+  white-space: nowrap;
+}
+
+.app-almacen-salida-pacientes-pagina .app-tabla__fila + .app-tabla__fila > .app-tabla__celda {
+  border-block-start: 1px solid var(--color-borde-suave);
+}
+
+.app-almacen-salida-pacientes-pagina .app-tabla__celda--numero {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.app-almacen-salida-pacientes-pagina .app-tabla__estado-vacio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-width: 0;
+  padding: var(--espacio-5) var(--espacio-3);
+  text-align: center;
+}
+
+.app-almacen-salida-pacientes-pagina .app-tabla__estado-vacio-titulo {
+  margin: 0;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-salida-pacientes-pagina .app-tabla__estado-vacio-texto {
+  max-width: 34rem;
+  margin: 0 auto;
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+  overflow-wrap: anywhere;
+}
+
+/* 9. Paginación */
+.app-almacen-salida-pacientes-paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  min-width: 0;
+  padding: var(--espacio-3) 0 var(--espacio-4);
+}
+
+.app-almacen-salida-pacientes-paginacion:empty { display: none; }
+
+.app-almacen-salida-pacientes-paginacion .app-btn {
+  min-height: var(--altura-control-compacto);
+}
+
+/* 10. Detalle */
+.app-almacen-salida-pacientes-detalle {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--espacio-3);
+  min-width: 0;
+  margin: 0;
+}
+
+.app-almacen-salida-pacientes-detalle-item {
+  min-width: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  background-color: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-sm);
+}
+
+.app-almacen-salida-pacientes-detalle-item--ancho {
+  grid-column: 1 / -1;
+}
+
+.app-almacen-salida-pacientes-detalle-item dt {
+  margin: 0 0 var(--espacio-1);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-salida-pacientes-detalle-item dd {
+  margin: 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+/* 11. Estados, accesibilidad y movimiento reducido */
+.app-almacen-salida-pacientes-pagina .app-btn:focus-visible,
+.app-almacen-salida-pacientes-pagina .app-campo__control:focus-visible,
+.app-almacen-salida-pacientes-pagina .app-tabla-marco:focus-visible,
+.app-almacen-salida-pacientes-pagina .app-lista-buscable__control:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--desplazamiento-foco);
+}
+
+.app-almacen-salida-pacientes-pagina [aria-busy="true"] { cursor: progress; }
+
+.app-almacen-salida-pacientes-noscript {
+  margin: var(--espacio-4);
+  padding: var(--espacio-3) var(--espacio-4);
+  font-size: var(--texto-sm);
+  color: var(--color-advertencia-texto);
+  background-color: var(--color-advertencia-fondo);
+  border: 1px solid var(--color-advertencia-borde);
+  border-radius: var(--radio-md);
+}
+
+@media (prefers-contrast: more) {
+  .app-almacen-salida-pacientes-seccion,
+  .app-almacen-salida-pacientes-tabla-marco,
+  .app-almacen-salida-pacientes-detalle-item,
+  .app-almacen-salida-pacientes-nota,
+  .app-almacen-salida-pacientes-pagina .app-campo__control {
+    border-color: var(--color-borde-fuerte);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-almacen-salida-pacientes-pagina *,
+  .app-almacen-salida-pacientes-pagina *::before,
+  .app-almacen-salida-pacientes-pagina *::after {
+    scroll-behavior: auto !important;
+    animation-duration: var(--duracion-instantanea) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--duracion-instantanea) !important;
+  }
+}
+
+/* 12. Responsive */
+@media (max-width: 1100px) {
+  .app-almacen-salida-pacientes-filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .app-almacen-salida-pacientes-encabezado { align-items: stretch; }
+  .app-almacen-salida-pacientes-encabezado-texto,
+  .app-almacen-salida-pacientes-encabezado-acciones { flex-basis: 100%; }
+  .app-almacen-salida-pacientes-encabezado-acciones { justify-content: flex-start; }
+}
+
+@media (max-width: 720px) {
+  .app-almacen-salida-pacientes-contenido { padding: var(--espacio-3); }
+  .app-almacen-salida-pacientes-pagina,
+  .app-almacen-salida-pacientes-contenido,
+  .app-almacen-salida-pacientes-principal,
+  .app-almacen-salida-pacientes-seccion { gap: var(--espacio-3); }
+  .app-almacen-salida-pacientes-titulo { font-size: var(--texto-h3); }
+  .app-almacen-salida-pacientes-filtros,
+  .app-almacen-salida-pacientes-detalle { grid-template-columns: minmax(0, 1fr); }
+  .app-almacen-salida-pacientes-filtros-acciones { justify-content: stretch; }
+  .app-almacen-salida-pacientes-filtros-acciones .app-btn { flex: 1 1 auto; }
+}
+
+@media (max-width: 520px) {
+  .app-almacen-salida-pacientes-encabezado,
+  .app-almacen-salida-pacientes-seccion {
+    padding: var(--espacio-3);
+    border-radius: var(--radio-lg);
+  }
+
+  .app-almacen-salida-pacientes-seccion-cuerpo--sin-relleno {
+    margin-inline: calc(-1 * var(--espacio-3));
+    margin-block-end: calc(-1 * var(--espacio-3));
+    padding-inline: var(--espacio-3);
+  }
+
+  .app-almacen-salida-pacientes-encabezado-acciones .app-btn,
+  .app-almacen-salida-pacientes-filtros-acciones .app-btn { flex: 1 1 100%; }
+}

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Salida a pacientes de Almacén del Sistema Institucional de Inventario Hospitalario. Registro y consulta de salidas autorizadas a pacientes con datos reales del backend."
+    />
+    <title>Almacén / Salida a pacientes</title>
+    <link rel="stylesheet" href="../../compartidos/css/base.css" />
+    <link rel="stylesheet" href="../../compartidos/css/componentes.css" />
+    <link rel="stylesheet" href="../../compartidos/css/formularios.css" />
+    <link rel="stylesheet" href="../../compartidos/css/tablas.css" />
+    <link rel="stylesheet" href="salida-pacientes.css" />
+  </head>
+  <body>
+    <div class="app-almacen-salida-pacientes-pagina">
+      <div class="app-almacen-salida-pacientes-contenido">
+        <header class="app-almacen-salida-pacientes-encabezado" aria-label="Encabezado del módulo Salida a pacientes">
+          <div class="app-almacen-salida-pacientes-encabezado-texto">
+            <p class="app-almacen-salida-pacientes-modulo">Almacén</p>
+            <h1 class="app-almacen-salida-pacientes-titulo">Salida a pacientes</h1>
+            <p class="app-almacen-salida-pacientes-descripcion">
+              Registro y consulta de salidas de insumos médicos desde Almacén hacia pacientes, conforme al procedimiento institucional autorizado. Los datos, catálogos, lotes y registros se consultan al backend; la interfaz no inventa campos ni aplica lógica de inventario.
+            </p>
+            <p class="app-almacen-salida-pacientes-ruta" aria-label="Ruta del módulo">
+              <span>Almacén</span>
+              <span aria-hidden="true">/</span>
+              <span>Salida a pacientes</span>
+            </p>
+          </div>
+          <div class="app-almacen-salida-pacientes-encabezado-acciones" role="group" aria-label="Acciones del módulo">
+            <button type="button" id="btn-nueva-salida-paciente" class="app-btn app-btn--primario" data-app-accion="nueva-salida-paciente">
+              Nueva salida
+            </button>
+            <button type="button" id="btn-actualizar-historial-salida-paciente" class="app-btn app-btn--secundario" data-app-accion="actualizar-historial">
+              Actualizar historial
+            </button>
+          </div>
+        </header>
+
+        <div
+          class="app-almacen-salida-pacientes-ambito"
+          role="status"
+          data-app-origen="backend"
+          data-app-acceso="ALMACEN,SUPERADMIN"
+          data-app-rechazar="FARMACIA"
+          data-app-contexto-backend="true"
+          data-app-autorizacion-servidor="true"
+        >
+          <p>
+            <strong>Procedimiento autorizado:</strong> la salida a paciente se registra solo cuando el procedimiento institucional y el backend lo autorizan. El insumo y el lote deben existir en el sistema; el lote se selecciona manualmente y no se aplica selección automática ni FEFO.
+          </p>
+          <p>
+            No se capturan datos clínicos, diagnósticos, indicaciones médicas, dosis ni autorizaciones no respaldadas por formatos o reglas existentes. La autorización definitiva, validación de existencia y registro real corresponden al backend.
+          </p>
+        </div>
+
+        <section class="app-almacen-salida-pacientes-mensajes" aria-label="Mensajes del módulo">
+          <div id="mensaje-salida-paciente" class="app-almacen-salida-pacientes-mensaje-contenedor" role="status" aria-live="polite" aria-atomic="true"></div>
+        </section>
+
+        <main class="app-almacen-salida-pacientes-principal">
+          <section class="app-almacen-salida-pacientes-seccion" aria-labelledby="titulo-formulario-salida-paciente">
+            <div class="app-almacen-salida-pacientes-seccion-cabecera">
+              <div>
+                <h2 id="titulo-formulario-salida-paciente" class="app-almacen-salida-pacientes-seccion-titulo">Registrar nueva salida a paciente</h2>
+                <p class="app-almacen-salida-pacientes-seccion-descripcion">
+                  Complete únicamente los campos respaldados por el procedimiento institucional y por los datos disponibles en el backend. La salida no se confirma hasta recibir respuesta del servidor.
+                </p>
+              </div>
+            </div>
+
+            <div class="app-almacen-salida-pacientes-seccion-cuerpo">
+              <form
+                id="form-salida-paciente"
+                class="app-formulario"
+                novalidate
+                autocomplete="off"
+                data-app-tipo-salida="PACIENTE"
+                data-app-origen-datos="backend"
+                data-app-seleccion-lote="manual"
+                data-app-fefo="false"
+                data-app-autoseleccion="false"
+                data-app-fecha-retroactiva="true"
+              >
+                <fieldset class="app-formulario__seccion">
+                  <legend class="app-formulario__seccion-encabezado">
+                    <span class="app-formulario__seccion-titulo">Datos de la salida</span>
+                    <span class="app-formulario__seccion-descripcion">Campos visibles según el procedimiento autorizado. Cualquier campo adicional requerido por el backend debe habilitarse dinámicamente por el módulo JS, sin inventar información.</span>
+                  </legend>
+
+                  <div id="contenedor-campos-autorizados-salida-paciente" class="app-almacen-salida-pacientes-campos-autorizados" data-app-campos-autorizados="backend">
+                    <p class="app-almacen-salida-pacientes-nota">
+                      Los campos específicos del formato institucional de salida a paciente se presentan según la configuración y autorización devuelta por el backend. Esta interfaz no agrega campos clínicos ni datos no respaldados.
+                    </p>
+                  </div>
+
+                  <div class="app-formulario__fila app-formulario__fila--2">
+                    <div class="app-campo" id="grupo-insumo-salida-paciente">
+                      <span class="app-campo__etiqueta">Insumo <span class="app-campo__obligatorio" aria-hidden="true">*</span></span>
+                      <div
+                        id="campo-insumo-salida-paciente"
+                        class="app-lista-buscable app-almacen-salida-pacientes-lista-buscable"
+                        data-app-lista-tipo="insumo"
+                        data-app-requerido="true"
+                        data-app-origen="backend"
+                        data-app-solo-existentes="true"
+                        data-app-buscar-por="nombre,descripcion,codigo"
+                        aria-label="Insumo registrado para salida a paciente"
+                      ></div>
+                      <p class="app-campo__ayuda">Seleccione un insumo registrado en el sistema. La búsqueda y opciones provienen del backend/MySQL.</p>
+                      <p class="app-campo__mensaje" id="error-insumo-salida-paciente" role="alert" aria-live="polite"></p>
+                    </div>
+
+                    <div class="app-campo" id="grupo-lote-salida-paciente">
+                      <span class="app-campo__etiqueta">Lote <span class="app-campo__obligatorio" aria-hidden="true">*</span></span>
+                      <div
+                        id="campo-lote-salida-paciente"
+                        class="app-lista-buscable app-almacen-salida-pacientes-lista-buscable"
+                        data-app-lista-tipo="lote"
+                        data-app-requerido="true"
+                        data-app-origen="backend"
+                        data-app-filtro-insumo="campo-insumo-salida-paciente"
+                        data-app-seleccion-manual="true"
+                        data-app-fefo="false"
+                        data-app-autoseleccion="false"
+                        aria-label="Lote del insumo seleccionado"
+                      ></div>
+                      <p class="app-campo__ayuda">Seleccione manualmente un lote correspondiente al insumo elegido. No se aplica FEFO ni selección automática.</p>
+                      <p class="app-campo__mensaje" id="error-lote-salida-paciente" role="alert" aria-live="polite"></p>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__fila app-formulario__fila--3">
+                    <div class="app-campo">
+                      <span class="app-campo__etiqueta">Código del insumo</span>
+                      <output id="detalle-codigo-insumo-salida-paciente" class="app-campo__control app-campo__control--solo-lectura">—</output>
+                    </div>
+                    <div class="app-campo">
+                      <span class="app-campo__etiqueta">Unidad de medida</span>
+                      <output id="detalle-unidad-insumo-salida-paciente" class="app-campo__control app-campo__control--solo-lectura">—</output>
+                    </div>
+                    <div class="app-campo">
+                      <span class="app-campo__etiqueta">Existencia disponible del lote</span>
+                      <output id="detalle-existencia-lote-salida-paciente" class="app-campo__control app-campo__control--solo-lectura" aria-live="polite">—</output>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__fila app-formulario__fila--3">
+                    <div class="app-campo" id="grupo-cantidad-salida-paciente">
+                      <label class="app-campo__etiqueta" for="campo-cantidad-salida-paciente">Cantidad <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                      <input
+                        type="number"
+                        id="campo-cantidad-salida-paciente"
+                        name="cantidad"
+                        class="app-campo__control"
+                        step="any"
+                        inputmode="decimal"
+                        min="0"
+                        placeholder="Cantidad a despachar"
+                        aria-describedby="ayuda-cantidad-salida-paciente"
+                        data-app-validacion-definitiva="backend"
+                      />
+                      <p class="app-campo__ayuda" id="ayuda-cantidad-salida-paciente">La cantidad debe ser positiva y no superar la existencia disponible del lote. La validación definitiva la realiza el backend.</p>
+                      <p class="app-campo__mensaje" id="error-cantidad-salida-paciente" role="alert" aria-live="polite"></p>
+                    </div>
+
+                    <div class="app-campo" id="grupo-fecha-efectiva-salida-paciente">
+                      <label class="app-campo__etiqueta" for="campo-fecha-efectiva-salida-paciente">Fecha efectiva de salida <span class="app-campo__obligatorio" aria-hidden="true">*</span></label>
+                      <input
+                        type="date"
+                        id="campo-fecha-efectiva-salida-paciente"
+                        name="fechaEfectiva"
+                        class="app-campo__control"
+                        aria-describedby="ayuda-fecha-efectiva-salida-paciente"
+                        data-app-fecha-retroactiva="true"
+                        data-app-fecha-minima="false"
+                      />
+                      <p class="app-campo__ayuda" id="ayuda-fecha-efectiva-salida-paciente">Puede corresponder a una fecha anterior. La fecha y hora real de registro se conserva en el servidor.</p>
+                      <p class="app-campo__mensaje" id="error-fecha-efectiva-salida-paciente" role="alert" aria-live="polite"></p>
+                    </div>
+
+                    <div class="app-campo" id="grupo-documento-salida-paciente">
+                      <label class="app-campo__etiqueta" for="campo-documento-salida-paciente">Documento / referencia <span class="app-campo__opcional">(cuando corresponda)</span></label>
+                      <input
+                        type="text"
+                        id="campo-documento-salida-paciente"
+                        name="documentoReferencia"
+                        class="app-campo__control"
+                        autocomplete="off"
+                        placeholder="Referencia documental autorizada"
+                        aria-describedby="ayuda-documento-salida-paciente"
+                      />
+                      <p class="app-campo__ayuda" id="ayuda-documento-salida-paciente">Use solo referencias documentales existentes o autorizadas por el procedimiento. No se generan códigos desde el navegador.</p>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__fila app-formulario__fila--2">
+                    <div class="app-campo" id="grupo-observaciones-salida-paciente">
+                      <label class="app-campo__etiqueta" for="campo-observaciones-salida-paciente">Observaciones <span class="app-campo__opcional">(opcional)</span></label>
+                      <textarea
+                        id="campo-observaciones-salida-paciente"
+                        name="observaciones"
+                        class="app-campo__control app-campo__control--textarea"
+                        rows="3"
+                        placeholder="Observaciones relevantes de la salida"
+                      ></textarea>
+                    </div>
+                    <div class="app-campo">
+                      <span class="app-campo__etiqueta">Fecha y hora real de registro</span>
+                      <output id="detalle-fecha-registro-salida-paciente" class="app-campo__control app-campo__control--solo-lectura">Generada por el servidor al confirmar</output>
+                      <p class="app-campo__ayuda">Este valor no se captura manualmente ni se genera en el navegador.</p>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <div class="app-formulario__acciones" role="group" aria-label="Acciones del formulario de salida a paciente">
+                  <button type="button" id="btn-cancelar-salida-paciente" class="app-btn app-btn--secundario" data-app-accion="cancelar-salida-paciente">Cancelar</button>
+                  <button type="submit" id="btn-confirmar-salida-paciente" class="app-btn app-btn--primario" data-app-accion="confirmar-salida-paciente">Confirmar salida</button>
+                </div>
+                <p class="app-formulario__nota-pie">
+                  La operación se mostrará como confirmada solo después de la respuesta exitosa del backend. No se debe duplicar el envío ni modificar registros confirmados desde esta pantalla.
+                </p>
+              </form>
+            </div>
+          </section>
+
+          <section class="app-almacen-salida-pacientes-seccion" aria-labelledby="titulo-historial-salida-paciente">
+            <div class="app-almacen-salida-pacientes-seccion-cabecera">
+              <div>
+                <h2 id="titulo-historial-salida-paciente" class="app-almacen-salida-pacientes-seccion-titulo">Historial de salidas a pacientes</h2>
+                <p class="app-almacen-salida-pacientes-seccion-descripcion">
+                  Consulta de salidas registradas en el sistema. Los filtros y resultados dependen de la información y capacidades soportadas por el backend.
+                </p>
+              </div>
+            </div>
+
+            <div class="app-almacen-salida-pacientes-seccion-cuerpo">
+              <form id="form-filtros-salida-paciente" class="app-formulario app-formulario--plano" novalidate data-app-origen="backend">
+                <div class="app-almacen-salida-pacientes-filtros" role="group" aria-label="Filtros del historial de salidas a pacientes">
+                  <div class="app-campo">
+                    <label class="app-campo__etiqueta" for="filtro-busqueda-salida-paciente">Buscar</label>
+                    <input
+                      type="search"
+                      id="filtro-busqueda-salida-paciente"
+                      name="busqueda"
+                      class="app-campo__control"
+                      placeholder="Insumo, código, lote o documento"
+                      autocomplete="off"
+                    />
+                  </div>
+
+                  <div class="app-campo">
+                    <label class="app-campo__etiqueta" for="filtro-fecha-inicial-salida-paciente">Fecha inicial</label>
+                    <input type="date" id="filtro-fecha-inicial-salida-paciente" name="fechaInicial" class="app-campo__control" />
+                  </div>
+
+                  <div class="app-campo">
+                    <label class="app-campo__etiqueta" for="filtro-fecha-final-salida-paciente">Fecha final</label>
+                    <input type="date" id="filtro-fecha-final-salida-paciente" name="fechaFinal" class="app-campo__control" />
+                  </div>
+
+                  <div class="app-campo">
+                    <label class="app-campo__etiqueta" for="filtro-estado-salida-paciente">Estado</label>
+                    <select id="filtro-estado-salida-paciente" name="estado" class="app-campo__control app-campo__control--select" data-app-origen="backend">
+                      <option value="">Todos los estados disponibles</option>
+                    </select>
+                  </div>
+
+                  <div class="app-almacen-salida-pacientes-filtros-acciones">
+                    <button type="submit" id="btn-buscar-salidas-paciente" class="app-btn app-btn--primario">Buscar</button>
+                    <button type="reset" id="btn-limpiar-filtros-salida-paciente" class="app-btn app-btn--secundario">Limpiar filtros</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <div class="app-almacen-salida-pacientes-seccion-cuerpo app-almacen-salida-pacientes-seccion-cuerpo--sin-relleno">
+              <div class="app-almacen-salida-pacientes-tabla-marco" tabindex="0" aria-label="Tabla de historial de salidas a pacientes con desplazamiento horizontal">
+                <table class="app-tabla app-tabla--amplia" id="tabla-salidas-paciente" data-app-origen="backend">
+                  <caption class="app-tabla__titulo app-tabla__titulo--oculto">Historial de salidas a pacientes</caption>
+                  <thead class="app-tabla__encabezado">
+                    <tr class="app-tabla__fila">
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha efectiva</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha y hora de registro</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Código</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Lote</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Unidad</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Documento / referencia</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Usuario responsable</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Estado</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody class="app-tabla__cuerpo">
+                    <tr class="app-tabla__fila">
+                      <td colspan="11" class="app-tabla__celda app-tabla__celda--estado">
+                        <div class="app-tabla__estado-vacio">
+                          <p class="app-tabla__estado-vacio-titulo">No hay salidas para mostrar</p>
+                          <p class="app-tabla__estado-vacio-texto">Use los filtros para consultar salidas a pacientes registradas en el sistema.</p>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div id="paginacion-salidas-paciente" class="app-almacen-salida-pacientes-paginacion" data-app-paginacion="historial" aria-label="Paginación del historial de salidas a pacientes"></div>
+            </div>
+          </section>
+
+          <section class="app-almacen-salida-pacientes-seccion" aria-labelledby="titulo-detalle-salida-paciente">
+            <div class="app-almacen-salida-pacientes-seccion-cabecera">
+              <div>
+                <h2 id="titulo-detalle-salida-paciente" class="app-almacen-salida-pacientes-seccion-titulo">Detalle de la salida</h2>
+                <p class="app-almacen-salida-pacientes-seccion-descripcion">Información del registro seleccionado, consultada al backend sin alterar los datos originales.</p>
+              </div>
+            </div>
+            <div class="app-almacen-salida-pacientes-seccion-cuerpo">
+              <dl id="detalle-salida-paciente" class="app-almacen-salida-pacientes-detalle" data-app-origen="backend">
+                <div class="app-almacen-salida-pacientes-detalle-item"><dt>Insumo</dt><dd id="detalle-salida-paciente-insumo">—</dd></div>
+                <div class="app-almacen-salida-pacientes-detalle-item"><dt>Código</dt><dd id="detalle-salida-paciente-codigo">—</dd></div>
+                <div class="app-almacen-salida-pacientes-detalle-item"><dt>Lote</dt><dd id="detalle-salida-paciente-lote">—</dd></div>
+                <div class="app-almacen-salida-pacientes-detalle-item"><dt>Cantidad</dt><dd id="detalle-salida-paciente-cantidad">—</dd></div>
+                <div class="app-almacen-salida-pacientes-detalle-item"><dt>Unidad</dt><dd id="detalle-salida-paciente-unidad">—</dd></div>
+                <div class="app-almacen-salida-pacientes-detalle-item"><dt>Fecha efectiva</dt><dd id="detalle-salida-paciente-fecha-efectiva">—</dd></div>
+                <div class="app-almacen-salida-pacientes-detalle-item"><dt>Fecha y hora de registro</dt><dd id="detalle-salida-paciente-fecha-registro">—</dd></div>
+                <div class="app-almacen-salida-pacientes-detalle-item"><dt>Documento / referencia</dt><dd id="detalle-salida-paciente-documento">—</dd></div>
+                <div class="app-almacen-salida-pacientes-detalle-item"><dt>Usuario responsable</dt><dd id="detalle-salida-paciente-usuario">—</dd></div>
+                <div class="app-almacen-salida-pacientes-detalle-item"><dt>Estado</dt><dd id="detalle-salida-paciente-estado">—</dd></div>
+                <div class="app-almacen-salida-pacientes-detalle-item app-almacen-salida-pacientes-detalle-item--ancho"><dt>Observaciones</dt><dd id="detalle-salida-paciente-observaciones">—</dd></div>
+              </dl>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <noscript>
+      <p class="app-almacen-salida-pacientes-noscript">Este módulo requiere JavaScript habilitado para consultar y registrar información real del backend.</p>
+    </noscript>
+
+    <script type="module" src="salida-pacientes.js"></script>
+  </body>
+</html>
