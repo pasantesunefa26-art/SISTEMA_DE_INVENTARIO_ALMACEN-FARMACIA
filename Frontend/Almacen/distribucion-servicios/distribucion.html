@@ -1,0 +1,388 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Distribución por Servicios de Almacén del Sistema Institucional de Inventario Hospitalario. Consulta de insumos suministrados a departamentos y servicios a partir de salidas F-15-6C confirmadas."
+    />
+    <title>Almacén / Distribución por Servicios</title>
+    <link rel="stylesheet" href="../../compartidos/css/base.css" />
+    <link rel="stylesheet" href="../../compartidos/css/componentes.css" />
+    <link rel="stylesheet" href="../../compartidos/css/formularios.css" />
+    <link rel="stylesheet" href="../../compartidos/css/tablas.css" />
+    <link rel="stylesheet" href="distribucion.css" />
+  </head>
+  <body>
+    <div class="app-almacen-distribucion-pagina">
+      <div class="app-almacen-distribucion-contenido">
+        <header class="app-almacen-distribucion-encabezado" aria-label="Encabezado del módulo de distribución por servicios">
+          <div class="app-almacen-distribucion-encabezado-texto">
+            <p class="app-almacen-distribucion-modulo">Almacén</p>
+            <h1 class="app-almacen-distribucion-titulo">Distribución por Servicios</h1>
+            <p class="app-almacen-distribucion-descripcion">
+              Consulta y control de los insumos médicos suministrados por Almacén a departamentos, áreas y servicios hospitalarios. La información se alimenta de salidas F-15-6C confirmadas registradas en MySQL y no genera nuevos movimientos ni descuentos de inventario.
+            </p>
+            <p class="app-almacen-distribucion-ruta" aria-label="Ruta del módulo">
+              <span>Almacén</span>
+              <span aria-hidden="true">/</span>
+              <span>Distribución por Servicios</span>
+            </p>
+          </div>
+          <div class="app-almacen-distribucion-encabezado-acciones" role="group" aria-label="Acciones del módulo de distribución">
+            <button type="button" id="btn-buscar-distribucion" class="app-btn app-btn--primario" data-app-accion="buscar-distribucion">
+              Buscar
+            </button>
+            <button type="button" id="btn-limpiar-distribucion" class="app-btn app-btn--secundario" data-app-accion="limpiar-distribucion">
+              Limpiar filtros
+            </button>
+            <button type="button" id="btn-exportar-distribucion" class="app-btn app-btn--secundario" data-app-accion="exportar-distribucion" data-app-exportacion="general">
+              Exportar distribución general
+            </button>
+            <button type="button" id="btn-exportar-servicio" class="app-btn app-btn--secundario" data-app-accion="exportar-servicio" data-app-exportacion="servicio">
+              Exportar servicio seleccionado
+            </button>
+          </div>
+        </header>
+
+        <div
+          class="app-almacen-distribucion-ambito"
+          role="status"
+          data-app-origen="backend"
+          data-app-acceso="ALMACEN,SUPERADMIN"
+          data-app-rechazar="FARMACIA"
+          data-app-contexto-backend="true"
+          data-app-autorizacion-servidor="true"
+        >
+          <p>
+            <strong>Regla de consulta:</strong> esta pantalla consulta movimientos reales de salida F-15-6C confirmadas. No crea salidas, no descuenta existencias, no duplica despachos y no altera el historial de suministros.
+          </p>
+          <p>
+            Acceso para usuarios autorizados de Almacén y SuperAdmin con contexto autorizado. Los trabajadores solo consultan la información permitida por el backend. No se permite acceso desde Farmacia.
+          </p>
+        </div>
+
+        <section class="app-almacen-distribucion-mensajes" aria-label="Mensajes del módulo de distribución">
+          <div id="mensaje-distribucion" class="app-almacen-distribucion-mensaje-contenedor" role="status" aria-live="polite" aria-atomic="true"></div>
+        </section>
+
+        <section id="distribucion-resumen" class="app-almacen-distribucion-resumen" aria-labelledby="titulo-resumen-distribucion" data-app-origen="backend">
+          <div class="app-almacen-distribucion-seccion-cabecera">
+            <div>
+              <h2 id="titulo-resumen-distribucion" class="app-almacen-distribucion-seccion-titulo">Resumen general</h2>
+              <p class="app-almacen-distribucion-seccion-descripcion">Indicadores calculados por el backend a partir de movimientos reales de Almacén.</p>
+            </div>
+            <p id="resumen-distribucion-actualizado" class="app-almacen-distribucion-resumen-actualizado" aria-live="polite">Sin datos cargados</p>
+          </div>
+
+          <div class="app-almacen-distribucion-tarjetas" role="list" aria-label="Tarjetas de resumen de distribución">
+            <article class="app-card app-card--estadistica" role="listitem" data-app-indicador="total-departamentos">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Total de departamentos registrados</p>
+                  <p class="app-card__valor" id="distribucion-total-departamentos" aria-live="polite">—</p>
+                </div>
+              </div>
+            </article>
+            <article class="app-card app-card--estadistica" role="listitem" data-app-indicador="total-servicios">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Total de servicios registrados</p>
+                  <p class="app-card__valor" id="distribucion-total-servicios" aria-live="polite">—</p>
+                </div>
+              </div>
+            </article>
+            <article class="app-card app-card--estadistica" role="listitem" data-app-indicador="total-insumos">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Total de insumos distribuidos</p>
+                  <p class="app-card__valor" id="distribucion-total-insumos" aria-live="polite">—</p>
+                </div>
+              </div>
+            </article>
+            <article class="app-card app-card--estadistica" role="listitem" data-app-indicador="cantidad-total">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Cantidad total suministrada en el período</p>
+                  <p class="app-card__valor" id="distribucion-cantidad-total" aria-live="polite">—</p>
+                </div>
+              </div>
+            </article>
+            <article class="app-card app-card--estadistica" role="listitem" data-app-indicador="total-movimientos">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Número de movimientos de distribución</p>
+                  <p class="app-card__valor" id="distribucion-total-movimientos" aria-live="polite">—</p>
+                </div>
+              </div>
+            </article>
+            <article class="app-card app-card--estadistica" role="listitem" data-app-indicador="servicios-periodo">
+              <div class="app-card__cuerpo">
+                <div>
+                  <p class="app-card__etiqueta">Servicios con movimientos en el período</p>
+                  <p class="app-card__valor" id="distribucion-servicios-periodo" aria-live="polite">—</p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="app-almacen-distribucion-seccion" aria-labelledby="titulo-filtros-distribucion">
+          <div class="app-almacen-distribucion-seccion-cabecera">
+            <div>
+              <h2 id="titulo-filtros-distribucion" class="app-almacen-distribucion-seccion-titulo">Filtros y selección</h2>
+              <p class="app-almacen-distribucion-seccion-descripcion">Seleccione departamento, servicio, período e insumo para consultar la distribución real registrada por Almacén.</p>
+            </div>
+          </div>
+          <div class="app-almacen-distribucion-seccion-cuerpo">
+            <form id="form-filtros-distribucion" class="app-formulario" novalidate autocomplete="off" data-app-origen="backend">
+              <div class="app-formulario__fila app-formulario__fila--2">
+                <div class="app-campo" id="grupo-departamento-distribucion">
+                  <label class="app-campo__etiqueta" for="campo-departamento-distribucion">Departamento</label>
+                  <select
+                    id="campo-departamento-distribucion"
+                    name="departamento"
+                    class="app-campo__control app-campo__control--select"
+                    data-app-origen="backend"
+                    data-app-lista-tipo="departamento"
+                    data-app-solo-habilitados="true"
+                    aria-describedby="ayuda-departamento-distribucion"
+                  >
+                    <option value="">Todos los departamentos registrados</option>
+                  </select>
+                  <p class="app-campo__ayuda" id="ayuda-departamento-distribucion">Lista desplegable con búsqueda integrada por el componente frontend; datos reales desde MySQL a través del backend. Solo departamentos habilitados.</p>
+                </div>
+
+                <div class="app-campo" id="grupo-servicio-distribucion">
+                  <label class="app-campo__etiqueta" for="campo-servicio-distribucion">Servicio</label>
+                  <select
+                    id="campo-servicio-distribucion"
+                    name="servicio"
+                    class="app-campo__control app-campo__control--select"
+                    data-app-origen="backend"
+                    data-app-lista-tipo="servicio"
+                    data-app-solo-habilitados="true"
+                    data-app-dependencia="campo-departamento-distribucion"
+                    aria-describedby="ayuda-servicio-distribucion"
+                  >
+                    <option value="">Todos los servicios registrados</option>
+                  </select>
+                  <p class="app-campo__ayuda" id="ayuda-servicio-distribucion">Solo servicios habilitados. Al cambiar el departamento, la selección anterior se limpia y se consultan servicios relacionados cuando corresponda.</p>
+                </div>
+              </div>
+
+              <div class="app-formulario__fila app-formulario__fila--3">
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="campo-busqueda-insumo-distribucion">Buscar insumo</label>
+                  <input
+                    type="search"
+                    id="campo-busqueda-insumo-distribucion"
+                    name="busquedaInsumo"
+                    class="app-campo__control"
+                    placeholder="Nombre, descripción, código o lote"
+                    autocomplete="off"
+                    data-app-origen="backend"
+                  />
+                  <p class="app-campo__ayuda">La búsqueda se resuelve contra datos reales del backend/MySQL.</p>
+                </div>
+
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="filtro-periodo-distribucion">Período</label>
+                  <select id="filtro-periodo-distribucion" name="periodo" class="app-campo__control app-campo__control--select">
+                    <option value="">Período personalizado</option>
+                    <option value="dia">Día específico</option>
+                    <option value="mes">Mes</option>
+                    <option value="rango">Rango de fechas</option>
+                  </select>
+                  <p class="app-campo__ayuda">Permite consultar fechas anteriores. El día inicial y final están incluidos.</p>
+                </div>
+
+                <div class="app-campo" aria-hidden="true">
+                  <span class="app-campo__etiqueta">Consulta</span>
+                  <p class="app-campo__ayuda">Use “Buscar” para consultar. No se limita a la fecha actual.</p>
+                </div>
+              </div>
+
+              <div class="app-formulario__fila app-formulario__fila--3">
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="campo-fecha-inicio-distribucion">Fecha inicial</label>
+                  <input type="date" id="campo-fecha-inicio-distribucion" name="fechaInicio" class="app-campo__control" />
+                </div>
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="campo-fecha-fin-distribucion">Fecha final</label>
+                  <input type="date" id="campo-fecha-fin-distribucion" name="fechaFin" class="app-campo__control" />
+                </div>
+                <div class="app-campo">
+                  <label class="app-campo__etiqueta" for="campo-fecha-dia-distribucion">Día específico</label>
+                  <input type="date" id="campo-fecha-dia-distribucion" name="fechaDia" class="app-campo__control" aria-describedby="ayuda-fecha-dia-distribucion" />
+                  <p class="app-campo__ayuda" id="ayuda-fecha-dia-distribucion">Cuando se consulte un día específico, el backend debe aplicar el mismo día como inicio y fin incluidos.</p>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="app-almacen-distribucion-seccion" aria-labelledby="titulo-distribucion-general">
+          <div class="app-almacen-distribucion-seccion-cabecera">
+            <div>
+              <h2 id="titulo-distribucion-general" class="app-almacen-distribucion-seccion-titulo">Vista de distribución general</h2>
+              <p class="app-almacen-distribucion-seccion-descripcion">Distribución global alimentada por salidas F-15-6C confirmadas. No genera salidas nuevas.</p>
+            </div>
+          </div>
+          <div class="app-almacen-distribucion-seccion-cuerpo app-almacen-distribucion-seccion-cuerpo--sin-relleno">
+            <div class="app-almacen-distribucion-tabla-marco" tabindex="0" aria-label="Tabla de distribución general con desplazamiento horizontal">
+              <table class="app-tabla app-tabla--amplia" id="tabla-distribucion-general" data-app-origen="backend" data-app-vista="general">
+                <caption class="app-tabla__titulo app-tabla__titulo--oculto">Distribución general de insumos por departamento y servicio</caption>
+                <thead class="app-tabla__encabezado">
+                  <tr class="app-tabla__fila">
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Departamento</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Servicio</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Código del insumo</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Unidad de medida</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad suministrada</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha del suministro</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Documento de salida</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Lote</th>
+                  </tr>
+                </thead>
+                <tbody class="app-tabla__cuerpo">
+                  <tr class="app-tabla__fila">
+                    <td colspan="9" class="app-tabla__celda app-tabla__celda--estado">
+                      <div class="app-tabla__estado-vacio">
+                        <p class="app-tabla__estado-vacio-titulo">No hay datos de distribución para mostrar</p>
+                        <p class="app-tabla__estado-vacio-texto">Seleccione filtros y consulte la información registrada en el backend.</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="app-almacen-distribucion-nota">Puede agruparse por departamento, servicio, insumo o período cuando el backend lo soporte. Los registros originales de salida no se alteran.</p>
+          </div>
+        </section>
+
+        <section class="app-almacen-distribucion-seccion" aria-labelledby="titulo-distribucion-servicio">
+          <div class="app-almacen-distribucion-seccion-cabecera">
+            <div>
+              <h2 id="titulo-distribucion-servicio" class="app-almacen-distribucion-seccion-titulo">Vista individual por servicio</h2>
+              <p class="app-almacen-distribucion-seccion-descripcion">Equivalente a la hoja de Excel del servicio seleccionado, con trazabilidad por insumo, fecha y movimientos originales.</p>
+            </div>
+            <div class="app-almacen-distribucion-servicio-identidad" aria-live="polite">
+              <p><strong>Servicio:</strong> <span id="distribucion-servicio-seleccionado">Sin servicio seleccionado</span></p>
+              <p><strong>Período:</strong> <span id="distribucion-periodo-seleccionado">Sin período consultado</span></p>
+            </div>
+          </div>
+          <div class="app-almacen-distribucion-seccion-cuerpo app-almacen-distribucion-seccion-cuerpo--sin-relleno">
+            <div class="app-almacen-distribucion-tabla-marco" tabindex="0" aria-label="Tabla de distribución por servicio con desplazamiento horizontal">
+              <table class="app-tabla app-tabla--amplia" id="tabla-distribucion-servicio" data-app-origen="backend" data-app-vista="servicio">
+                <caption class="app-tabla__titulo app-tabla__titulo--oculto">Distribución individual por servicio</caption>
+                <thead class="app-tabla__encabezado">
+                  <tr class="app-tabla__fila" id="tabla-distribucion-servicio-encabezado">
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Código</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Unidad</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Cantidades por fecha</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Total del período</th>
+                  </tr>
+                </thead>
+                <tbody class="app-tabla__cuerpo">
+                  <tr class="app-tabla__fila">
+                    <td colspan="5" class="app-tabla__celda app-tabla__celda--estado">
+                      <div class="app-tabla__estado-vacio">
+                        <p class="app-tabla__estado-vacio-titulo">Seleccione un servicio para consultar su distribución</p>
+                        <p class="app-tabla__estado-vacio-texto">La vista mostrará insumos, cantidades por fecha, totales y trazabilidad de movimientos originales.</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+                <tfoot class="app-tabla__pie" id="tabla-distribucion-servicio-totales">
+                  <tr class="app-tabla__fila">
+                    <td colspan="5" class="app-tabla__celda app-tabla__celda--estado">Los totales del período se muestran cuando el backend devuelve datos reales.</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <p class="app-almacen-distribucion-nota">
+              Si un mismo insumo se entrega varias veces durante el mismo día, se conserva la trazabilidad de los movimientos originales; el total diario puede mostrarse solo como agrupación visual.
+            </p>
+          </div>
+        </section>
+
+        <section class="app-almacen-distribucion-seccion" aria-labelledby="titulo-historial-suministros">
+          <div class="app-almacen-distribucion-seccion-cabecera">
+            <div>
+              <h2 id="titulo-historial-suministros" class="app-almacen-distribucion-seccion-titulo">Historial de suministros</h2>
+              <p class="app-almacen-distribucion-seccion-descripcion">Movimientos originales asociados a la distribución consultada. No se fusionan ni alteran registros de salida.</p>
+            </div>
+          </div>
+          <div class="app-almacen-distribucion-seccion-cuerpo app-almacen-distribucion-seccion-cuerpo--sin-relleno">
+            <div class="app-almacen-distribucion-tabla-marco" tabindex="0" aria-label="Tabla de historial de suministros">
+              <table class="app-tabla app-tabla--amplia" id="tabla-historial-suministros" data-app-origen="backend">
+                <caption class="app-tabla__titulo app-tabla__titulo--oculto">Historial de suministros por servicio y período</caption>
+                <thead class="app-tabla__encabezado">
+                  <tr class="app-tabla__fila">
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha efectiva</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Fecha y hora de registro</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Departamento</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Servicio</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Código</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Lote</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Unidad</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Documento F-15-6C</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Usuario responsable</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Estado</th>
+                    <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Acción</th>
+                  </tr>
+                </thead>
+                <tbody class="app-tabla__cuerpo">
+                  <tr class="app-tabla__fila">
+                    <td colspan="13" class="app-tabla__celda app-tabla__celda--estado">
+                      <div class="app-tabla__estado-vacio">
+                        <p class="app-tabla__estado-vacio-titulo">No hay suministros para mostrar</p>
+                        <p class="app-tabla__estado-vacio-texto">El historial se consultará desde el backend cuando existan movimientos reales.</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <aside class="app-almacen-distribucion-seccion" aria-labelledby="titulo-detalle-suministro">
+          <div class="app-almacen-distribucion-seccion-cabecera">
+            <div>
+              <h2 id="titulo-detalle-suministro" class="app-almacen-distribucion-seccion-titulo">Detalle del suministro</h2>
+              <p class="app-almacen-distribucion-seccion-descripcion">Detalle del registro seleccionado, consultado al backend.</p>
+            </div>
+          </div>
+          <div class="app-almacen-distribucion-seccion-cuerpo">
+            <dl id="detalle-suministro" class="app-almacen-distribucion-detalle" data-app-origen="backend">
+              <div class="app-almacen-distribucion-detalle-item"><dt>Insumo</dt><dd id="detalle-suministro-insumo">—</dd></div>
+              <div class="app-almacen-distribucion-detalle-item"><dt>Código</dt><dd id="detalle-suministro-codigo">—</dd></div>
+              <div class="app-almacen-distribucion-detalle-item"><dt>Lote</dt><dd id="detalle-suministro-lote">—</dd></div>
+              <div class="app-almacen-distribucion-detalle-item"><dt>Cantidad suministrada</dt><dd id="detalle-suministro-cantidad">—</dd></div>
+              <div class="app-almacen-distribucion-detalle-item"><dt>Unidad de medida</dt><dd id="detalle-suministro-unidad">—</dd></div>
+              <div class="app-almacen-distribucion-detalle-item"><dt>Servicio</dt><dd id="detalle-suministro-servicio">—</dd></div>
+              <div class="app-almacen-distribucion-detalle-item"><dt>Fecha efectiva</dt><dd id="detalle-suministro-fecha-efectiva">—</dd></div>
+              <div class="app-almacen-distribucion-detalle-item"><dt>Fecha y hora real de registro</dt><dd id="detalle-suministro-fecha-registro">—</dd></div>
+              <div class="app-almacen-distribucion-detalle-item"><dt>Documento F-15-6C</dt><dd id="detalle-suministro-documento">—</dd></div>
+              <div class="app-almacen-distribucion-detalle-item"><dt>Usuario responsable</dt><dd id="detalle-suministro-usuario">—</dd></div>
+              <div class="app-almacen-distribucion-detalle-item"><dt>Estado</dt><dd id="detalle-suministro-estado">—</dd></div>
+            </dl>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <noscript>
+      <p class="app-almacen-distribucion-noscript">Este módulo requiere JavaScript habilitado para consultar datos reales del backend.</p>
+    </noscript>
+
+    <script type="module" src="distribucion.js"></script>
+  </body>
+</html>

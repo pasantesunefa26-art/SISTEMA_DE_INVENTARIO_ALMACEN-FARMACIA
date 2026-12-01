@@ -1,0 +1,1620 @@
+/**
+ * ============================================================================
+ * SISTEMA INSTITUCIONAL DE INVENTARIO HOSPITALARIO
+ * Archivo: Frontend/Almacen/Despachos/despachos.css
+ * ----------------------------------------------------------------------------
+ * Estilos específicos del módulo Despachos de Almacén.
+ *
+ * Esta hoja NO redefine variables ni componentes compartidos. Trabaja sobre
+ * los tokens de ../../Compartidos/CSS/base.css y reutiliza componentes.css,
+ * formularios.css y tablas.css. Solo ajusta la presentación del módulo:
+ * encabezado, resumen, pedidos relacionados, formulario de despacho,
+ * destinatarios, insumos/lotes, referencia F-15-6C, filtros, historial,
+ * detalle, modal y confirmaciones.
+ *
+ * El despacho se relaciona con pedidos y salidas F-15-6C, pero la salida
+ * F-15-6C es el movimiento responsable del descuento de inventario y se
+ * aplica una sola vez. Ningún estilo aquí implica doble descuento, FEFO,
+ * selección automática de lotes ni confirmación por escaneo.
+ *
+ * CONTENIDO
+ *   1. Alcance y estructura
+ *   2. Encabezado, ámbito, seguridad y mensajes
+ *   3. Resumen e indicadores
+ *   4. Secciones y disposición
+ *   5. Formulario, campos y listas buscables
+ *   6. Líneas de insumos, lotes y cantidades
+ *   7. Pedidos relacionados y relación F-15-6C
+ *   8. Filtros, tablas e historial
+ *   9. Panel de detalle y modal
+ *  10. Estados informados por backend
+ *  11. Accesibilidad, contraste y movimiento reducido
+ *  12. Responsive
+ * ============================================================================
+ */
+
+/* ============================================================================
+   1. ALCANCE Y ESTRUCTURA
+   ============================================================================ */
+
+.app-almacen-despachos-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  min-width: 0;
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+}
+
+.app-almacen-despachos-pagina [hidden] {
+  display: none !important;
+}
+
+.app-almacen-despachos-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  width: 100%;
+  max-width: var(--ancho-contenedor);
+  min-width: 0;
+  margin-inline: auto;
+  padding: var(--espacio-pagina);
+}
+
+.app-almacen-despachos-disposicion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+  gap: var(--espacio-5);
+  align-items: start;
+  min-width: 0;
+}
+
+.app-almacen-despachos-principal,
+.app-almacen-despachos-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  min-width: 0;
+}
+
+/* ============================================================================
+   2. ENCABEZADO, ÁMBITO, SEGURIDAD Y MENSAJES
+   ============================================================================ */
+
+.app-almacen-despachos-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+  min-width: 0;
+  padding: clamp(var(--espacio-4), 3vw, var(--espacio-6));
+  background:
+    linear-gradient(135deg, var(--color-primario-suave) 0%, transparent 58%),
+    var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-xl);
+  box-shadow: var(--sombra-sm);
+}
+
+.app-almacen-despachos-encabezado-texto {
+  flex: 1 1 34rem;
+  min-width: 0;
+}
+
+.app-almacen-despachos-identidad {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-4);
+  min-width: 0;
+}
+
+.app-almacen-despachos-identidad-icono {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 3.25rem;
+  height: 3.25rem;
+  color: var(--color-texto-inverso);
+  background: linear-gradient(145deg, var(--color-primario) 0%, var(--color-secundario) 100%);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-md);
+}
+
+.app-almacen-despachos-identidad-icono > svg,
+.app-almacen-despachos-identidad-icono > img {
+  width: var(--tamano-icono-lg);
+  height: var(--tamano-icono-lg);
+}
+
+.app-almacen-despachos-identidad-copia {
+  min-width: 0;
+}
+
+.app-almacen-despachos-modulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: 0 0 var(--espacio-1);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-negrita);
+  line-height: 1.4;
+  color: var(--color-info-texto);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio);
+}
+
+.app-almacen-despachos-modulo::before {
+  content: "";
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  background-color: var(--color-primario);
+  border-radius: var(--radio-completo);
+}
+
+.app-almacen-despachos-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-h2);
+  font-weight: var(--peso-negrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  letter-spacing: var(--espaciado-letras-titulos);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-descripcion {
+  max-width: var(--ancho-lectura);
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-despachos-ruta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  margin-block-start: var(--espacio-3);
+  padding: 0.3rem 0.7rem;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-completo);
+  box-shadow: var(--sombra-xs);
+}
+
+.app-almacen-despachos-ruta-modulo {
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-despachos-ruta-separador {
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-despachos-ruta-vista {
+  font-weight: var(--peso-negrita);
+  color: var(--color-primario);
+}
+
+.app-almacen-despachos-encabezado-acciones {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.app-almacen-despachos-encabezado-acciones .app-btn {
+  min-height: var(--altura-control-compacto);
+}
+
+.app-almacen-despachos-ambito {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+  min-width: 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  color: var(--color-info-texto);
+  background-color: var(--color-info-fondo);
+  border: 1px solid var(--color-info-borde);
+  border-inline-start-width: 0.3rem;
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-despachos-ambito-icono {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-block-start: 0.1rem;
+}
+
+.app-almacen-despachos-ambito-icono > svg {
+  width: var(--tamano-icono-sm);
+  height: var(--tamano-icono-sm);
+}
+
+.app-almacen-despachos-ambito-texto {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-ambito-etiqueta {
+  font-weight: var(--peso-negrita);
+}
+
+.app-almacen-despachos-seguridad {
+  min-width: 0;
+  margin: calc(-1 * var(--espacio-2)) 0 0;
+  padding-inline-start: var(--espacio-3);
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+  border-inline-start: 2px solid var(--color-borde);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-mensajes {
+  min-width: 0;
+}
+
+.app-almacen-despachos-mensaje-contenedor {
+  min-width: 0;
+}
+
+.app-almacen-despachos-mensaje-contenedor:empty {
+  display: none;
+}
+
+.app-almacen-despachos-mensaje-contenedor .app-alerta,
+.app-almacen-despachos-mensaje-contenedor .app-mensaje {
+  min-width: 0;
+  margin: 0;
+}
+
+.app-almacen-despachos-mensaje-contenedor > .app-alerta + .app-alerta,
+.app-almacen-despachos-mensaje-contenedor > .app-mensaje + .app-mensaje {
+  margin-block-start: var(--espacio-2);
+}
+
+/* ============================================================================
+   3. RESUMEN E INDICADORES
+   ============================================================================ */
+
+.app-almacen-despachos-resumen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  min-width: 0;
+  padding: clamp(var(--espacio-4), 2.5vw, var(--espacio-6));
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-xl);
+  box-shadow: var(--sombra-sm);
+}
+
+.app-almacen-despachos-resumen-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.app-almacen-despachos-resumen-texto {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+
+.app-almacen-despachos-resumen-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-h4);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  letter-spacing: var(--espaciado-letras-titulos);
+}
+
+.app-almacen-despachos-resumen-nota {
+  max-width: var(--ancho-lectura);
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-resumen-actualizado {
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.3rem 0.7rem;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-medio);
+  line-height: 1.4;
+  color: var(--color-texto-secundario);
+  background-color: var(--color-fondo-secundario);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-completo);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-estadisticas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.app-almacen-despachos-tarjeta {
+  min-width: 0;
+  transition: border-color var(--transicion-rapida), box-shadow var(--transicion-rapida);
+}
+
+.app-almacen-despachos-tarjeta:hover {
+  border-color: var(--color-primario-borde);
+  box-shadow: var(--sombra-md);
+}
+
+.app-almacen-despachos-tarjeta .app-card__cuerpo {
+  min-width: 0;
+}
+
+.app-almacen-despachos-tarjeta .app-card__etiqueta,
+.app-almacen-despachos-tarjeta .app-card__valor {
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-tarjeta-detalle {
+  min-width: 0;
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-tarjeta[data-app-estado-condicionado="true"] .app-card__icono {
+  color: var(--color-texto-secundario);
+  background-color: var(--color-fondo-secundario);
+}
+
+.app-almacen-despachos-tarjeta[data-app-estado-definido="false"] {
+  opacity: 0.65;
+}
+
+.app-almacen-despachos-tarjeta[data-app-indicador="total"] .app-card__icono {
+  color: var(--color-primario);
+  background-color: var(--color-primario-suave);
+}
+
+.app-almacen-despachos-tarjeta[data-app-indicador="en-proceso"] .app-card__icono {
+  color: var(--color-info-texto);
+  background-color: var(--color-info-fondo);
+}
+
+.app-almacen-despachos-tarjeta[data-app-indicador="completados"] .app-card__icono {
+  color: var(--color-exito-texto);
+  background-color: var(--color-exito-fondo);
+}
+
+.app-almacen-despachos-tarjeta[data-app-indicador="pendientes"] .app-card__icono {
+  color: var(--color-advertencia-texto);
+  background-color: var(--color-advertencia-fondo);
+}
+
+.app-almacen-despachos-tarjeta[data-app-indicador="periodo"] .app-card__icono {
+  color: var(--color-primario);
+  background-color: var(--color-primario-suave);
+}
+
+.app-almacen-despachos-tarjeta[data-app-indicador="insumos-entregados"] .app-card__icono {
+  color: var(--color-exito-texto);
+  background-color: var(--color-exito-fondo);
+}
+
+.app-almacen-despachos-resumen-nota-pie {
+  min-width: 0;
+  margin: 0;
+  padding-block-start: var(--espacio-3);
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+  border-block-start: 1px solid var(--color-borde-suave);
+  overflow-wrap: anywhere;
+}
+
+/* ============================================================================
+   4. SECCIONES Y DISPOSICIÓN
+   ============================================================================ */
+
+.app-almacen-despachos-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  min-width: 0;
+  padding: clamp(var(--espacio-4), 2.5vw, var(--espacio-6));
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-xl);
+  box-shadow: var(--sombra-sm);
+}
+
+.app-almacen-despachos-seccion-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.app-almacen-despachos-seccion-texto {
+  flex: 1 1 26rem;
+  min-width: 0;
+}
+
+.app-almacen-despachos-seccion-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-h4);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  letter-spacing: var(--espaciado-letras-titulos);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-seccion-descripcion {
+  max-width: var(--ancho-lectura);
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-despachos-seccion-acciones {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.app-almacen-despachos-seccion-cuerpo {
+  min-width: 0;
+}
+
+.app-almacen-despachos-seccion-cuerpo--sin-relleno {
+  margin-inline: calc(-1 * clamp(var(--espacio-4), 2.5vw, var(--espacio-6)));
+  margin-block-end: calc(-1 * clamp(var(--espacio-4), 2.5vw, var(--espacio-6)));
+  padding-inline: clamp(var(--espacio-4), 2.5vw, var(--espacio-6));
+}
+
+.app-almacen-despachos-nota {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+  overflow-wrap: anywhere;
+}
+
+/* ============================================================================
+   5. FORMULARIO, CAMPOS Y LISTAS BUSCABLES
+   ============================================================================ */
+
+.app-almacen-despachos-seccion-cuerpo > .app-formulario {
+  gap: var(--espacio-4);
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.app-almacen-despachos-seccion-cuerpo > .app-formulario .app-formulario__seccion {
+  min-width: 0;
+  padding-block-end: var(--espacio-4);
+  border-block-end: 1px solid var(--color-borde-suave);
+}
+
+.app-almacen-despachos-seccion-cuerpo > .app-formulario .app-formulario__seccion:last-of-type {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+.app-almacen-despachos-seccion-cuerpo .app-formulario__seccion-encabezado,
+.app-almacen-despachos-seccion-cuerpo .app-formulario__fila,
+.app-almacen-despachos-seccion-cuerpo .app-campo {
+  min-width: 0;
+}
+
+.app-almacen-despachos-seccion-cuerpo .app-formulario__seccion-descripcion {
+  max-width: var(--ancho-lectura);
+}
+
+.app-almacen-despachos-seccion-cuerpo .app-campo__ayuda,
+.app-almacen-despachos-seccion-cuerpo .app-formulario__nota-pie {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-seccion-cuerpo .app-campo__control--solo-lectura {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--altura-control);
+  padding: var(--espacio-2) var(--espacio-3);
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+  background-color: var(--color-fondo-secundario);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-sm);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-seccion-cuerpo .app-campo__control[type="date"] {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-almacen-despachos-seccion-cuerpo .app-campo__control[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+
+.app-almacen-despachos-seccion-cuerpo .app-campo__control--textarea {
+  min-height: calc(var(--altura-control) * 2.4);
+  resize: vertical;
+}
+
+.app-almacen-despachos-seccion-cuerpo .app-formulario__acciones {
+  justify-content: flex-end;
+  padding-block-start: var(--espacio-1);
+}
+
+.app-almacen-despachos-seccion-cuerpo .app-campo[data-app-invalido="true"] .app-campo__control,
+.app-almacen-despachos-seccion-cuerpo .app-campo[data-app-invalido="true"] .app-lista-buscable__input {
+  border-color: var(--color-error-borde);
+  background-color: var(--color-error-fondo);
+}
+
+.app-almacen-despachos-seccion-cuerpo .app-campo[data-app-invalido="true"] .app-campo__etiqueta {
+  color: var(--color-error-texto);
+}
+
+.app-almacen-despachos-seccion-cuerpo .app-campo__control[aria-invalid="true"],
+.app-almacen-despachos-seccion-cuerpo .app-lista-buscable__input[aria-invalid="true"] {
+  outline: var(--grosor-foco) solid var(--color-error-borde);
+  outline-offset: 0;
+}
+
+.app-almacen-despachos-seccion-cuerpo .app-btn:disabled,
+.app-almacen-despachos-seccion-cuerpo .app-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.app-almacen-despachos-seccion-cuerpo .app-btn[aria-disabled="true"]:hover {
+  transform: none;
+}
+
+.app-almacen-despachos-lista-buscable {
+  position: relative;
+  min-width: 0;
+}
+
+.app-almacen-despachos-lista-buscable .app-lista-buscable__wrapper {
+  position: relative;
+  min-width: 0;
+}
+
+.app-almacen-despachos-lista-buscable .app-lista-buscable__fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--espacio-1);
+  min-width: 0;
+}
+
+.app-almacen-despachos-lista-buscable .app-lista-buscable__input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--altura-control);
+  padding: var(--espacio-2) var(--espacio-3);
+  font-family: var(--fuente-base);
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto);
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  transition: border-color var(--transicion-rapida), box-shadow var(--transicion-rapida);
+}
+
+.app-almacen-despachos-lista-buscable .app-lista-buscable__input::placeholder {
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-despachos-lista-buscable .app-lista-buscable__input:focus-visible,
+.app-almacen-despachos-lista-buscable .app-lista-buscable__toggle:focus-visible,
+.app-almacen-despachos-lista-buscable .app-lista-buscable__lista:focus-visible,
+.app-almacen-despachos-lista-buscable .app-lista-buscable__item:focus-visible,
+.app-almacen-despachos-lista-buscable .app-lista-buscable__agregar:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--desplazamiento-foco);
+}
+
+.app-almacen-despachos-lista-buscable .app-lista-buscable__toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: var(--altura-control);
+  min-height: var(--altura-control);
+  padding: 0 var(--espacio-2);
+  color: var(--color-texto-secundario);
+  background-color: var(--color-fondo-secundario);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+  transition: color var(--transicion-rapida), background-color var(--transicion-rapida),
+    border-color var(--transicion-rapida);
+}
+
+.app-almacen-despachos-lista-buscable .app-lista-buscable__toggle:hover:not(:disabled) {
+  color: var(--color-primario);
+  background-color: var(--color-primario-suave);
+  border-color: var(--color-primario-borde);
+}
+
+.app-almacen-despachos-lista-buscable .app-lista-buscable__lista {
+  position: absolute;
+  z-index: var(--z-menu);
+  inset-block-start: calc(100% + 0.2rem);
+  inset-inline: 0;
+  max-height: 20rem;
+  margin: 0;
+  padding: var(--espacio-1);
+  overflow: auto;
+  list-style: none;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-lg);
+}
+
+.app-almacen-despachos-lista-buscable .app-lista-buscable__lista.is-hidden {
+  display: none;
+}
+
+.app-almacen-despachos-lista-buscable .app-lista-buscable__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  color: var(--color-texto);
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+}
+
+.app-almacen-despachos-lista-buscable .app-lista-buscable__item:hover,
+.app-almacen-despachos-lista-buscable .app-lista-buscable__item.is-focus {
+  background-color: var(--color-fondo-secundario);
+}
+
+.app-almacen-despachos-lista-buscable .app-lista-buscable__item.is-selected {
+  color: var(--color-primario);
+  background-color: var(--color-primario-suave);
+}
+
+.app-almacen-despachos-lista-buscable .app-lista-buscable__titulo {
+  min-width: 0;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-lista-buscable .app-lista-buscable__codigo,
+.app-almacen-despachos-lista-buscable .app-lista-buscable__detalle {
+  min-width: 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-lista-buscable .app-lista-buscable__codigo {
+  font-family: var(--fuente-monoespaciada);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-despachos-lista-buscable .app-lista-buscable__vacio,
+.app-almacen-despachos-lista-buscable .app-lista-buscable__estado {
+  min-width: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-lista-buscable .app-lista-buscable__vacio {
+  text-align: center;
+}
+
+.app-almacen-despachos-lista-buscable.is-loading .app-lista-buscable__input,
+.app-almacen-despachos-lista-buscable[data-app-cargando="true"] .app-lista-buscable__input {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-fondo-secundario) 0%,
+    var(--color-primario-suave) 50%,
+    var(--color-fondo-secundario) 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  border-color: var(--color-primario-borde);
+}
+
+.app-almacen-despachos-lista-buscable.is-loading .app-lista-buscable__estado,
+.app-almacen-despachos-lista-buscable[data-app-cargando="true"] .app-lista-buscable__estado {
+  color: var(--color-info-texto);
+}
+
+.app-almacen-despachos-lista-buscable .app-lista-buscable__estado.is-error,
+.app-almacen-despachos-lista-buscable.is-error .app-lista-buscable__estado {
+  color: var(--color-error-texto);
+}
+
+.app-almacen-despachos-lista-buscable.is-error .app-lista-buscable__input {
+  border-color: var(--color-error-borde);
+  background-color: var(--color-error-fondo);
+}
+
+.app-almacen-despachos-lista-buscable.is-disabled .app-lista-buscable__input,
+.app-almacen-despachos-lista-buscable.is-disabled .app-lista-buscable__toggle,
+.app-almacen-despachos-lista-buscable .app-lista-buscable__input:disabled,
+.app-almacen-despachos-lista-buscable .app-lista-buscable__toggle:disabled,
+.app-almacen-despachos-lista-buscable .app-lista-buscable__agregar:disabled {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  cursor: not-allowed;
+}
+
+.app-almacen-despachos-lista-buscable[data-app-dependencia] .app-lista-buscable__estado {
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-despachos-lista-buscable[data-app-control-dependencia] {
+  padding-inline-start: var(--espacio-2);
+  border-inline-start: 2px solid var(--color-borde-suave);
+}
+
+.app-almacen-despachos-lista-buscable:not(.is-disabled)[data-app-lista-seleccionado]:not([data-app-lista-seleccionado=""]) .app-lista-buscable__input {
+  border-color: var(--color-primario-borde);
+  background-color: var(--color-primario-suave);
+}
+
+/* Indicadores visuales para insumo/lote: ayudan a distinguir campos, sin FEFO. */
+.app-almacen-despachos-lista-buscable[data-app-lista-tipo="insumo"] .app-lista-buscable__input {
+  border-inline-start-width: 3px;
+  border-inline-start-color: var(--color-primario);
+}
+
+.app-almacen-despachos-lista-buscable[data-app-lista-tipo="lote"] .app-lista-buscable__input {
+  border-inline-start-width: 3px;
+  border-inline-start-color: var(--color-info);
+}
+
+/* ============================================================================
+   6. LÍNEAS DE INSUMOS, LOTES Y CANTIDADES
+   ============================================================================ */
+
+.app-almacen-despachos-lineas {
+  display: grid;
+  gap: var(--espacio-4);
+  min-width: 0;
+}
+
+.app-almacen-despachos-linea {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  min-width: 0;
+  padding: var(--espacio-4);
+  background-color: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-inline-start: 0.25rem solid var(--color-primario-borde);
+  border-radius: var(--radio-lg);
+}
+
+.app-almacen-despachos-linea-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+  min-width: 0;
+  padding-block-end: var(--espacio-2);
+  border-block-end: 1px solid var(--color-borde-suave);
+}
+
+.app-almacen-despachos-linea-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-base);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+}
+
+.app-almacen-despachos-linea-nota {
+  flex: 1 1 18rem;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-linea-cuerpo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-3) var(--espacio-4);
+  min-width: 0;
+}
+
+.app-almacen-despachos-linea-cuerpo .app-campo__control[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+
+#existencia-disponible-despacho {
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+#existencia-disponible-despacho[data-app-saldo-insuficiente="true"] {
+  color: var(--color-error-texto);
+  background-color: var(--color-error-fondo);
+  border-color: var(--color-error-borde);
+}
+
+/* ============================================================================
+   7. PEDIDOS RELACIONADOS Y RELACIÓN F-15-6C
+   ============================================================================ */
+
+/* La referencia F-15-6C se destaca como vínculo documental, no como segundo
+   movimiento de descuento. */
+#grupo-referencia-f15-6c-despacho .app-campo__control {
+  border-inline-start-width: 3px;
+  border-inline-start-color: var(--color-info);
+}
+
+#grupo-referencia-f15-6c-despacho .app-campo__ayuda {
+  color: var(--color-info-texto);
+}
+
+.app-almacen-despachos-tabla[data-app-origen="backend"] .app-tabla__fila[data-app-relacion="f15-6c"] > :first-child,
+.app-almacen-despachos-tabla .app-tabla__fila[data-app-relacion="f15-6c"] > :first-child {
+  box-shadow: inset 0.25rem 0 0 var(--color-info);
+}
+
+/* ============================================================================
+   8. FILTROS, TABLAS E HISTORIAL
+   ============================================================================ */
+
+.app-almacen-despachos-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--espacio-3);
+  align-items: start;
+  min-width: 0;
+}
+
+.app-almacen-despachos-filtros .app-campo {
+  min-width: 0;
+}
+
+.app-almacen-despachos-filtro-busqueda {
+  grid-column: span 2;
+}
+
+.app-almacen-despachos-filtro-busqueda .app-campo__busqueda {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.app-almacen-despachos-filtro-busqueda .app-campo__busqueda-icono {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--espacio-3);
+  display: inline-grid;
+  place-items: center;
+  color: var(--color-texto-tenue);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.app-almacen-despachos-filtro-busqueda .app-campo__busqueda-icono > svg {
+  width: var(--tamano-icono-sm);
+  height: var(--tamano-icono-sm);
+}
+
+.app-almacen-despachos-filtro-busqueda .app-campo__busqueda > .app-campo__control {
+  padding-inline-start: calc(var(--espacio-3) + var(--tamano-icono-sm) + var(--espacio-2));
+}
+
+.app-almacen-despachos-filtro-fechas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-3);
+  align-items: start;
+  min-width: 0;
+  padding: var(--espacio-3);
+  background-color: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-despachos-filtros .app-campo__ayuda {
+  margin: 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-despachos-filtros-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.app-almacen-despachos-filtros-acciones .app-btn {
+  flex: 0 0 auto;
+}
+
+.app-almacen-despachos-filtros-acciones[data-app-paginacion] {
+  justify-content: flex-end;
+  margin-block-start: var(--espacio-3);
+  padding-block-start: var(--espacio-3);
+  border-block-start: 1px solid var(--color-borde-suave);
+}
+
+.app-almacen-despachos-tabla-marco {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-despachos-tabla-marco:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--desplazamiento-foco);
+}
+
+.app-almacen-despachos-tabla-marco::-webkit-scrollbar {
+  height: 0.55rem;
+}
+
+.app-almacen-despachos-tabla-marco::-webkit-scrollbar-track {
+  background-color: var(--color-fondo-secundario);
+}
+
+.app-almacen-despachos-tabla-marco::-webkit-scrollbar-thumb {
+  background-color: var(--color-borde);
+  border-radius: var(--radio-completo);
+}
+
+.app-almacen-despachos-tabla {
+  width: 100%;
+  min-width: 62rem;
+  table-layout: fixed;
+}
+
+#tabla-pedidos-despacho.app-almacen-despachos-tabla {
+  min-width: 68rem;
+}
+
+#tabla-despachos.app-almacen-despachos-tabla {
+  min-width: 84rem;
+}
+
+#modal-detalle-despacho-tabla-lineas.app-almacen-despachos-tabla {
+  min-width: 44rem;
+}
+
+.app-almacen-despachos-tabla .app-tabla__celda {
+  min-width: 0;
+  padding: var(--espacio-3);
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto);
+  text-align: start;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-tabla .app-tabla__celda--encabezado {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-contenido);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto-secundario);
+  background-color: var(--color-fondo-secundario);
+  border-block-end: 1px solid var(--color-borde);
+}
+
+.app-almacen-despachos-tabla .app-tabla__fila + .app-tabla__fila > .app-tabla__celda {
+  border-block-start: 1px solid var(--color-borde-suave);
+}
+
+.app-almacen-despachos-tabla .app-tabla__celda--numero {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.app-almacen-despachos-tabla .app-tabla__celda--codigo,
+.app-almacen-despachos-tabla .app-tabla__celda[data-app-tipo="codigo"],
+.app-almacen-despachos-tabla .app-tabla__celda[data-app-tipo="lote"] {
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-xs);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-despachos-tabla .app-tabla__estado-vacio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-width: 0;
+  padding: var(--espacio-5) var(--espacio-3);
+  text-align: center;
+}
+
+.app-almacen-despachos-tabla .app-tabla__estado-vacio-titulo {
+  margin: 0;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-despachos-tabla .app-tabla__estado-vacio-texto {
+  min-width: 0;
+  max-width: 34rem;
+  margin: 0 auto;
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-tabla .app-badge {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-tabla-desplazamiento {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-width: 0;
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-despachos-tabla-desplazamiento-icono {
+  flex: 0 0 auto;
+  font-size: var(--texto-base);
+  color: var(--color-primario);
+}
+
+/* ============================================================================
+   9. PANEL DE DETALLE Y MODAL
+   ============================================================================ */
+
+.app-almacen-despachos-detalle {
+  position: sticky;
+  inset-block-start: var(--espacio-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  min-width: 0;
+  padding: clamp(var(--espacio-4), 2.5vw, var(--espacio-6));
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-xl);
+  box-shadow: var(--sombra-sm);
+}
+
+.app-almacen-despachos-detalle-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+  min-width: 0;
+  padding-block-end: var(--espacio-3);
+  border-block-end: 1px solid var(--color-borde-suave);
+}
+
+.app-almacen-despachos-detalle-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-h5);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  letter-spacing: var(--espaciado-letras-titulos);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-detalle-subtitulo {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-despachos-detalle-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.app-almacen-despachos-resumen-lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-3);
+  min-width: 0;
+  margin: 0;
+}
+
+.app-almacen-despachos-resumen-item {
+  min-width: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  background-color: var(--color-superficie-alterna);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-sm);
+}
+
+.app-almacen-despachos-resumen-item dt {
+  min-width: 0;
+  margin: 0 0 var(--espacio-1);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-resumen-item dd {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+#modal-detalle-despacho .app-modal__dialogo {
+  width: min(100%, 72rem);
+  max-width: 72rem;
+}
+
+#modal-detalle-despacho .app-modal__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  min-width: 0;
+}
+
+.app-almacen-despachos-modal-subtitulo {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-h5);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+#modal-detalle-despacho .app-almacen-despachos-tabla-marco {
+  max-height: 22rem;
+}
+
+.app-almacen-despachos-modal-estado {
+  min-width: 0;
+  min-height: 1.25rem;
+  margin: 0;
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-modal-estado[data-app-mensaje="error"] {
+  color: var(--color-error-texto);
+}
+
+.app-almacen-despachos-modal-estado[data-app-mensaje="confirmacion"] {
+  color: var(--color-exito-texto);
+}
+
+#modal-detalle-despacho .app-modal__pie {
+  justify-content: flex-end;
+}
+
+#modal-detalle-despacho .app-modal__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+.app-almacen-despachos-confirmacion .app-modal__dialogo {
+  max-width: 34rem;
+}
+
+.app-almacen-despachos-confirmacion .app-modal__cuerpo {
+  padding-block: var(--espacio-5);
+}
+
+.app-almacen-despachos-confirmacion .app-modal__pie {
+  justify-content: flex-end;
+  border-block-start: 1px solid var(--color-borde-suave);
+}
+
+/* ============================================================================
+   10. ESTADOS INFORMADOS POR BACKEND
+   ============================================================================ */
+
+/* Solo se estilizan estados reales esperados del backend. No se inventan. */
+.app-almacen-despachos-estado,
+.app-almacen-despachos-detalle .app-badge[data-app-estado],
+.app-almacen-despachos-tabla .app-badge[data-app-estado],
+#modal-detalle-despacho dd[data-app-estado] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.2rem 0.55rem;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  color: var(--color-texto-secundario);
+  background-color: var(--color-fondo-secundario);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-completo);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-despachos-estado::before,
+.app-almacen-despachos-detalle .app-badge[data-app-estado]::before,
+.app-almacen-despachos-tabla .app-badge[data-app-estado]::before,
+#modal-detalle-despacho dd[data-app-estado]::before {
+  content: "•";
+  flex: 0 0 auto;
+  font-weight: var(--peso-negrita);
+  line-height: 1;
+}
+
+.app-almacen-despachos-detalle :is(.app-badge, .app-almacen-despachos-estado)[data-app-estado="En proceso"],
+.app-almacen-despachos-tabla :is(.app-badge, .app-almacen-despachos-estado, .app-tabla__celda--estado)[data-app-estado="En proceso"],
+#modal-detalle-despacho [data-app-estado="En proceso"] {
+  color: var(--color-info-texto);
+  background-color: var(--color-info-fondo);
+  border-color: var(--color-info-borde);
+}
+
+.app-almacen-despachos-detalle :is(.app-badge, .app-almacen-despachos-estado)[data-app-estado="Pendiente"],
+.app-almacen-despachos-tabla :is(.app-badge, .app-almacen-despachos-estado, .app-tabla__celda--estado)[data-app-estado="Pendiente"],
+#modal-detalle-despacho [data-app-estado="Pendiente"] {
+  color: var(--color-advertencia-texto);
+  background-color: var(--color-advertencia-fondo);
+  border-color: var(--color-advertencia-borde);
+  border-style: dashed;
+}
+
+.app-almacen-despachos-detalle :is(.app-badge, .app-almacen-despachos-estado)[data-app-estado="Completado"],
+.app-almacen-despachos-tabla :is(.app-badge, .app-almacen-despachos-estado, .app-tabla__celda--estado)[data-app-estado="Completado"],
+#modal-detalle-despacho [data-app-estado="Completado"] {
+  color: var(--color-exito-texto);
+  background-color: var(--color-exito-fondo);
+  border-color: var(--color-exito-borde);
+}
+
+.app-almacen-despachos-detalle :is(.app-badge, .app-almacen-despachos-estado)[data-app-estado="Anulado"],
+.app-almacen-despachos-tabla :is(.app-badge, .app-almacen-despachos-estado, .app-tabla__celda--estado)[data-app-estado="Anulado"],
+#modal-detalle-despacho [data-app-estado="Anulado"] {
+  color: var(--color-texto-tenue);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  border-style: dotted;
+}
+
+.app-almacen-despachos-detalle :is(.app-badge, .app-almacen-despachos-estado)[data-app-estado="Fallido"],
+.app-almacen-despachos-tabla :is(.app-badge, .app-almacen-despachos-estado, .app-tabla__celda--estado)[data-app-estado="Fallido"],
+#modal-detalle-despacho [data-app-estado="Fallido"] {
+  color: var(--color-error-texto);
+  background-color: var(--color-error-fondo);
+  border-color: var(--color-error-borde);
+  border-style: double;
+  border-width: 2px;
+}
+
+.app-almacen-despachos-tabla .app-tabla__fila[data-app-estado-fila="En proceso"] > :first-child {
+  box-shadow: inset 0.25rem 0 0 var(--color-info);
+}
+
+.app-almacen-despachos-tabla .app-tabla__fila[data-app-estado-fila="Pendiente"] > :first-child {
+  box-shadow: inset 0.25rem 0 0 var(--color-advertencia);
+}
+
+.app-almacen-despachos-tabla .app-tabla__fila[data-app-estado-fila="Completado"] > :first-child {
+  box-shadow: inset 0.25rem 0 0 var(--color-exito);
+}
+
+.app-almacen-despachos-tabla .app-tabla__fila[data-app-estado-fila="Anulado"] > :first-child {
+  box-shadow: inset 0.25rem 0 0 var(--color-borde-fuerte);
+}
+
+.app-almacen-despachos-tabla .app-tabla__fila[data-app-estado-fila="Fallido"] > :first-child {
+  box-shadow: inset 0.25rem 0 0 var(--color-error);
+}
+
+.app-almacen-despachos-tabla .app-tabla__fila[data-app-estado-fila="Anulado"] > .app-tabla__celda {
+  color: var(--color-texto-tenue);
+  background-color: var(--color-deshabilitado-fondo);
+}
+
+.app-almacen-despachos-pagina .app-btn[data-app-procesando="true"],
+.app-almacen-despachos-pagina .app-btn--cargando,
+#modal-detalle-despacho .app-btn[data-app-procesando="true"],
+#modal-detalle-despacho .app-btn--cargando {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  box-shadow: none;
+  cursor: progress;
+  pointer-events: none;
+}
+
+/* ============================================================================
+   11. ACCESIBILIDAD, CONTRASTE Y MOVIMIENTO REDUCIDO
+   ============================================================================ */
+
+.app-almacen-despachos-pagina .app-btn:focus-visible,
+.app-almacen-despachos-pagina .app-campo__control:focus-visible,
+.app-almacen-despachos-pagina .app-lista-buscable__item:focus-visible,
+.app-almacen-despachos-pagina .app-tabla-marco:focus-visible,
+#modal-detalle-despacho .app-btn:focus-visible,
+#modal-detalle-despacho .app-tabla-marco:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--desplazamiento-foco);
+}
+
+.app-almacen-despachos-pagina :is(.app-btn, .app-campo__control, .app-lista-buscable__input):disabled,
+.app-almacen-despachos-pagina :is(.app-btn, .app-campo__control, .app-lista-buscable__input)[aria-disabled="true"] {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+@media (prefers-contrast: more) {
+  .app-almacen-despachos-seccion,
+  .app-almacen-despachos-resumen,
+  .app-almacen-despachos-detalle,
+  .app-almacen-despachos-linea,
+  .app-almacen-despachos-tabla-marco,
+  .app-almacen-despachos-lista-buscable .app-lista-buscable__lista,
+  .app-almacen-despachos-lista-buscable .app-lista-buscable__input,
+  .app-almacen-despachos-lista-buscable .app-lista-buscable__toggle {
+    border-color: var(--color-borde-fuerte);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-almacen-despachos-pagina *,
+  .app-almacen-despachos-pagina *::before,
+  .app-almacen-despachos-pagina *::after,
+  #modal-detalle-despacho *,
+  #modal-detalle-despacho *::before,
+  #modal-detalle-despacho *::after {
+    scroll-behavior: auto !important;
+    animation-duration: var(--duracion-instantanea) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--duracion-instantanea) !important;
+  }
+}
+
+/* ============================================================================
+   12. RESPONSIVE
+   ============================================================================ */
+
+@media (min-width: 1200px) {
+  .app-almacen-despachos-linea-cuerpo {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  .app-almacen-despachos-disposicion {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-almacen-despachos-lateral {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    align-items: start;
+  }
+
+  .app-almacen-despachos-detalle {
+    position: static;
+  }
+}
+
+@media (max-width: 900px) {
+  .app-almacen-despachos-encabezado {
+    align-items: stretch;
+  }
+
+  .app-almacen-despachos-encabezado-texto {
+    flex-basis: 100%;
+  }
+
+  .app-almacen-despachos-encabezado-acciones {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+
+  .app-almacen-despachos-filtro-busqueda {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-almacen-despachos-contenido {
+    padding: var(--espacio-3);
+  }
+
+  .app-almacen-despachos-pagina,
+  .app-almacen-despachos-contenido,
+  .app-almacen-despachos-principal,
+  .app-almacen-despachos-lateral,
+  .app-almacen-despachos-seccion,
+  .app-almacen-despachos-resumen,
+  .app-almacen-despachos-detalle {
+    gap: var(--espacio-3);
+  }
+
+  .app-almacen-despachos-identidad {
+    gap: var(--espacio-3);
+  }
+
+  .app-almacen-despachos-identidad-icono {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .app-almacen-despachos-titulo {
+    font-size: var(--texto-h3);
+  }
+
+  .app-almacen-despachos-estadisticas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-almacen-despachos-seccion-cuerpo > .app-formulario .app-formulario__fila--2,
+  .app-almacen-despachos-resumen-lista,
+  #modal-detalle-despacho .app-almacen-despachos-resumen-lista {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-almacen-despachos-filtro-fechas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-almacen-despachos-filtros-acciones[data-app-paginacion] {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 520px) {
+  .app-almacen-despachos-encabezado,
+  .app-almacen-despachos-resumen,
+  .app-almacen-despachos-seccion,
+  .app-almacen-despachos-detalle {
+    padding: var(--espacio-3);
+    border-radius: var(--radio-lg);
+  }
+
+  .app-almacen-despachos-seccion-cuerpo--sin-relleno {
+    margin-inline: calc(-1 * var(--espacio-3));
+    margin-block-end: calc(-1 * var(--espacio-3));
+    padding-inline: var(--espacio-3);
+  }
+
+  .app-almacen-despachos-encabezado-acciones .app-btn {
+    flex: 1 1 100%;
+  }
+
+  .app-almacen-despachos-ambito {
+    flex-direction: column;
+    gap: var(--espacio-2);
+  }
+
+  .app-almacen-despachos-estadisticas,
+  .app-almacen-despachos-linea-cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-almacen-despachos-linea {
+    padding: var(--espacio-3);
+  }
+
+  .app-almacen-despachos-linea-cabecera {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .app-almacen-despachos-seccion-cuerpo .app-formulario__acciones,
+  .app-almacen-despachos-filtros-acciones {
+    justify-content: stretch;
+  }
+
+  .app-almacen-despachos-seccion-cuerpo .app-formulario__acciones .app-btn,
+  .app-almacen-despachos-filtros-acciones .app-btn {
+    flex: 1 1 auto;
+  }
+
+  .app-almacen-despachos-lista-buscable .app-lista-buscable__lista {
+    max-height: 16rem;
+  }
+
+  #modal-detalle-despacho .app-modal__dialogo {
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+
+  #modal-detalle-despacho .app-modal__cuerpo {
+    padding-inline: var(--espacio-3);
+  }
+}
