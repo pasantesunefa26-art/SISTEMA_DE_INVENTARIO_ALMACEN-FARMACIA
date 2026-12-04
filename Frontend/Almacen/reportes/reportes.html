@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Reportes de Almacén del Sistema Institucional de Inventario Hospitalario. Consulta consolidada de inventario, entradas, salidas, Kardex, distribución por servicios y despachos a partir de datos reales del backend."
+    />
+    <title>Almacén / Reportes</title>
+    <link rel="stylesheet" href="../../compartidos/css/base.css" />
+    <link rel="stylesheet" href="../../compartidos/css/componentes.css" />
+    <link rel="stylesheet" href="../../compartidos/css/formularios.css" />
+    <link rel="stylesheet" href="../../compartidos/css/tablas.css" />
+    <link rel="stylesheet" href="reportes.css" />
+  </head>
+  <body>
+    <div class="app-almacen-reportes-pagina" data-app-modulo="ALMACEN" data-app-vista="REPORTES">
+      <div class="app-almacen-reportes-contenido">
+        <!-- Encabezado -->
+        <header class="app-almacen-reportes-encabezado" aria-label="Encabezado de Reportes de Almacén">
+          <div class="app-almacen-reportes-encabezado-texto">
+            <p class="app-almacen-reportes-modulo">Almacén</p>
+            <h1 class="app-almacen-reportes-titulo">Reportes de Almacén</h1>
+            <p class="app-almacen-reportes-descripcion">
+              Consulta información consolidada de las operaciones de Almacén a partir de registros reales devueltos por el backend. Los reportes no usan datos de demostración, no modifican inventario y no se conectan directamente a MySQL.
+            </p>
+            <p class="app-almacen-reportes-ruta" aria-label="Ruta del módulo">
+              <span>Almacén</span>
+              <span aria-hidden="true">/</span>
+              <span>Reportes</span>
+            </p>
+          </div>
+          <div class="app-almacen-reportes-encabezado-acciones">
+            <div class="app-almacen-reportes-acciones-grupo" role="group" aria-label="Acciones de impresión y exportación de reportes">
+              <button
+                type="button"
+                id="btn-exportar-reporte"
+                class="app-btn app-btn--secundario"
+                data-app-accion="exportar-reporte"
+                data-app-soporte="exportacion"
+                aria-describedby="nota-acciones-reportes"
+                hidden
+              >
+                Exportar reporte
+              </button>
+              <button
+                type="button"
+                id="btn-imprimir-reporte"
+                class="app-btn app-btn--secundario"
+                data-app-accion="imprimir-reporte"
+                data-app-soporte="impresion"
+                aria-describedby="nota-acciones-reportes"
+                hidden
+              >
+                Imprimir
+              </button>
+            </div>
+            <p id="nota-acciones-reportes" class="app-almacen-reportes-nota-acciones">
+              La impresión y la exportación se habilitan únicamente cuando el backend confirma soporte, permisos y un reporte consultado con datos reales.
+            </p>
+          </div>
+        </header>
+
+        <!-- Reglas y alcance -->
+        <div
+          class="app-almacen-reportes-ambito"
+          role="note"
+          aria-label="Reglas de consulta de reportes de Almacén"
+          data-app-origen="backend"
+          data-app-acceso="ALMACEN,SUPERADMIN"
+          data-app-rechazar="FARMACIA"
+          data-app-contexto-backend="true"
+          data-app-autorizacion-servidor="true"
+          data-app-solo-consulta="true"
+        >
+          <p>
+            <strong>Consulta consolidada:</strong> cada reporte se genera con la información real disponible en el sistema. No se crean reportes ficticios, no se estiman totales y no se sustituyen campos inexistentes.
+          </p>
+          <p>
+            <strong>Movimientos y existencias:</strong> las entradas, salidas y existencias se diferencian según los registros del backend. Los pedidos y despachos se relacionan con sus movimientos, pero no se contabilizan dos veces los descuentos de inventario.
+          </p>
+          <p>
+            <strong>Acceso y permisos:</strong> la pantalla está destinada a usuarios autorizados de Almacén y SuperAdmin con contexto de Almacén confirmado por el backend. La autorización definitiva se valida en el servidor en cada consulta, vista previa y exportación.
+          </p>
+        </div>
+
+        <!-- Mensajes -->
+        <section class="app-almacen-reportes-mensajes" aria-label="Mensajes de reportes">
+          <div id="mensaje-reportes" class="app-almacen-reportes-mensaje-contenedor" role="status" aria-live="polite" aria-atomic="true"></div>
+          <noscript>
+            <p class="app-almacen-reportes-nota-sin-script">Este módulo requiere JavaScript para consultar los reportes reales del backend.</p>
+          </noscript>
+        </section>
+
+        <main class="app-almacen-reportes-principal">
+          <!-- Selección del tipo de reporte -->
+          <section class="app-almacen-reportes-seccion" aria-labelledby="titulo-tipo-reporte">
+            <div class="app-almacen-reportes-seccion-cabecera">
+              <div>
+                <h2 id="titulo-tipo-reporte" class="app-almacen-reportes-seccion-titulo">Selección del tipo de reporte</h2>
+                <p class="app-almacen-reportes-seccion-descripcion">
+                  Elija el informe que desea consultar. La disponibilidad real, los filtros aplicables y las columnas mostradas dependen de los datos y servicios soportados por el backend.
+                </p>
+              </div>
+            </div>
+            <div class="app-almacen-reportes-seccion-cuerpo">
+              <div class="app-almacen-reportes-tipos" role="list" aria-label="Reportes disponibles de Almacén">
+                <button
+                  type="button"
+                  id="tipo-reporte-inventario-general"
+                  class="app-almacen-reportes-tipo"
+                  role="listitem"
+                  data-app-reportes-tipo="INVENTARIO_GENERAL"
+                  aria-pressed="false"
+                >
+                  <span class="app-almacen-reportes-tipo-codigo" aria-hidden="true">A.</span>
+                  <span class="app-almacen-reportes-tipo-titulo">Inventario general</span>
+                  <span class="app-almacen-reportes-tipo-descripcion">
+                    Insumos registrados con código, categoría, unidad, número de lotes y existencia informada por el backend.
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  id="tipo-reporte-existencias-insumo"
+                  class="app-almacen-reportes-tipo"
+                  role="listitem"
+                  data-app-reportes-tipo="EXISTENCIAS_POR_INSUMO"
+                  aria-pressed="false"
+                >
+                  <span class="app-almacen-reportes-tipo-codigo" aria-hidden="true">B.</span>
+                  <span class="app-almacen-reportes-tipo-titulo">Existencias por insumo</span>
+                  <span class="app-almacen-reportes-tipo-descripcion">
+                    Existencia consolidada por insumo, sin mezclarla con el detalle individual de cada lote.
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  id="tipo-reporte-existencias-lote"
+                  class="app-almacen-reportes-tipo"
+                  role="listitem"
+                  data-app-reportes-tipo="EXISTENCIAS_POR_LOTE"
+                  aria-pressed="false"
+                >
+                  <span class="app-almacen-reportes-tipo-codigo" aria-hidden="true">C.</span>
+                  <span class="app-almacen-reportes-tipo-titulo">Existencias por lote</span>
+                  <span class="app-almacen-reportes-tipo-descripcion">
+                    Detalle de lotes con vencimiento, ubicación, código de barras y existencia actual cuando estén disponibles.
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  id="tipo-reporte-entradas-f15"
+                  class="app-almacen-reportes-tipo"
+                  role="listitem"
+                  data-app-reportes-tipo="ENTRADAS_F15"
+                  aria-pressed="false"
+                >
+                  <span class="app-almacen-reportes-tipo-codigo" aria-hidden="true">D.</span>
+                  <span class="app-almacen-reportes-tipo-titulo">Entradas F-15</span>
+                  <span class="app-almacen-reportes-tipo-descripcion">
+                    Entradas registradas con documento F-15, procedencia, insumo, lote, cantidad, fecha y responsable.
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  id="tipo-reporte-salidas-f15-6c"
+                  class="app-almacen-reportes-tipo"
+                  role="listitem"
+                  data-app-reportes-tipo="SALIDAS_F15_6C"
+                  aria-pressed="false"
+                >
+                  <span class="app-almacen-reportes-tipo-codigo" aria-hidden="true">E.</span>
+                  <span class="app-almacen-reportes-tipo-titulo">Salidas F-15-6C</span>
+                  <span class="app-almacen-reportes-tipo-descripcion">
+                    Salidas autorizadas con documento F-15-6C, destino o servicio, insumo, lote, cantidad y responsable.
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  id="tipo-reporte-salidas-pacientes"
+                  class="app-almacen-reportes-tipo"
+                  role="listitem"
+                  data-app-reportes-tipo="SALIDAS_PACIENTES"
+                  aria-pressed="false"
+                >
+                  <span class="app-almacen-reportes-tipo-codigo" aria-hidden="true">F.</span>
+                  <span class="app-almacen-reportes-tipo-titulo">Salidas a pacientes</span>
+                  <span class="app-almacen-reportes-tipo-descripcion">
+                    Movimientos de salida con destino registrado, usando solo los campos reales informados por el backend. No se inventan datos clínicos ni identificadores de paciente.
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  id="tipo-reporte-movimientos-kardex"
+                  class="app-almacen-reportes-tipo"
+                  role="listitem"
+                  data-app-reportes-tipo="MOVIMIENTOS_KARDEX"
+                  aria-pressed="false"
+                >
+                  <span class="app-almacen-reportes-tipo-codigo" aria-hidden="true">G.</span>
+                  <span class="app-almacen-reportes-tipo-titulo">Movimientos de Kardex</span>
+                  <span class="app-almacen-reportes-tipo-descripcion">
+                    Historial cronológico con entradas, salidas y saldo resultante cuando el backend los informa. No se recalculan saldos en el navegador.
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  id="tipo-reporte-distribucion-servicios"
+                  class="app-almacen-reportes-tipo"
+                  role="listitem"
+                  data-app-reportes-tipo="DISTRIBUCION_SERVICIOS"
+                  aria-pressed="false"
+                >
+                  <span class="app-almacen-reportes-tipo-codigo" aria-hidden="true">H.</span>
+                  <span class="app-almacen-reportes-tipo-titulo">Distribución por servicios</span>
+                  <span class="app-almacen-reportes-tipo-descripcion">
+                    Insumos entregados a servicios hospitalarios según los movimientos con destino de servicio registrados en el sistema.
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  id="tipo-reporte-pedidos-despachos"
+                  class="app-almacen-reportes-tipo"
+                  role="listitem"
+                  data-app-reportes-tipo="PEDIDOS_DESPACHOS"
+                  data-app-reportes-requiere-backend="pedidos-despachos"
+                  aria-pressed="false"
+                >
+                  <span class="app-almacen-reportes-tipo-codigo" aria-hidden="true">I.</span>
+                  <span class="app-almacen-reportes-tipo-titulo">Pedidos y despachos</span>
+                  <span class="app-almacen-reportes-tipo-descripcion">
+                    Relación entre pedidos, despachos y movimientos cuando el backend la exponga. No duplica descuentos de inventario.
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  id="tipo-reporte-resumen-periodo"
+                  class="app-almacen-reportes-tipo"
+                  role="listitem"
+                  data-app-reportes-tipo="RESUMEN_PERIODO"
+                  aria-pressed="false"
+                >
+                  <span class="app-almacen-reportes-tipo-codigo" aria-hidden="true">J.</span>
+                  <span class="app-almacen-reportes-tipo-titulo">Resumen por período</span>
+                  <span class="app-almacen-reportes-tipo-descripcion">
+                    Entradas, salidas y existencias del período con totales y subtotales únicamente cuando provengan del backend.
+                  </span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Filtros de consulta -->
+          <section class="app-almacen-reportes-seccion" aria-labelledby="titulo-filtros-reportes">
+            <div class="app-almacen-reportes-seccion-cabecera">
+              <div>
+                <h2 id="titulo-filtros-reportes" class="app-almacen-reportes-seccion-titulo">Filtros y criterios de consulta</h2>
+                <p class="app-almacen-reportes-seccion-descripcion">
+                  Los criterios se habilitan según el reporte seleccionado. Use fechas, insumo, lote, servicio, tipo de movimiento o procedencia únicamente cuando correspondan y estén soportados por el backend.
+                </p>
+              </div>
+            </div>
+            <div class="app-almacen-reportes-seccion-cuerpo">
+              <form
+                id="form-reportes"
+                class="app-formulario"
+                novalidate
+                autocomplete="off"
+                data-app-origen="backend"
+                data-app-solo-consulta="true"
+              >
+                <fieldset class="app-formulario__seccion">
+                  <legend class="app-formulario__seccion-encabezado">
+                    <span class="app-formulario__seccion-titulo">Reporte a consultar</span>
+                    <span class="app-formulario__seccion-descripcion">Puede elegirlo aquí o seleccionarlo en la sección anterior.</span>
+                  </legend>
+
+                  <div class="app-formulario__fila app-formulario__fila--1">
+                    <div class="app-campo" id="grupo-tipo-reporte">
+                      <label class="app-campo__etiqueta" for="selector-tipo-reporte">
+                        Tipo de reporte <span class="app-campo__obligatorio" aria-hidden="true">*</span>
+                      </label>
+                      <select
+                        id="selector-tipo-reporte"
+                        name="tipoReporte"
+                        class="app-campo__control app-campo__control--select"
+                        required
+                        aria-required="true"
+                        aria-describedby="ayuda-tipo-reporte"
+                        data-app-origen="backend"
+                      >
+                        <option value="">Seleccione un tipo de reporte</option>
+                        <optgroup label="Inventario y existencias">
+                          <option value="INVENTARIO_GENERAL">A. Inventario general</option>
+                          <option value="EXISTENCIAS_POR_INSUMO">B. Existencias por insumo</option>
+                          <option value="EXISTENCIAS_POR_LOTE">C. Existencias individuales por lote</option>
+                        </optgroup>
+                        <optgroup label="Entradas y salidas">
+                          <option value="ENTRADAS_F15">D. Entradas registradas mediante F-15</option>
+                          <option value="SALIDAS_F15_6C">E. Salidas registradas mediante F-15-6C</option>
+                          <option value="SALIDAS_PACIENTES">F. Salidas a pacientes</option>
+                        </optgroup>
+                        <optgroup label="Movimientos y distribución">
+                          <option value="MOVIMIENTOS_KARDEX">G. Movimientos de Kardex</option>
+                          <option value="DISTRIBUCION_SERVICIOS">H. Distribución de insumos por servicios</option>
+                        </optgroup>
+                        <optgroup label="Pedidos, despachos y resumen">
+                          <option value="PEDIDOS_DESPACHOS" data-app-reportes-requiere-backend="pedidos-despachos">I. Información de pedidos y despachos</option>
+                          <option value="RESUMEN_PERIODO">J. Resumen de entradas, salidas y existencias por período</option>
+                        </optgroup>
+                      </select>
+                      <p id="ayuda-tipo-reporte" class="app-campo__ayuda">
+                        El reporte de pedidos y despachos se muestra solo si el backend confirma el servicio correspondiente. No duplica movimientos de inventario.
+                      </p>
+                      <p id="error-tipo-reporte" class="app-campo__mensaje" role="alert" aria-live="polite"></p>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset class="app-formulario__seccion" aria-describedby="ayuda-filtros-reportes">
+                  <legend class="app-formulario__seccion-encabezado">
+                    <span class="app-formulario__seccion-titulo">Criterios de consulta</span>
+                    <span class="app-formulario__seccion-descripcion">Los campos que no apliquen al reporte se deshabilitan o se ignoran conforme al contrato del backend.</span>
+                  </legend>
+
+                  <div class="app-formulario__fila app-formulario__fila--4">
+                    <div class="app-campo" id="grupo-fecha-inicio-reportes">
+                      <label class="app-campo__etiqueta" for="filtro-fecha-inicio-reportes">Fecha inicial</label>
+                      <input
+                        type="date"
+                        id="filtro-fecha-inicio-reportes"
+                        name="fechaInicial"
+                        class="app-campo__control"
+                        aria-describedby="ayuda-filtros-reportes"
+                      />
+                    </div>
+
+                    <div class="app-campo" id="grupo-fecha-fin-reportes">
+                      <label class="app-campo__etiqueta" for="filtro-fecha-fin-reportes">Fecha final</label>
+                      <input
+                        type="date"
+                        id="filtro-fecha-fin-reportes"
+                        name="fechaFinal"
+                        class="app-campo__control"
+                        aria-describedby="ayuda-filtros-reportes"
+                      />
+                    </div>
+
+                    <div class="app-campo" id="grupo-servicio-reportes" data-app-filtro-reporte="servicio">
+                      <label class="app-campo__etiqueta" for="filtro-servicio-reportes">Servicio o destino</label>
+                      <select
+                        id="filtro-servicio-reportes"
+                        name="servicio"
+                        class="app-campo__control app-campo__control--select"
+                        data-app-origen="backend"
+                        aria-describedby="ayuda-servicio-reportes"
+                      >
+                        <option value="">Todos los servicios registrados</option>
+                      </select>
+                      <p id="ayuda-servicio-reportes" class="app-campo__ayuda">
+                        Aplica a distribución, salidas o despachos cuando el backend informe servicios reales.
+                      </p>
+                    </div>
+
+                    <div class="app-campo" id="grupo-tipo-movimiento-reportes" data-app-filtro-reporte="tipo-movimiento">
+                      <label class="app-campo__etiqueta" for="filtro-tipo-movimiento-reportes">Tipo de movimiento</label>
+                      <select
+                        id="filtro-tipo-movimiento-reportes"
+                        name="tipoMovimiento"
+                        class="app-campo__control app-campo__control--select"
+                        data-app-origen="backend"
+                        aria-describedby="ayuda-tipo-movimiento-reportes"
+                      >
+                        <option value="">Todos los tipos registrados</option>
+                      </select>
+                      <p id="ayuda-tipo-movimiento-reportes" class="app-campo__ayuda">
+                        Disponible para Kardex y movimientos según el catálogo real del backend.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="app-formulario__fila app-formulario__fila--3">
+                    <div class="app-campo" id="grupo-insumo-reportes" data-app-filtro-reporte="insumo">
+                      <span class="app-campo__etiqueta">Insumo</span>
+                      <div
+                        id="campo-insumo-reportes"
+                        class="app-lista-buscable app-almacen-reportes-lista-buscable"
+                        data-app-lista-tipo="insumo"
+                        data-app-origen="backend"
+                        data-app-buscar-por="nombre,descripcion,codigo"
+                        data-app-solo-existentes="false"
+                        data-app-incluir-inactivos="true"
+                        aria-label="Insumo para filtrar el reporte"
+                      ></div>
+                      <p id="ayuda-insumo-reportes" class="app-campo__ayuda">
+                        Búsqueda real por nombre, descripción o código. Aplica a reportes por insumo, lote, Kardex o movimientos cuando corresponda.
+                      </p>
+                    </div>
+
+                    <div class="app-campo" id="grupo-lote-reportes" data-app-filtro-reporte="lote">
+                      <span class="app-campo__etiqueta">Lote</span>
+                      <div
+                        id="campo-lote-reportes"
+                        class="app-lista-buscable app-almacen-reportes-lista-buscable"
+                        data-app-lista-tipo="lote"
+                        data-app-origen="backend"
+                        data-app-filtro-insumo="campo-insumo-reportes"
+                        data-app-solo-existentes="false"
+                        data-app-incluir-inactivos="true"
+                        aria-label="Lote para filtrar el reporte"
+                      ></div>
+                      <p id="ayuda-lote-reportes" class="app-campo__ayuda">
+                        El lote se relaciona con el insumo seleccionado cuando el reporte lo requiere. No se aplica selección automática.
+                      </p>
+                    </div>
+
+                    <div class="app-campo" id="grupo-procedencia-reportes" data-app-filtro-reporte="procedencia">
+                      <label class="app-campo__etiqueta" for="filtro-procedencia-reportes">Procedencia</label>
+                      <select
+                        id="filtro-procedencia-reportes"
+                        name="procedencia"
+                        class="app-campo__control app-campo__control--select"
+                        data-app-origen="backend"
+                        aria-describedby="ayuda-procedencia-reportes"
+                      >
+                        <option value="">Todas las procedencias registradas</option>
+                      </select>
+                      <p id="ayuda-procedencia-reportes" class="app-campo__ayuda">
+                        Aplica a entradas o recepciones cuando el backend informe procedencias reales.
+                      </p>
+                    </div>
+                  </div>
+
+                  <p id="ayuda-filtros-reportes" class="app-campo__ayuda">
+                    Las fechas son opcionales e incluyen ambos días cuando el backend las acepta. Los filtros que no apliquen al reporte seleccionado se deshabilitan o se omiten de la consulta.
+                  </p>
+                </fieldset>
+
+                <div class="app-formulario__acciones" role="group" aria-label="Acciones de consulta de reportes">
+                  <button type="reset" id="btn-limpiar-reportes" class="app-btn app-btn--secundario" data-app-accion="limpiar-filtros-reportes">
+                    Limpiar filtros
+                  </button>
+                  <button type="submit" id="btn-consultar-reportes" class="app-btn app-btn--primario" data-app-accion="consultar-reportes">
+                    Consultar reporte
+                  </button>
+                </div>
+                <p class="app-formulario__nota-pie">
+                  La consulta no registra, modifica ni elimina movimientos, existencias, pedidos ni despachos. Los resultados se muestran únicamente a partir de la respuesta del backend.
+                </p>
+              </form>
+            </div>
+          </section>
+
+          <!-- Área de resultados -->
+          <section
+            id="area-resultados-reportes"
+            class="app-almacen-reportes-seccion app-almacen-reportes-resultados"
+            aria-labelledby="titulo-resultados-reportes"
+            data-app-origen="backend"
+            data-app-estado="vacio"
+            aria-busy="false"
+          >
+            <div class="app-almacen-reportes-seccion-cabecera">
+              <div>
+                <h2 id="titulo-resultados-reportes" class="app-almacen-reportes-seccion-titulo">Resultados del reporte</h2>
+                <p class="app-almacen-reportes-seccion-descripcion">
+                  Los resultados, totales y subtotales se presentan solo cuando provienen de información real. La fecha efectiva y la fecha de registro se distinguen cuando el backend las entrega por separado.
+                </p>
+              </div>
+            </div>
+
+            <div class="app-almacen-reportes-seccion-cuerpo">
+              <dl class="app-almacen-reportes-detalle" aria-label="Contexto del reporte consultado">
+                <div class="app-almacen-reportes-detalle-item">
+                  <dt>Reporte</dt>
+                  <dd id="reporte-titulo">Sin reporte consultado</dd>
+                </div>
+                <div class="app-almacen-reportes-detalle-item">
+                  <dt>Tipo</dt>
+                  <dd id="reporte-tipo">—</dd>
+                </div>
+                <div class="app-almacen-reportes-detalle-item">
+                  <dt>Período consultado</dt>
+                  <dd id="reporte-periodo">—</dd>
+                </div>
+                <div class="app-almacen-reportes-detalle-item">
+                  <dt>Filtros aplicados</dt>
+                  <dd id="reporte-filtros">—</dd>
+                </div>
+                <div class="app-almacen-reportes-detalle-item">
+                  <dt>Fecha y hora de generación</dt>
+                  <dd id="reporte-fecha-generacion">—</dd>
+                </div>
+              </dl>
+
+              <p id="estado-resultados-reportes" class="app-almacen-reportes-estado-resultados" role="status" aria-live="polite">
+                Seleccione un tipo de reporte, ajuste los filtros y consulte el reporte.
+              </p>
+
+              <!-- Resúmenes: solo se llenan con datos explícitos del backend -->
+              <section id="resumen-reportes" class="app-almacen-reportes-resumen" aria-labelledby="titulo-resumen-reportes" data-app-origen="backend" data-app-disponible="backend">
+                <h3 id="titulo-resumen-reportes" class="app-almacen-reportes-subtitulo">Resumen del reporte</h3>
+                <div class="app-almacen-reportes-tarjetas" role="list" aria-label="Indicadores del reporte">
+                  <article class="app-card app-card--estadistica" role="listitem">
+                    <div class="app-card__cuerpo">
+                      <div>
+                        <p class="app-card__etiqueta">Existencia inicial del período</p>
+                        <p class="app-card__valor app-almacen-reportes-cantidad--existencia" id="resumen-existencia-inicial-reportes" aria-live="polite">—</p>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="app-card app-card--estadistica" role="listitem">
+                    <div class="app-card__cuerpo">
+                      <div>
+                        <p class="app-card__etiqueta">Total de entradas</p>
+                        <p class="app-card__valor app-almacen-reportes-cantidad--entrada" id="resumen-total-entradas-reportes" aria-live="polite">—</p>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="app-card app-card--estadistica" role="listitem">
+                    <div class="app-card__cuerpo">
+                      <div>
+                        <p class="app-card__etiqueta">Total de salidas</p>
+                        <p class="app-card__valor app-almacen-reportes-cantidad--salida" id="resumen-total-salidas-reportes" aria-live="polite">—</p>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="app-card app-card--estadistica" role="listitem">
+                    <div class="app-card__cuerpo">
+                      <div>
+                        <p class="app-card__etiqueta">Existencia final del período</p>
+                        <p class="app-card__valor app-almacen-reportes-cantidad--existencia" id="resumen-existencia-final-reportes" aria-live="polite">—</p>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="app-card app-card--estadistica" role="listitem">
+                    <div class="app-card__cuerpo">
+                      <div>
+                        <p class="app-card__etiqueta">Movimientos consultados</p>
+                        <p class="app-card__valor" id="resumen-total-movimientos-reportes" aria-live="polite">—</p>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              </section>
+
+              <!-- Inventario general y existencias por insumo -->
+              <section
+                id="resultado-inventario-reportes"
+                class="app-almacen-reportes-tabla-seccion"
+                data-app-reportes-tabla="inventario"
+                data-app-reporte="INVENTARIO_GENERAL,EXISTENCIAS_POR_INSUMO"
+                data-app-origen="backend"
+                hidden
+              >
+                <h3 class="app-almacen-reportes-subtitulo">Inventario y existencias por insumo</h3>
+                <div class="app-almacen-reportes-tabla-marco" role="region" tabindex="0" aria-label="Tabla de inventario y existencias por insumo con desplazamiento horizontal">
+                  <table id="tabla-inventario-reportes" class="app-tabla app-tabla--amplia app-almacen-reportes-tabla" data-app-origen="backend">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Resultado del reporte de inventario general y existencias por insumo</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Código</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Categoría</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Unidad</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Lotes registrados</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero app-almacen-reportes-cantidad--existencia">Existencia informada</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Estado</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Observaciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cuerpo-tabla-inventario-reportes" class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="8" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">Sin registros para el reporte seleccionado</p>
+                            <p class="app-tabla__estado-vacio-texto">Consulte el reporte para cargar los datos reales del backend.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <!-- Existencias individuales por lote -->
+              <section
+                id="resultado-lotes-reportes"
+                class="app-almacen-reportes-tabla-seccion"
+                data-app-reportes-tabla="lotes"
+                data-app-reporte="EXISTENCIAS_POR_LOTE"
+                data-app-origen="backend"
+                hidden
+              >
+                <h3 class="app-almacen-reportes-subtitulo">Existencias individuales por lote</h3>
+                <div class="app-almacen-reportes-tabla-marco" role="region" tabindex="0" aria-label="Tabla de existencias por lote con desplazamiento horizontal">
+                  <table id="tabla-lotes-reportes" class="app-tabla app-tabla--amplia app-almacen-reportes-tabla" data-app-origen="backend">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Resultado del reporte de existencias individuales por lote</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--lote">Lote</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Código de barras</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--fecha">Vencimiento</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Ubicación</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero app-almacen-reportes-cantidad--existencia">Existencia actual</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Estado</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Observaciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cuerpo-tabla-lotes-reportes" class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="8" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">Sin lotes para los filtros seleccionados</p>
+                            <p class="app-tabla__estado-vacio-texto">Ajuste el insumo, el lote o el período y vuelva a consultar.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <!-- Entradas F-15 -->
+              <section
+                id="resultado-entradas-reportes"
+                class="app-almacen-reportes-tabla-seccion"
+                data-app-reportes-tabla="entradas"
+                data-app-reporte="ENTRADAS_F15"
+                data-app-origen="backend"
+                hidden
+              >
+                <h3 class="app-almacen-reportes-subtitulo">Entradas registradas mediante F-15</h3>
+                <div class="app-almacen-reportes-tabla-marco" role="region" tabindex="0" aria-label="Tabla de entradas F-15 con desplazamiento horizontal">
+                  <table id="tabla-entradas-reportes" class="app-tabla app-tabla--amplia app-almacen-reportes-tabla" data-app-origen="backend">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Resultado del reporte de entradas registradas mediante F-15</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--fecha">Fecha efectiva</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Documento F-15</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Procedencia</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--lote">Lote</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero app-almacen-reportes-cantidad--entrada">Cantidad entrada</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Unidad</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Responsable</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Observaciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cuerpo-tabla-entradas-reportes" class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="9" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">Sin entradas registradas en el período</p>
+                            <p class="app-tabla__estado-vacio-texto">Ajuste las fechas, la procedencia o el insumo y vuelva a consultar.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <!-- Salidas F-15-6C y salidas a pacientes -->
+              <section
+                id="resultado-salidas-reportes"
+                class="app-almacen-reportes-tabla-seccion"
+                data-app-reportes-tabla="salidas"
+                data-app-reporte="SALIDAS_F15_6C,SALIDAS_PACIENTES"
+                data-app-origen="backend"
+                hidden
+              >
+                <h3 class="app-almacen-reportes-subtitulo">Salidas registradas</h3>
+                <div class="app-almacen-reportes-tabla-marco" role="region" tabindex="0" aria-label="Tabla de salidas con desplazamiento horizontal">
+                  <table id="tabla-salidas-reportes" class="app-tabla app-tabla--amplia app-almacen-reportes-tabla" data-app-origen="backend">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Resultado del reporte de salidas F-15-6C o salidas a pacientes</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--fecha">Fecha efectiva</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Documento o referencia</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Destino o servicio</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--lote">Lote</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero app-almacen-reportes-cantidad--salida">Cantidad salida</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Unidad</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Responsable</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Observaciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cuerpo-tabla-salidas-reportes" class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="9" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">Sin salidas registradas en el período</p>
+                            <p class="app-tabla__estado-vacio-texto">Ajuste las fechas, el destino o el insumo y vuelva a consultar.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <!-- Movimientos de Kardex -->
+              <section
+                id="resultado-movimientos-reportes"
+                class="app-almacen-reportes-tabla-seccion"
+                data-app-reportes-tabla="movimientos"
+                data-app-reporte="MOVIMIENTOS_KARDEX"
+                data-app-origen="backend"
+                hidden
+              >
+                <h3 class="app-almacen-reportes-subtitulo">Movimientos de Kardex</h3>
+                <div class="app-almacen-reportes-tabla-marco" role="region" tabindex="0" aria-label="Tabla de movimientos de Kardex con desplazamiento horizontal">
+                  <table id="tabla-movimientos-reportes" class="app-tabla app-tabla--amplia app-almacen-reportes-tabla" data-app-origen="backend">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Resultado del reporte de movimientos de Kardex</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--fecha">Fecha efectiva</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--fecha">Fecha y hora de registro</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Documento o referencia</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Tipo de movimiento</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--lote">Lote</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero app-almacen-reportes-cantidad--entrada">Entrada</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero app-almacen-reportes-cantidad--salida">Salida</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero app-almacen-reportes-cantidad--existencia">Saldo resultante</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Responsable</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Observaciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cuerpo-tabla-movimientos-reportes" class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="11" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">Sin movimientos para los filtros seleccionados</p>
+                            <p class="app-tabla__estado-vacio-texto">Ajuste el período, el insumo, el lote o el tipo de movimiento y vuelva a consultar.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <!-- Distribución de insumos por servicios -->
+              <section
+                id="resultado-distribucion-reportes"
+                class="app-almacen-reportes-tabla-seccion"
+                data-app-reportes-tabla="distribucion"
+                data-app-reporte="DISTRIBUCION_SERVICIOS"
+                data-app-origen="backend"
+                hidden
+              >
+                <h3 class="app-almacen-reportes-subtitulo">Distribución de insumos por servicios</h3>
+                <div class="app-almacen-reportes-tabla-marco" role="region" tabindex="0" aria-label="Tabla de distribución por servicios con desplazamiento horizontal">
+                  <table id="tabla-distribucion-reportes" class="app-tabla app-tabla--amplia app-almacen-reportes-tabla" data-app-origen="backend">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Resultado del reporte de distribución de insumos por servicios</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--fecha">Fecha efectiva</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Servicio destino</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Documento o requisición</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Código</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--lote">Lote</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero app-almacen-reportes-cantidad--salida">Cantidad distribuida</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Unidad</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Responsable</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cuerpo-tabla-distribucion-reportes" class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="9" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">Sin distribuciones registradas en el período</p>
+                            <p class="app-tabla__estado-vacio-texto">Ajuste el servicio, las fechas o el insumo y vuelva a consultar.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <!-- Pedidos y despachos: solo si el backend confirma la operación -->
+              <section
+                id="resultado-pedidos-despachos-reportes"
+                class="app-almacen-reportes-tabla-seccion"
+                data-app-reportes-tabla="pedidosDespachos"
+                data-app-reporte="PEDIDOS_DESPACHOS"
+                data-app-reportes-requiere-backend="pedidos-despachos"
+                data-app-origen="backend"
+                hidden
+              >
+                <h3 class="app-almacen-reportes-subtitulo">Pedidos y despachos relacionados</h3>
+                <p class="app-almacen-reportes-nota-reporte">
+                  Este reporte solo se habilita si el backend informa pedidos y despachos reales. La salida F-15-6C es el movimiento que descuenta inventario una sola vez; el despacho se muestra como relación operativa y no como una salida adicional.
+                </p>
+                <div class="app-almacen-reportes-tabla-marco" role="region" tabindex="0" aria-label="Tabla de pedidos y despachos con desplazamiento horizontal">
+                  <table id="tabla-pedidos-despachos-reportes" class="app-tabla app-tabla--amplia app-almacen-reportes-tabla" data-app-origen="backend">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Resultado del reporte de pedidos y despachos de Almacén</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--fecha">Fecha</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Pedido o requisición</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Despacho</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Movimiento relacionado</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Servicio destino</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--lote">Lote</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Cantidad</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Estado u observaciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cuerpo-tabla-pedidos-despachos-reportes" class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="9" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">Sin pedidos ni despachos para los filtros seleccionados</p>
+                            <p class="app-tabla__estado-vacio-texto">El reporte se consulta únicamente cuando el backend confirma la operación correspondiente.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <!-- Resumen por período -->
+              <section
+                id="resultado-resumen-reportes"
+                class="app-almacen-reportes-tabla-seccion"
+                data-app-reportes-tabla="resumen"
+                data-app-reporte="RESUMEN_PERIODO"
+                data-app-origen="backend"
+                hidden
+              >
+                <h3 class="app-almacen-reportes-subtitulo">Resumen de entradas, salidas y existencias por período</h3>
+                <p class="app-almacen-reportes-nota-reporte">
+                  Los subtotales y totales se muestran solo cuando el backend los entrega de forma explícita; no se reconstruyen en el navegador.
+                </p>
+                <div class="app-almacen-reportes-tabla-marco" role="region" tabindex="0" aria-label="Tabla de resumen por período con desplazamiento horizontal">
+                  <table id="tabla-resumen-reportes" class="app-tabla app-tabla--amplia app-almacen-reportes-tabla" data-app-origen="backend">
+                    <caption class="app-tabla__titulo app-tabla__titulo--oculto">Resultado del reporte resumen por período</caption>
+                    <thead class="app-tabla__encabezado">
+                      <tr class="app-tabla__fila">
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Unidad</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero app-almacen-reportes-cantidad--existencia">Existencia inicial</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero app-almacen-reportes-cantidad--entrada">Entradas</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero app-almacen-reportes-cantidad--salida">Salidas</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero app-almacen-reportes-cantidad--existencia">Existencia final</th>
+                        <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero">Movimientos</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cuerpo-tabla-resumen-reportes" class="app-tabla__cuerpo">
+                      <tr class="app-tabla__fila">
+                        <td colspan="7" class="app-tabla__celda app-tabla__celda--estado">
+                          <div class="app-tabla__estado-vacio">
+                            <p class="app-tabla__estado-vacio-titulo">Sin datos para el período seleccionado</p>
+                            <p class="app-tabla__estado-vacio-texto">Ajuste el período y vuelva a consultar el resumen.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <div id="paginacion-reportes" class="app-almacen-reportes-paginacion" role="group" aria-label="Paginación de los resultados del reporte"></div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="reportes.js"></script>
+  </body>
+</html>
