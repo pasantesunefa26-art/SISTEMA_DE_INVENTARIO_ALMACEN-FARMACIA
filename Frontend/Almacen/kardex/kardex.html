@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Kardex de Almacén del Sistema Institucional de Inventario Hospitalario. Consulta cronológica de movimientos de insumos y lotes, con entradas, salidas, documentos y saldos informados por el backend."
+    />
+    <title>Almacén / Kardex</title>
+    <link rel="stylesheet" href="../../compartidos/css/base.css" />
+    <link rel="stylesheet" href="../../compartidos/css/componentes.css" />
+    <link rel="stylesheet" href="../../compartidos/css/formularios.css" />
+    <link rel="stylesheet" href="../../compartidos/css/tablas.css" />
+    <link rel="stylesheet" href="kardex.css" />
+  </head>
+  <body>
+    <div class="app-almacen-kardex-pagina" data-app-modulo="ALMACEN" data-app-vista="KARDEX">
+      <div class="app-almacen-kardex-contenido">
+        <!-- Encabezado -->
+        <header class="app-almacen-kardex-encabezado" aria-label="Encabezado del Kardex de Almacén">
+          <div class="app-almacen-kardex-encabezado-texto">
+            <p class="app-almacen-kardex-modulo">Almacén</p>
+            <h1 class="app-almacen-kardex-titulo">Kardex de Almacén</h1>
+            <p class="app-almacen-kardex-descripcion">
+              Consulta cronológica de los movimientos registrados de insumos y lotes de Almacén. Permite reconstruir entradas, salidas y el saldo resultante de cada lote a partir de las operaciones confirmadas. Es una pantalla de solo consulta.
+            </p>
+            <p class="app-almacen-kardex-ruta" aria-label="Ruta del módulo">
+              <span>Almacén</span>
+              <span aria-hidden="true">/</span>
+              <span>Kardex</span>
+            </p>
+          </div>
+          <div class="app-almacen-kardex-encabezado-acciones">
+            <div class="app-almacen-kardex-acciones-grupo" role="group" aria-label="Acciones de impresión y exportación del Kardex">
+              <button
+                type="button"
+                id="btn-exportar-kardex"
+                class="app-btn app-btn--secundario"
+                data-app-accion="exportar-kardex"
+                data-app-soporte="exportacion"
+                aria-describedby="nota-acciones-kardex"
+                hidden
+              >
+                Exportar historial
+              </button>
+              <button
+                type="button"
+                id="btn-imprimir-kardex"
+                class="app-btn app-btn--secundario"
+                data-app-accion="imprimir-kardex"
+                data-app-soporte="impresion"
+                aria-describedby="nota-acciones-kardex"
+                hidden
+              >
+                Imprimir
+              </button>
+            </div>
+            <p id="nota-acciones-kardex" class="app-almacen-kardex-nota-acciones">
+              La impresión y la exportación se habilitan únicamente cuando el backend confirma soporte y permisos para el historial consultado.
+            </p>
+          </div>
+        </header>
+
+        <!-- Reglas y alcance -->
+        <div
+          class="app-almacen-kardex-ambito"
+          role="note"
+          aria-label="Reglas de consulta del Kardex de Almacén"
+          data-app-origen="backend"
+          data-app-acceso="ALMACEN,SUPERADMIN"
+          data-app-rechazar="FARMACIA"
+          data-app-contexto-backend="true"
+          data-app-autorizacion-servidor="true"
+          data-app-solo-consulta="true"
+          data-app-seleccion-lote="manual"
+          data-app-fefo="false"
+          data-app-autoseleccion="false"
+          data-app-filtros-no-modifican="true"
+        >
+          <p>
+            <strong>Consulta de solo lectura:</strong> el Kardex no registra, edita ni elimina movimientos, existencias o fechas históricas. Las correcciones registradas por el mecanismo autorizado se muestran como movimientos del backend, cuando estén disponibles.
+          </p>
+          <p>
+            <strong>Lotes independientes:</strong> el historial se consulta para un único lote del insumo seleccionado. El lote se elige manualmente; no se aplica FEFO, selección automática ni se mezclan movimientos de otros lotes.
+          </p>
+          <p>
+            <strong>Fechas y saldos:</strong> la fecha efectiva del movimiento es distinta de la fecha y hora real de registro generada por el servidor. Los saldos, totales y existencias se muestran solo cuando el backend los entrega; no se calculan ni se estiman en el navegador.
+          </p>
+          <p>
+            <strong>Acceso:</strong> la pantalla está destinada a usuarios autorizados de Almacén y SuperAdmin. El backend valida permisos, contexto y alcance de la consulta; ocultar controles en la interfaz no sustituye esa validación.
+          </p>
+        </div>
+
+        <!-- Mensajes -->
+        <section class="app-almacen-kardex-mensajes" aria-label="Mensajes del Kardex">
+          <div id="mensaje-kardex" class="app-almacen-kardex-mensaje-contenedor" role="status" aria-live="polite" aria-atomic="true"></div>
+        </section>
+
+        <main class="app-almacen-kardex-principal">
+          <!-- Búsqueda, selección de lote y filtros -->
+          <section class="app-almacen-kardex-seccion" aria-labelledby="titulo-consulta-kardex">
+            <div class="app-almacen-kardex-seccion-cabecera">
+              <div>
+                <h2 id="titulo-consulta-kardex" class="app-almacen-kardex-seccion-titulo">Consulta del Kardex</h2>
+                <p class="app-almacen-kardex-seccion-descripcion">
+                  Seleccione el insumo, el lote y, opcionalmente, el rango de fechas y la referencia documental. Los filtros solo limitan la consulta; no alteran los movimientos almacenados.
+                </p>
+              </div>
+            </div>
+            <div class="app-almacen-kardex-seccion-cuerpo">
+              <form
+                id="form-kardex"
+                class="app-formulario"
+                novalidate
+                autocomplete="off"
+                data-app-origen="backend"
+                data-app-solo-consulta="true"
+                data-app-seleccion-lote="manual"
+                data-app-fefo="false"
+                data-app-autoseleccion="false"
+                data-app-filtros-no-modifican="true"
+              >
+                <fieldset class="app-formulario__seccion" aria-describedby="ayuda-insumo-kardex">
+                  <legend class="app-formulario__seccion-encabezado">
+                    <span class="app-formulario__seccion-titulo">Búsqueda de insumos</span>
+                    <span class="app-formulario__seccion-descripcion">El insumo seleccionado determina los lotes disponibles para la consulta.</span>
+                  </legend>
+
+                  <div class="app-formulario__fila app-formulario__fila--1">
+                    <div class="app-campo" id="grupo-insumo-kardex">
+                      <span class="app-campo__etiqueta">Insumo <span class="app-campo__obligatorio" aria-hidden="true">*</span></span>
+                      <div
+                        id="campo-insumo-kardex"
+                        class="app-lista-buscable app-almacen-kardex-lista-buscable"
+                        data-app-lista-tipo="insumo"
+                        data-app-filtro="insumo"
+                        data-app-requerido="true"
+                        data-app-origen="backend"
+                        data-app-solo-existentes="false"
+                        data-app-incluir-inactivos="true"
+                        data-app-buscar-por="nombre,descripcion,codigo"
+                        aria-label="Insumo registrado en Almacén para consultar su Kardex"
+                      ></div>
+                      <p id="ayuda-insumo-kardex" class="app-campo__ayuda">
+                        Busque por nombre, descripción o código entre los insumos registrados. Se incluyen insumos con movimientos históricos, aunque su existencia actual sea cero. Las opciones y la búsqueda provienen del backend; no se usan catálogos estáticos.
+                      </p>
+                      <p id="error-insumo-kardex" class="app-campo__mensaje" role="alert" aria-live="polite"></p>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset class="app-formulario__seccion" aria-describedby="ayuda-lote-kardex">
+                  <legend class="app-formulario__seccion-encabezado">
+                    <span class="app-formulario__seccion-titulo">Selección de lote</span>
+                    <span class="app-formulario__seccion-descripcion">Cada consulta corresponde a un lote específico y conserva sus propios movimientos.</span>
+                  </legend>
+
+                  <div class="app-formulario__fila app-formulario__fila--1">
+                    <div class="app-campo" id="grupo-lote-kardex">
+                      <span class="app-campo__etiqueta">Lote <span class="app-campo__obligatorio" aria-hidden="true">*</span></span>
+                      <div
+                        id="campo-lote-kardex"
+                        class="app-lista-buscable app-almacen-kardex-lista-buscable"
+                        data-app-lista-tipo="lote"
+                        data-app-filtro="lote"
+                        data-app-requerido="true"
+                        data-app-origen="backend"
+                        data-app-filtro-insumo="campo-insumo-kardex"
+                        data-app-solo-existentes="false"
+                        data-app-incluir-inactivos="true"
+                        data-app-seleccion-manual="true"
+                        data-app-fefo="false"
+                        data-app-autoseleccion="false"
+                        aria-label="Lote del insumo seleccionado"
+                      ></div>
+                      <p id="ayuda-lote-kardex" class="app-campo__ayuda">
+                        Seleccione manualmente un lote del insumo elegido. Se incluyen lotes con historial, aunque su existencia actual sea cero. No se aplica FEFO ni selección automática. La consulta muestra únicamente el historial de ese lote y no mezcla movimientos de otros lotes.
+                      </p>
+                      <p id="error-lote-kardex" class="app-campo__mensaje" role="alert" aria-live="polite"></p>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset class="app-formulario__seccion">
+                  <legend class="app-formulario__seccion-encabezado">
+                    <span class="app-formulario__seccion-titulo">Filtros de consulta</span>
+                    <span class="app-formulario__seccion-descripcion">El insumo y el lote forman parte de la consulta; las fechas y la referencia son filtros opcionales. Los filtros adicionales se habilitan solo cuando el backend los soporta.</span>
+                  </legend>
+
+                  <div class="app-formulario__fila app-formulario__fila--4">
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-fecha-inicio-kardex">Fecha inicial</label>
+                      <input
+                        type="date"
+                        id="filtro-fecha-inicio-kardex"
+                        name="fechaInicial"
+                        class="app-campo__control"
+                        aria-describedby="ayuda-fechas-kardex"
+                      />
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-fecha-fin-kardex">Fecha final</label>
+                      <input
+                        type="date"
+                        id="filtro-fecha-fin-kardex"
+                        name="fechaFinal"
+                        class="app-campo__control"
+                        aria-describedby="ayuda-fechas-kardex"
+                      />
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-tipo-movimiento-kardex">Tipo de movimiento</label>
+                      <select
+                        id="filtro-tipo-movimiento-kardex"
+                        name="tipoMovimiento"
+                        class="app-campo__control app-campo__control--select"
+                        data-app-origen="backend"
+                        data-app-lista-tipo="tipo-movimiento"
+                        aria-describedby="ayuda-tipo-movimiento-kardex"
+                      >
+                        <option value="">Todos los tipos registrados</option>
+                      </select>
+                      <p id="ayuda-tipo-movimiento-kardex" class="app-campo__ayuda">
+                        Los tipos de movimiento se consultan desde los catálogos reales del backend.
+                      </p>
+                    </div>
+
+                    <div class="app-campo">
+                      <label class="app-campo__etiqueta" for="filtro-documento-kardex">Documento o referencia</label>
+                      <input
+                        type="search"
+                        id="filtro-documento-kardex"
+                        name="documento"
+                        class="app-campo__control"
+                        placeholder="Número de documento o referencia"
+                        autocomplete="off"
+                        aria-describedby="ayuda-documento-kardex"
+                      />
+                      <p id="ayuda-documento-kardex" class="app-campo__ayuda">
+                        Puede buscar por el número de documento, requisición o factura registrado, según los campos disponibles en el backend.
+                      </p>
+                    </div>
+                  </div>
+
+                  <p id="ayuda-fechas-kardex" class="app-campo__ayuda">
+                    Las fechas inicial y final son opcionales e incluyen ambos días. Se permiten fechas anteriores. La fecha efectiva es distinta de la fecha y hora real de registro, que genera el servidor.
+                  </p>
+                </fieldset>
+
+                <div class="app-formulario__acciones" role="group" aria-label="Acciones de la consulta del Kardex">
+                  <button type="reset" id="btn-limpiar-kardex" class="app-btn app-btn--secundario" data-app-accion="limpiar-filtros-kardex">
+                    Limpiar filtros
+                  </button>
+                  <button type="submit" id="btn-consultar-kardex" class="app-btn app-btn--primario" data-app-accion="consultar-kardex">
+                    Consultar Kardex
+                  </button>
+                </div>
+                <p class="app-formulario__nota-pie">
+                  La consulta no registra, modifica ni elimina movimientos. Los resultados y saldos se muestran solo a partir de la respuesta del backend.
+                </p>
+              </form>
+            </div>
+          </section>
+
+          <!-- Información del insumo y del lote -->
+          <section id="informacion-insumo-lote-kardex" class="app-almacen-kardex-seccion" aria-labelledby="titulo-informacion-kardex">
+            <div class="app-almacen-kardex-seccion-cabecera">
+              <div>
+                <h2 id="titulo-informacion-kardex" class="app-almacen-kardex-seccion-titulo">Insumo y lote seleccionados</h2>
+                <p class="app-almacen-kardex-seccion-descripcion">
+                  Datos reales del insumo y del lote consultado. La existencia mostrada es la actual del lote; el saldo histórico de cada movimiento proviene del backend.
+                </p>
+              </div>
+            </div>
+            <div class="app-almacen-kardex-seccion-cuerpo">
+              <dl class="app-almacen-kardex-detalle" data-app-origen="backend" aria-label="Información del insumo y del lote seleccionados">
+                <div class="app-almacen-kardex-detalle-item">
+                  <dt>Insumo</dt>
+                  <dd id="info-kardex-insumo">Sin insumo seleccionado</dd>
+                </div>
+                <div class="app-almacen-kardex-detalle-item">
+                  <dt>Código del insumo</dt>
+                  <dd id="info-kardex-codigo">—</dd>
+                </div>
+                <div class="app-almacen-kardex-detalle-item">
+                  <dt>Unidad de medida</dt>
+                  <dd id="info-kardex-unidad">—</dd>
+                </div>
+                <div class="app-almacen-kardex-detalle-item">
+                  <dt>Lote</dt>
+                  <dd id="info-kardex-lote">Sin lote seleccionado</dd>
+                </div>
+                <div class="app-almacen-kardex-detalle-item">
+                  <dt>Fecha de vencimiento del lote</dt>
+                  <dd id="info-kardex-vencimiento">—</dd>
+                </div>
+                <div class="app-almacen-kardex-detalle-item">
+                  <dt>Código de barras</dt>
+                  <dd id="info-kardex-codigo-barras">—</dd>
+                </div>
+                <div class="app-almacen-kardex-detalle-item">
+                  <dt>Ubicación en Almacén</dt>
+                  <dd id="info-kardex-ubicacion">—</dd>
+                </div>
+                <div class="app-almacen-kardex-detalle-item">
+                  <dt>Existencia actual del lote</dt>
+                  <dd id="info-kardex-existencia">—</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+
+          <!-- Tabla cronológica -->
+          <section id="seccion-movimientos-kardex" class="app-almacen-kardex-seccion" aria-labelledby="titulo-movimientos-kardex">
+            <div class="app-almacen-kardex-seccion-cabecera">
+              <div>
+                <h2 id="titulo-movimientos-kardex" class="app-almacen-kardex-seccion-titulo">Movimientos cronológicos</h2>
+                <p class="app-almacen-kardex-seccion-descripcion">
+                  Historial del lote seleccionado, ordenado por fecha efectiva y por el criterio cronológico que determine el servidor cuando varios movimientos comparten fecha. Cada fila corresponde al mismo lote y no se mezcla con otros. Las columnas Entrada y Salida se presentan según el sentido del movimiento registrado por el backend; la interfaz no deduce cantidades.
+                </p>
+              </div>
+              <div class="app-almacen-kardex-leyenda" aria-label="Convenciones de entradas y salidas">
+                <span class="app-badge app-badge--exito">Entrada</span>
+                <span class="app-badge app-badge--error">Salida</span>
+              </div>
+            </div>
+            <div class="app-almacen-kardex-seccion-cuerpo app-almacen-kardex-seccion-cuerpo--sin-relleno">
+              <div class="app-almacen-kardex-tabla-marco" role="region" tabindex="0" aria-label="Tabla de movimientos del Kardex con desplazamiento horizontal">
+                <table
+                  class="app-tabla app-tabla--amplia app-tabla--kardex app-almacen-kardex-tabla"
+                  id="tabla-kardex"
+                  data-app-origen="backend"
+                  data-app-vista="lote"
+                  data-app-solo-consulta="true"
+                >
+                  <caption class="app-tabla__titulo app-tabla__titulo--oculto">
+                    Movimientos cronológicos del Kardex de Almacén para el lote seleccionado
+                  </caption>
+                  <thead class="app-tabla__encabezado">
+                    <tr class="app-tabla__fila">
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--fecha">Fecha efectiva</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--fecha">Fecha y hora de registro</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Documento o referencia</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Tipo de movimiento</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Insumo</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--lote">Lote</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero app-almacen-kardex-columna--entrada">Entrada</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero app-almacen-kardex-columna--salida">Salida</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado app-tabla__celda--numero app-tabla__celda--saldo">Saldo resultante</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Usuario responsable</th>
+                      <th scope="col" class="app-tabla__celda app-tabla__celda--encabezado">Observaciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cuerpo-tabla-kardex" class="app-tabla__cuerpo">
+                    <tr class="app-tabla__fila">
+                      <td colspan="11" class="app-tabla__celda app-tabla__celda--estado">
+                        <div class="app-tabla__estado-vacio">
+                          <p class="app-tabla__estado-vacio-titulo">No hay movimientos para mostrar</p>
+                          <p class="app-tabla__estado-vacio-texto">
+                            Seleccione un insumo y un lote, ajuste los filtros y consulte el Kardex. Los filtros no modifican los movimientos almacenados.
+                          </p>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="app-almacen-kardex-tabla-desplazamiento">
+                <span aria-hidden="true">↔</span> Desplácese horizontalmente para ver todas las columnas del historial.
+              </p>
+              <p id="estado-consulta-kardex" class="app-almacen-kardex-estado-consulta" role="status" aria-live="polite">
+                Sin consulta realizada. Seleccione un insumo y un lote para comenzar.
+              </p>
+              <div id="paginacion-kardex" class="app-almacen-kardex-paginacion" role="group" aria-label="Paginación del historial del Kardex"></div>
+            </div>
+          </section>
+
+          <!-- Resumen de movimientos y saldos -->
+          <section id="resumen-kardex" class="app-almacen-kardex-seccion" aria-labelledby="titulo-resumen-kardex" data-app-origen="backend" data-app-disponible="backend">
+            <div class="app-almacen-kardex-seccion-cabecera">
+              <div>
+                <h2 id="titulo-resumen-kardex" class="app-almacen-kardex-seccion-titulo">Resumen de movimientos y saldos</h2>
+                <p class="app-almacen-kardex-seccion-descripcion">
+                  Indicadores del período y del lote consultado. Se muestran únicamente cuando el backend los entrega; no se estiman ni se calculan en el navegador.
+                </p>
+              </div>
+            </div>
+            <div class="app-almacen-kardex-seccion-cuerpo">
+              <div class="app-almacen-kardex-tarjetas" role="list" aria-label="Resumen del Kardex">
+                <article class="app-card app-card--estadistica" role="listitem" aria-labelledby="tarjeta-existencia-inicial-kardex">
+                  <div class="app-card__cuerpo">
+                    <div>
+                      <p class="app-card__etiqueta" id="tarjeta-existencia-inicial-kardex">Existencia inicial del período</p>
+                      <p class="app-card__valor" id="kardex-existencia-inicial" aria-live="polite">—</p>
+                    </div>
+                  </div>
+                </article>
+                <article class="app-card app-card--estadistica" role="listitem" aria-labelledby="tarjeta-entradas-kardex">
+                  <div class="app-card__cuerpo">
+                    <div>
+                      <p class="app-card__etiqueta" id="tarjeta-entradas-kardex">Total de entradas</p>
+                      <p class="app-card__valor" id="kardex-total-entradas" aria-live="polite">—</p>
+                    </div>
+                  </div>
+                </article>
+                <article class="app-card app-card--estadistica" role="listitem" aria-labelledby="tarjeta-salidas-kardex">
+                  <div class="app-card__cuerpo">
+                    <div>
+                      <p class="app-card__etiqueta" id="tarjeta-salidas-kardex">Total de salidas</p>
+                      <p class="app-card__valor" id="kardex-total-salidas" aria-live="polite">—</p>
+                    </div>
+                  </div>
+                </article>
+                <article class="app-card app-card--estadistica" role="listitem" aria-labelledby="tarjeta-existencia-final-kardex">
+                  <div class="app-card__cuerpo">
+                    <div>
+                      <p class="app-card__etiqueta" id="tarjeta-existencia-final-kardex">Saldo final del período</p>
+                      <p class="app-card__valor" id="kardex-existencia-final" aria-live="polite">—</p>
+                    </div>
+                  </div>
+                </article>
+                <article class="app-card app-card--estadistica" role="listitem" aria-labelledby="tarjeta-movimientos-kardex">
+                  <div class="app-card__cuerpo">
+                    <div>
+                      <p class="app-card__etiqueta" id="tarjeta-movimientos-kardex">Movimientos consultados</p>
+                      <p class="app-card__valor" id="kardex-total-movimientos" aria-live="polite">—</p>
+                    </div>
+                  </div>
+                </article>
+              </div>
+              <p class="app-almacen-kardex-nota">
+                En la consulta por lote, los totales no incluyen movimientos de otros lotes. Si el backend no informa un saldo o un total, el valor permanece sin datos y no se reconstruye desde el navegador.
+              </p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <noscript>
+      <p class="app-almacen-kardex-noscript">
+        Este módulo requiere JavaScript habilitado para consultar el Kardex real del backend.
+      </p>
+    </noscript>
+
+    <script type="module" src="kardex.js"></script>
+  </body>
+</html>

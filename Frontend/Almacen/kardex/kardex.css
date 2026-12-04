@@ -1,0 +1,1336 @@
+/**
+ * ============================================================================
+ * SISTEMA INSTITUCIONAL DE INVENTARIO HOSPITALARIO
+ * Archivo: Frontend/Almacen/kardex/kardex.css
+ * ----------------------------------------------------------------------------
+ * Estilos específicos del módulo Kardex de Almacén.
+ *
+ * Esta hoja NO redefine la identidad institucional ni la paleta general:
+ * utiliza los tokens de ../../Compartidos/CSS/base.css y reutiliza los
+ * componentes de componentes.css, formularios.css y tablas.css.
+ *
+ * CONTENIDO
+ *   1. Alcance y estructura de la pantalla
+ *   2. Encabezado, ruta y acciones
+ *   3. Ámbito, mensajes y estados generales
+ *   4. Secciones y formulario de consulta
+ *   5. Listas buscables de insumo y lote
+ *   6. Información del insumo y del lote
+ *   7. Leyenda e indicadores de movimientos
+ *   8. Tabla cronológica, entradas, salidas y saldos
+ *   9. Resumen de movimientos
+ *  10. Estado de consulta, paginación y notas
+ *  11. Adaptación responsive
+ *  12. Accesibilidad, contraste, movimiento reducido e impresión
+ *
+ * NOMENCLATURA
+ *   Todas las clases propias de esta pantalla comienzan con el prefijo
+ *   app-almacen-kardex-. No se usan selectores globales ni se modifican
+ *   estilos de otros módulos.
+ * ============================================================================
+ */
+
+/* ============================================================================
+   1. ALCANCE Y ESTRUCTURA DE LA PANTALLA
+   ============================================================================ */
+
+.app-almacen-kardex-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  min-width: 0;
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+}
+
+.app-almacen-kardex-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  width: 100%;
+  max-width: var(--ancho-contenedor);
+  min-width: 0;
+  margin-inline: auto;
+  padding: var(--espacio-pagina);
+}
+
+.app-almacen-kardex-principal {
+  display: grid;
+  align-content: start;
+  gap: var(--espacio-5);
+  min-width: 0;
+}
+
+/* ============================================================================
+   2. ENCABEZADO, RUTA Y ACCIONES
+   ============================================================================ */
+
+.app-almacen-kardex-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+  min-width: 0;
+  padding: clamp(var(--espacio-4), 3vw, var(--espacio-6));
+  background:
+    linear-gradient(135deg, var(--color-primario-suave) 0%, transparent 58%),
+    var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-inline-start: 4px solid var(--color-primario);
+  border-radius: var(--radio-xl);
+  box-shadow: var(--sombra-sm);
+}
+
+.app-almacen-kardex-encabezado-texto {
+  flex: 1 1 34rem;
+  min-width: 0;
+}
+
+.app-almacen-kardex-modulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: 0 0 var(--espacio-1);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-negrita);
+  line-height: 1.4;
+  color: var(--color-info-texto);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio);
+}
+
+.app-almacen-kardex-modulo::before {
+  content: "";
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 0.45rem;
+  height: 0.45rem;
+  background-color: var(--color-primario);
+  border-radius: var(--radio-completo);
+}
+
+.app-almacen-kardex-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-h2);
+  font-weight: var(--peso-negrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  letter-spacing: var(--espaciado-letras-titulos);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-kardex-descripcion {
+  max-width: 92ch;
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-kardex-ruta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  margin-block-start: var(--espacio-3);
+  padding: 0.3rem 0.7rem;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-completo);
+  box-shadow: var(--sombra-xs);
+}
+
+.app-almacen-kardex-ruta span:first-child {
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-kardex-ruta span:nth-child(2) {
+  color: var(--color-texto-tenue);
+}
+
+.app-almacen-kardex-ruta span:last-child {
+  font-weight: var(--peso-negrita);
+  color: var(--color-primario);
+}
+
+.app-almacen-kardex-encabezado-acciones {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--espacio-2);
+  min-width: min(100%, 18rem);
+}
+
+.app-almacen-kardex-acciones-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.app-almacen-kardex-acciones-grupo .app-btn {
+  min-height: var(--altura-control-compacto);
+}
+
+.app-almacen-kardex-nota-acciones {
+  max-width: 38rem;
+  margin: 0;
+  font-size: var(--texto-xs);
+  line-height: 1.5;
+  color: var(--color-texto-tenue);
+  text-align: end;
+}
+
+/* ============================================================================
+   3. ÁMBITO, MENSAJES Y ESTADOS GENERALES
+   ============================================================================ */
+
+.app-almacen-kardex-ambito {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--espacio-2) var(--espacio-5);
+  min-width: 0;
+  padding: var(--espacio-4) var(--espacio-5);
+  color: var(--color-info-texto);
+  background-color: var(--color-info-fondo);
+  border: 1px solid var(--color-info-borde);
+  border-inline-start: 0.3rem solid var(--color-info);
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-kardex-ambito p {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-kardex-ambito strong {
+  font-weight: var(--peso-negrita);
+  color: var(--color-info-texto);
+}
+
+.app-almacen-kardex-mensajes {
+  min-width: 0;
+}
+
+.app-almacen-kardex-mensaje-contenedor {
+  display: grid;
+  gap: var(--espacio-3);
+  min-width: 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-kardex-mensaje-contenedor:empty {
+  display: none;
+}
+
+.app-almacen-kardex-mensaje-contenedor .app-alerta,
+.app-almacen-kardex-mensaje-contenedor .app-mensaje {
+  min-width: 0;
+  margin: 0;
+}
+
+.app-almacen-kardex-mensaje-contenedor > .app-alerta + .app-alerta,
+.app-almacen-kardex-mensaje-contenedor > .app-mensaje + .app-mensaje {
+  margin-block-start: var(--espacio-2);
+}
+
+/* ============================================================================
+   4. SECCIONES Y FORMULARIO DE CONSULTA
+   ============================================================================ */
+
+.app-almacen-kardex-seccion {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-xl);
+  box-shadow: var(--sombra-sm);
+}
+
+.app-almacen-kardex-seccion-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  min-width: 0;
+  padding: var(--espacio-4) var(--espacio-5);
+  background-color: var(--color-superficie-alterna);
+  border-block-end: 1px solid var(--color-borde-suave);
+  border-start-start-radius: calc(var(--radio-xl) - 1px);
+  border-start-end-radius: calc(var(--radio-xl) - 1px);
+}
+
+.app-almacen-kardex-seccion-cabecera > div:first-child {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+
+.app-almacen-kardex-seccion-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-lg);
+  font-weight: var(--peso-negrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+  letter-spacing: var(--espaciado-letras-titulos);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-kardex-seccion-descripcion {
+  max-width: 86ch;
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-kardex-seccion-cuerpo {
+  min-width: 0;
+  padding: var(--espacio-5);
+}
+
+.app-almacen-kardex-seccion-cuerpo--sin-relleno {
+  padding: 0;
+}
+
+/* El formulario se integra con la tarjeta de la sección sin duplicar bordes. */
+.app-almacen-kardex-seccion-cuerpo > .app-formulario {
+  gap: var(--espacio-5);
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.app-almacen-kardex-seccion-cuerpo > .app-formulario .app-formulario__seccion {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.app-almacen-kardex-seccion-cuerpo
+  > .app-formulario
+  .app-formulario__seccion
+  + .app-formulario__seccion {
+  padding-block-start: var(--espacio-5);
+  border-block-start: 1px solid var(--color-borde-suave);
+}
+
+.app-almacen-kardex-seccion-cuerpo
+  > .app-formulario
+  .app-formulario__seccion-encabezado {
+  display: grid;
+  gap: var(--espacio-1);
+  width: 100%;
+  max-width: 100%;
+  margin: 0 0 var(--espacio-3);
+  padding: 0;
+}
+
+.app-almacen-kardex-seccion-cuerpo
+  > .app-formulario
+  .app-formulario__seccion-encabezado
+  .app-formulario__seccion-descripcion {
+  max-width: 82ch;
+  margin: 0;
+}
+
+.app-almacen-kardex-seccion-cuerpo > .app-formulario .app-formulario__fila {
+  min-width: 0;
+}
+
+.app-almacen-kardex-seccion-cuerpo > .app-formulario .app-formulario__acciones {
+  justify-content: flex-end;
+  gap: var(--espacio-3);
+  padding-block-start: var(--espacio-1);
+}
+
+.app-almacen-kardex-seccion-cuerpo > .app-formulario .app-formulario__nota-pie {
+  max-width: 84ch;
+}
+
+.app-almacen-kardex-pagina .app-campo__obligatorio {
+  color: var(--color-error);
+  font-weight: var(--peso-negrita);
+}
+
+.app-almacen-kardex-pagina .app-campo__control[type="date"] {
+  font-variant-numeric: tabular-nums;
+}
+
+.app-almacen-kardex-pagina #error-insumo-kardex:empty,
+.app-almacen-kardex-pagina #error-lote-kardex:empty {
+  display: none;
+}
+
+.app-almacen-kardex-pagina #error-insumo-kardex:not(:empty),
+.app-almacen-kardex-pagina #error-lote-kardex:not(:empty) {
+  color: var(--color-error-texto);
+}
+
+/* ============================================================================
+   5. LISTAS BUSCABLES DE INSUMO Y LOTE
+   ----------------------------------------------------------------------------
+   listas-buscables.js genera la estructura interna. Se estiliza únicamente
+   dentro de las listas de este módulo para no afectar otros formularios.
+   ============================================================================ */
+
+.app-almacen-kardex-lista-buscable {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__wrapper {
+  position: relative;
+  min-width: 0;
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--espacio-1);
+  min-width: 0;
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--altura-control);
+  padding: var(--espacio-2) var(--espacio-3);
+  font-family: var(--fuente-base);
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto);
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-interna);
+  transition:
+    background-color var(--transicion-rapida),
+    border-color var(--transicion-rapida),
+    box-shadow var(--transicion-rapida);
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__input::placeholder {
+  color: var(--color-texto-tenue);
+  opacity: 1;
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__input:hover:not(:disabled) {
+  border-color: var(--color-borde-fuerte);
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__input:focus {
+  border-color: var(--color-primario);
+  outline: none;
+  box-shadow: var(--sombra-foco);
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: var(--altura-control);
+  min-height: var(--altura-control);
+  padding: 0 var(--espacio-2);
+  color: var(--color-texto-secundario);
+  background-color: var(--color-fondo-secundario);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  cursor: pointer;
+  transition:
+    color var(--transicion-rapida),
+    background-color var(--transicion-rapida),
+    border-color var(--transicion-rapida);
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__toggle:hover:not(:disabled) {
+  color: var(--color-primario);
+  background-color: var(--color-primario-suave);
+  border-color: var(--color-primario-borde);
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__lista {
+  position: absolute;
+  z-index: var(--z-menu);
+  inset-block-start: calc(100% + 0.2rem);
+  inset-inline: 0;
+  max-height: 20rem;
+  margin: 0;
+  padding: var(--espacio-1);
+  overflow: auto;
+  list-style: none;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-lg);
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__lista.is-hidden {
+  display: none;
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  color: var(--color-texto);
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__item:hover,
+.app-almacen-kardex-lista-buscable .app-lista-buscable__item.is-focus {
+  background-color: var(--color-fondo-secundario);
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__item.is-selected {
+  color: var(--color-primario);
+  background-color: var(--color-primario-suave);
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__titulo {
+  min-width: 0;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__codigo,
+.app-almacen-kardex-lista-buscable .app-lista-buscable__detalle {
+  min-width: 0;
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--color-texto-tenue);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__codigo {
+  font-family: var(--fuente-monoespaciada);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__vacio,
+.app-almacen-kardex-lista-buscable .app-lista-buscable__estado {
+  min-width: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__vacio {
+  text-align: center;
+}
+
+/* Estados que la lista puede aplicar durante la consulta al backend. */
+.app-almacen-kardex-lista-buscable.is-loading .app-lista-buscable__input,
+.app-almacen-kardex-lista-buscable[data-app-cargando="true"] .app-lista-buscable__input {
+  background-color: var(--color-fondo-secundario);
+  border-color: var(--color-primario-borde);
+}
+
+.app-almacen-kardex-lista-buscable.is-loading .app-lista-buscable__estado,
+.app-almacen-kardex-lista-buscable[data-app-cargando="true"] .app-lista-buscable__estado {
+  color: var(--color-info-texto);
+}
+
+.app-almacen-kardex-lista-buscable.is-error .app-lista-buscable__input,
+.app-almacen-kardex-lista-buscable[data-app-error="true"] .app-lista-buscable__input {
+  background-color: var(--color-error-fondo);
+  border-color: var(--color-error-borde);
+}
+
+.app-almacen-kardex-lista-buscable.is-error .app-lista-buscable__estado,
+.app-almacen-kardex-lista-buscable[data-app-error="true"] .app-lista-buscable__estado {
+  color: var(--color-error-texto);
+}
+
+.app-almacen-kardex-lista-buscable.is-empty .app-lista-buscable__estado,
+.app-almacen-kardex-lista-buscable[data-app-vacio="true"] .app-lista-buscable__estado {
+  color: var(--color-advertencia-texto);
+}
+
+.app-almacen-kardex-lista-buscable.is-disabled,
+.app-almacen-kardex-lista-buscable[aria-disabled="true"] {
+  opacity: 0.65;
+}
+
+.app-almacen-kardex-lista-buscable.is-disabled .app-lista-buscable__input,
+.app-almacen-kardex-lista-buscable.is-disabled .app-lista-buscable__toggle {
+  cursor: not-allowed;
+}
+
+/* ============================================================================
+   6. INFORMACIÓN DEL INSUMO Y DEL LOTE
+   ============================================================================ */
+
+.app-almacen-kardex-detalle {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+  gap: var(--espacio-3);
+  min-width: 0;
+  margin: 0;
+}
+
+.app-almacen-kardex-detalle-item {
+  min-width: 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  background-color: var(--color-fondo-secundario);
+  border: 1px solid var(--color-borde-suave);
+  border-inline-start: 3px solid var(--color-borde);
+  border-radius: var(--radio-md);
+}
+
+.app-almacen-kardex-detalle-item:nth-child(4) {
+  border-inline-start-color: var(--color-primario);
+}
+
+.app-almacen-kardex-detalle-item:nth-child(8) {
+  background-color: var(--color-exito-fondo);
+  border-inline-start-color: var(--color-exito);
+}
+
+.app-almacen-kardex-detalle-item dt {
+  margin: 0 0 var(--espacio-1);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  line-height: 1.4;
+  color: var(--color-texto-secundario);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-kardex-detalle-item dd {
+  margin: 0;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+  line-height: 1.5;
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+/* ============================================================================
+   7. LEYENDA E INDICADORES DE MOVIMIENTOS
+   ============================================================================ */
+
+.app-almacen-kardex-leyenda {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.app-almacen-kardex-leyenda .app-badge::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  background-color: currentColor;
+  border-radius: 1px;
+}
+
+.app-almacen-kardex-leyenda .app-badge:last-child::before {
+  background-color: transparent;
+  border: 2px dashed currentColor;
+}
+
+/* ============================================================================
+   8. TABLA CRONOLÓGICA, ENTRADAS, SALIDAS Y SALDOS
+   ============================================================================ */
+
+.app-almacen-kardex-tabla-marco {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  background-color: var(--color-superficie);
+  border-block-end: 1px solid var(--color-borde-suave);
+  scrollbar-color: var(--color-borde) var(--color-fondo-secundario);
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.app-almacen-kardex-tabla-marco::-webkit-scrollbar {
+  height: 0.65rem;
+}
+
+.app-almacen-kardex-tabla-marco::-webkit-scrollbar-track {
+  background-color: var(--color-fondo-secundario);
+}
+
+.app-almacen-kardex-tabla-marco::-webkit-scrollbar-thumb {
+  background-color: var(--color-borde);
+  border-radius: var(--radio-completo);
+}
+
+.app-almacen-kardex-tabla {
+  width: 100%;
+  min-width: 86rem;
+}
+
+.app-almacen-kardex-tabla .app-tabla__celda {
+  vertical-align: top;
+}
+
+.app-almacen-kardex-tabla .app-tabla__celda--encabezado {
+  vertical-align: bottom;
+  white-space: normal;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-kardex-tabla .app-tabla__celda--encabezado:nth-child(1) {
+  width: 7.5rem;
+}
+
+.app-almacen-kardex-tabla .app-tabla__celda--encabezado:nth-child(2) {
+  width: 8.5rem;
+}
+
+.app-almacen-kardex-tabla .app-tabla__celda--encabezado:nth-child(3) {
+  width: 10rem;
+}
+
+.app-almacen-kardex-tabla .app-tabla__celda--encabezado:nth-child(4) {
+  width: 9rem;
+}
+
+.app-almacen-kardex-tabla .app-tabla__celda--encabezado:nth-child(5) {
+  width: 13rem;
+}
+
+.app-almacen-kardex-tabla .app-tabla__celda--encabezado:nth-child(6) {
+  width: 8rem;
+}
+
+.app-almacen-kardex-tabla .app-tabla__celda--encabezado:nth-child(7),
+.app-almacen-kardex-tabla .app-tabla__celda--encabezado:nth-child(8) {
+  width: 7rem;
+}
+
+.app-almacen-kardex-tabla .app-tabla__celda--encabezado:nth-child(9) {
+  width: 8.5rem;
+}
+
+.app-almacen-kardex-tabla .app-tabla__celda--encabezado:nth-child(10) {
+  width: 10rem;
+}
+
+.app-almacen-kardex-tabla .app-tabla__celda--encabezado:nth-child(11) {
+  width: 14rem;
+}
+
+/* Encabezados de entrada y salida: color y trazo distinto, no solo color. */
+.app-almacen-kardex-tabla .app-almacen-kardex-columna--entrada {
+  color: var(--color-exito-texto);
+  background-color: var(--color-exito-fondo);
+  border-block-end: 3px solid var(--color-exito);
+}
+
+.app-almacen-kardex-tabla .app-almacen-kardex-columna--salida {
+  color: var(--color-advertencia-texto);
+  background-color: var(--color-advertencia-fondo);
+  border-block-end: 3px dashed var(--color-advertencia);
+}
+
+.app-almacen-kardex-tabla .app-tabla__celda--encabezado:nth-child(9) {
+  color: var(--color-info-texto);
+  background-color: var(--color-info-fondo);
+  border-block-end-color: var(--color-primario);
+}
+
+/* Fechas y referencias: lectura ordenada y cifras alineadas. */
+.app-almacen-kardex-tabla
+  .app-tabla__cuerpo
+  > .app-tabla__fila
+  > .app-tabla__celda:nth-child(1):not(.app-tabla__celda--estado),
+.app-almacen-kardex-tabla
+  .app-tabla__cuerpo
+  > .app-tabla__fila
+  > .app-tabla__celda:nth-child(2):not(.app-tabla__celda--estado) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.app-almacen-kardex-tabla
+  .app-tabla__cuerpo
+  > .app-tabla__fila
+  > .app-tabla__celda:nth-child(2):not(.app-tabla__celda--estado) {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-secundario);
+}
+
+.app-almacen-kardex-tabla
+  .app-tabla__cuerpo
+  > .app-tabla__fila
+  > .app-tabla__celda:nth-child(3):not(.app-tabla__celda--estado) {
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-xs);
+  color: var(--color-texto-secundario);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-kardex-tabla
+  .app-tabla__cuerpo
+  > .app-tabla__fila
+  > .app-tabla__celda:nth-child(5):not(.app-tabla__celda--estado),
+.app-almacen-kardex-tabla
+  .app-tabla__cuerpo
+  > .app-tabla__fila
+  > .app-tabla__celda:nth-child(10):not(.app-tabla__celda--estado),
+.app-almacen-kardex-tabla
+  .app-tabla__cuerpo
+  > .app-tabla__fila
+  > .app-tabla__celda:nth-child(11):not(.app-tabla__celda--estado) {
+  min-width: 10rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-kardex-tabla
+  .app-tabla__cuerpo
+  > .app-tabla__fila
+  > .app-tabla__celda:nth-child(6):not(.app-tabla__celda--estado) {
+  font-family: var(--fuente-monoespaciada);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+  white-space: nowrap;
+}
+
+/* Entradas: fondo tenue y borde continuo. */
+.app-almacen-kardex-tabla
+  .app-tabla__cuerpo
+  > .app-tabla__fila
+  > .app-tabla__celda:nth-child(7) {
+  font-weight: var(--peso-negrita);
+  color: var(--color-exito-texto);
+  background-color: var(--color-exito-fondo);
+  border-inline-start: 3px solid var(--color-exito);
+}
+
+/* Salidas: fondo tenue y borde discontinuo, distinto aunque se imprima en gris. */
+.app-almacen-kardex-tabla
+  .app-tabla__cuerpo
+  > .app-tabla__fila
+  > .app-tabla__celda:nth-child(8) {
+  font-weight: var(--peso-negrita);
+  color: var(--color-advertencia-texto);
+  background-color: var(--color-advertencia-fondo);
+  border-inline-start: 3px dashed var(--color-advertencia);
+}
+
+/* Saldo resultante: columna de seguimiento del lote. */
+.app-almacen-kardex-tabla
+  .app-tabla__cuerpo
+  > .app-tabla__fila
+  > .app-tabla__celda:nth-child(9) {
+  font-weight: var(--peso-negrita);
+  color: var(--color-texto);
+  background-color: var(--color-primario-suave);
+  border-inline-start: 2px solid var(--color-primario-borde);
+}
+
+.app-almacen-kardex-tabla .app-badge {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Estado vacío de la tabla, con mensaje claro y sin depender del color. */
+.app-almacen-kardex-tabla .app-tabla__celda--estado {
+  padding: 0;
+  text-align: center;
+  white-space: normal;
+  background-color: var(--color-superficie);
+}
+
+.app-almacen-kardex-tabla .app-tabla__estado-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  min-width: 0;
+  padding: var(--espacio-12) var(--espacio-5);
+  text-align: center;
+}
+
+.app-almacen-kardex-tabla .app-tabla__estado-vacio-titulo {
+  margin: 0;
+  font-size: var(--texto-lg);
+  font-weight: var(--peso-seminegrita);
+  line-height: var(--interlineado-titulos);
+  color: var(--color-texto);
+}
+
+.app-almacen-kardex-tabla .app-tabla__estado-vacio-texto {
+  max-width: 42ch;
+  margin: 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+  overflow-wrap: anywhere;
+}
+
+/* Carga de resultados sin ocultar la estructura de la tabla. */
+.app-almacen-kardex-tabla[aria-busy="true"] {
+  cursor: progress;
+}
+
+.app-almacen-kardex-tabla[aria-busy="true"] .app-tabla__cuerpo {
+  opacity: 0.55;
+}
+
+.app-almacen-kardex-tabla-desplazamiento {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-width: 0;
+  margin: 0;
+  padding: var(--espacio-2) var(--espacio-5);
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+  background-color: var(--color-superficie-alterna);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-kardex-tabla-desplazamiento > span:first-child {
+  flex: 0 0 auto;
+  font-size: var(--texto-base);
+  color: var(--color-primario);
+}
+
+/* ============================================================================
+   9. RESUMEN DE MOVIMIENTOS
+   ============================================================================ */
+
+.app-almacen-kardex-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: stretch;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.app-almacen-kardex-tarjetas > .app-card {
+  min-width: 0;
+  border-inline-start: 3px solid var(--color-borde);
+}
+
+.app-almacen-kardex-tarjetas > .app-card:nth-child(1) {
+  border-inline-start-color: var(--color-primario);
+}
+
+.app-almacen-kardex-tarjetas > .app-card:nth-child(2) {
+  border-inline-start-color: var(--color-exito);
+}
+
+.app-almacen-kardex-tarjetas > .app-card:nth-child(3) {
+  border-inline-start-style: dashed;
+  border-inline-start-color: var(--color-advertencia);
+}
+
+.app-almacen-kardex-tarjetas > .app-card:nth-child(4) {
+  border-inline-start-style: double;
+  border-inline-start-color: var(--color-primario);
+}
+
+.app-almacen-kardex-tarjetas > .app-card:nth-child(5) {
+  border-inline-start-style: dotted;
+  border-inline-start-color: var(--color-borde-fuerte);
+}
+
+.app-almacen-kardex-tarjetas .app-card__etiqueta {
+  font-size: var(--texto-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--espaciado-letras-amplio);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-kardex-tarjetas .app-card__valor {
+  font-size: clamp(1.4rem, 1.15rem + 0.7vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-kardex-nota {
+  min-width: 0;
+  margin: var(--espacio-4) 0 0;
+  padding-inline-start: var(--espacio-3);
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-tenue);
+  border-inline-start: 2px solid var(--color-borde);
+  overflow-wrap: anywhere;
+}
+
+/* ============================================================================
+   10. ESTADO DE CONSULTA, PAGINACIÓN Y NOTAS
+   ============================================================================ */
+
+.app-almacen-kardex-estado-consulta {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-width: 0;
+  margin: 0;
+  padding: var(--espacio-3) var(--espacio-5);
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto-secundario);
+  background-color: var(--color-superficie);
+  border-block-start: 1px solid var(--color-borde-suave);
+  border-inline-start: 3px solid var(--color-borde);
+  overflow-wrap: anywhere;
+}
+
+.app-almacen-kardex-estado-consulta[aria-busy="true"],
+.app-almacen-kardex-estado-consulta[data-app-estado="cargando"] {
+  color: var(--color-info-texto);
+  background-color: var(--color-info-fondo);
+  border-inline-start-color: var(--color-info);
+}
+
+.app-almacen-kardex-estado-consulta[data-app-estado="error"] {
+  color: var(--color-error-texto);
+  background-color: var(--color-error-fondo);
+  border-inline-start-color: var(--color-error);
+}
+
+.app-almacen-kardex-estado-consulta[data-app-estado="vacio"] {
+  color: var(--color-advertencia-texto);
+  background-color: var(--color-advertencia-fondo);
+  border-inline-start-color: var(--color-advertencia);
+}
+
+.app-almacen-kardex-paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-3);
+  min-width: 0;
+  padding: var(--espacio-3) var(--espacio-5);
+  background-color: var(--color-superficie-alterna);
+  border-block-start: 1px solid var(--color-borde-suave);
+}
+
+.app-almacen-kardex-paginacion:empty {
+  display: none;
+}
+
+.app-almacen-kardex-paginacion .app-paginacion {
+  width: 100%;
+}
+
+.app-almacen-kardex-pagina .app-btn[data-app-procesando="true"],
+.app-almacen-kardex-pagina .app-btn--cargando {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  box-shadow: none;
+  cursor: progress;
+  pointer-events: none;
+}
+
+.app-almacen-kardex-noscript {
+  max-width: var(--ancho-contenedor);
+  margin: var(--espacio-4) auto;
+  padding: var(--espacio-4) var(--espacio-5);
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-error-texto);
+  background-color: var(--color-error-fondo);
+  border: 1px solid var(--color-error-borde);
+  border-inline-start: 4px solid var(--color-error);
+  border-radius: var(--radio-md);
+}
+
+/* ============================================================================
+   11. ADAPTACIÓN RESPONSIVE
+   ============================================================================ */
+
+@media (min-width: 75rem) {
+  .app-almacen-kardex-tarjetas {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .app-almacen-kardex-encabezado-acciones {
+    align-items: flex-start;
+    flex-basis: 100%;
+  }
+
+  .app-almacen-kardex-acciones-grupo {
+    justify-content: flex-start;
+  }
+
+  .app-almacen-kardex-nota-acciones {
+    max-width: 56ch;
+    text-align: start;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .app-almacen-kardex-pagina,
+  .app-almacen-kardex-contenido,
+  .app-almacen-kardex-principal {
+    gap: var(--espacio-3);
+  }
+
+  .app-almacen-kardex-contenido {
+    padding: var(--espacio-3);
+  }
+
+  .app-almacen-kardex-encabezado {
+    padding: var(--espacio-4);
+    border-radius: var(--radio-lg);
+  }
+
+  .app-almacen-kardex-ambito {
+    padding: var(--espacio-3) var(--espacio-4);
+  }
+
+  .app-almacen-kardex-seccion {
+    border-radius: var(--radio-lg);
+  }
+
+  .app-almacen-kardex-seccion-cabecera,
+  .app-almacen-kardex-seccion-cuerpo {
+    padding: var(--espacio-4);
+  }
+
+  .app-almacen-kardex-seccion-cuerpo--sin-relleno {
+    padding: 0;
+  }
+
+  .app-almacen-kardex-seccion-cabecera {
+    border-start-start-radius: calc(var(--radio-lg) - 1px);
+    border-start-end-radius: calc(var(--radio-lg) - 1px);
+  }
+
+  .app-almacen-kardex-seccion-cuerpo > .app-formulario .app-formulario__acciones {
+    justify-content: stretch;
+  }
+
+  .app-almacen-kardex-seccion-cuerpo
+    > .app-formulario
+    .app-formulario__acciones
+    > .app-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .app-almacen-kardex-tabla {
+    min-width: 78rem;
+  }
+
+  .app-almacen-kardex-tabla .app-tabla__estado-vacio {
+    padding: var(--espacio-8) var(--espacio-4);
+  }
+
+  .app-almacen-kardex-tabla-desplazamiento,
+  .app-almacen-kardex-estado-consulta,
+  .app-almacen-kardex-paginacion {
+    padding-inline: var(--espacio-4);
+  }
+
+  .app-almacen-kardex-paginacion {
+    justify-content: center;
+  }
+
+  .app-almacen-kardex-paginacion .app-paginacion__info {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (max-width: 35.99rem) {
+  .app-almacen-kardex-encabezado-acciones,
+  .app-almacen-kardex-acciones-grupo {
+    width: 100%;
+  }
+
+  .app-almacen-kardex-acciones-grupo .app-btn {
+    flex: 1 1 100%;
+  }
+
+  .app-almacen-kardex-ruta {
+    width: 100%;
+  }
+
+  .app-almacen-kardex-ambito {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-almacen-kardex-tabla {
+    min-width: 74rem;
+  }
+
+  .app-almacen-kardex-tarjetas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-almacen-kardex-leyenda {
+    width: 100%;
+  }
+}
+
+/* ============================================================================
+   12. ACCESIBILIDAD, CONTRASTE, MOVIMIENTO REDUCIDO E IMPRESIÓN
+   ============================================================================ */
+
+.app-almacen-kardex-tabla-marco:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--desplazamiento-foco);
+}
+
+.app-almacen-kardex-lista-buscable .app-lista-buscable__input:focus-visible,
+.app-almacen-kardex-lista-buscable .app-lista-buscable__toggle:focus-visible,
+.app-almacen-kardex-lista-buscable .app-lista-buscable__lista:focus-visible,
+.app-almacen-kardex-lista-buscable .app-lista-buscable__item:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--desplazamiento-foco);
+}
+
+.app-almacen-kardex-pagina
+  :is(.app-btn, .app-campo__control, .app-lista-buscable__input):disabled,
+.app-almacen-kardex-pagina
+  :is(.app-btn, .app-campo__control, .app-lista-buscable__input)[aria-disabled="true"] {
+  color: var(--color-deshabilitado-texto);
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: var(--color-deshabilitado-borde);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+@media (prefers-contrast: more) {
+  .app-almacen-kardex-encabezado,
+  .app-almacen-kardex-seccion,
+  .app-almacen-kardex-detalle-item,
+  .app-almacen-kardex-tabla-marco,
+  .app-almacen-kardex-lista-buscable .app-lista-buscable__input,
+  .app-almacen-kardex-lista-buscable .app-lista-buscable__toggle,
+  .app-almacen-kardex-lista-buscable .app-lista-buscable__lista {
+    border-color: var(--color-borde-fuerte);
+  }
+
+  .app-almacen-kardex-tabla
+    .app-tabla__cuerpo
+    > .app-tabla__fila
+    > .app-tabla__celda:nth-child(7),
+  .app-almacen-kardex-tabla
+    .app-tabla__cuerpo
+    > .app-tabla__fila
+    > .app-tabla__celda:nth-child(8) {
+    border-inline-start-width: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-almacen-kardex-pagina *,
+  .app-almacen-kardex-pagina *::before,
+  .app-almacen-kardex-pagina *::after {
+    scroll-behavior: auto !important;
+    animation-duration: var(--duracion-instantanea) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--duracion-instantanea) !important;
+  }
+}
+
+@media print {
+  .app-almacen-kardex-pagina {
+    background-color: #ffffff;
+  }
+
+  .app-almacen-kardex-contenido {
+    max-width: none;
+    padding: 0;
+  }
+
+  .app-almacen-kardex-encabezado,
+  .app-almacen-kardex-seccion {
+    box-shadow: none;
+    border-color: #999999;
+  }
+
+  .app-almacen-kardex-encabezado-acciones,
+  .app-almacen-kardex-ambito,
+  .app-almacen-kardex-mensajes,
+  .app-almacen-kardex-tabla-desplazamiento,
+  .app-almacen-kardex-paginacion,
+  .app-almacen-kardex-nota {
+    display: none !important;
+  }
+
+  .app-almacen-kardex-tabla-marco {
+    overflow: visible;
+    border: 0;
+  }
+
+  .app-almacen-kardex-tabla {
+    min-width: 0;
+    width: 100%;
+    font-size: 9pt;
+  }
+
+  .app-almacen-kardex-tabla .app-tabla__celda {
+    padding: 4pt;
+  }
+
+  .app-almacen-kardex-tabla .app-tabla__celda--encabezado {
+    background-color: #ffffff;
+    color: #000000;
+  }
+
+  .app-almacen-kardex-tabla
+    .app-tabla__cuerpo
+    > .app-tabla__fila
+    > .app-tabla__celda:nth-child(7),
+  .app-almacen-kardex-tabla
+    .app-tabla__cuerpo
+    > .app-tabla__fila
+    > .app-tabla__celda:nth-child(8),
+  .app-almacen-kardex-tabla
+    .app-tabla__cuerpo
+    > .app-tabla__fila
+    > .app-tabla__celda:nth-child(9) {
+    background-color: #ffffff;
+  }
+
+  .app-almacen-kardex-tarjetas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
