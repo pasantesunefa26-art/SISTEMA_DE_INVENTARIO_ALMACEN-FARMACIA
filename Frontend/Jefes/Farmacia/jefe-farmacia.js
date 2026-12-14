@@ -207,7 +207,7 @@ async function validarAccesoJefeFarmacia() {
     establecerUsuarioEnPantalla(usuario);
     return true;
   } catch (error) {
-    const destino = controlSesion.DEFAULT_ROUTES?.login || '/Frontend/Login/index.html';
+    const destino = controlSesion.DEFAULT_ROUTES?.login || '/Frontend/Login/login.html';
     window.location.assign(destino);
     return false;
   }
@@ -510,7 +510,7 @@ function enlazarEventos() {
       if (typeof controlSesion.cerrarSesionServidor === 'function') {
         await controlSesion.cerrarSesionServidor();
       }
-      const destino = controlSesion.DEFAULT_ROUTES?.login || '/Frontend/Login/index.html';
+      const destino = controlSesion.DEFAULT_ROUTES?.login || '/Frontend/Login/login.html';
       window.location.assign(destino);
     });
   }

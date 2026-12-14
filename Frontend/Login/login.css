@@ -13,7 +13,7 @@
   --app-login-error: var(--color-error, #dc3545);
   --app-login-radius: 18px;
   --app-login-radius-sm: 12px;
-  --app-login-gap: 1.25rem;
+  --app-login-gap: 1rem;
 }
 
 body.app-login-page {
@@ -26,7 +26,7 @@ body.app-login-page {
     linear-gradient(135deg, rgba(11, 94, 215, 0.06), rgba(10, 63, 140, 0.02)),
     var(--app-login-bg);
   color: var(--app-login-text);
-  font-family: inherit;
+  font-family: var(--fuente-base, system-ui, sans-serif);
 }
 
 .app-login-page * {
@@ -40,7 +40,7 @@ body.app-login-page {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 2rem 1rem 1rem;
+  padding: 0.75rem 1rem 0.5rem;
 }
 
 .login-panel {
@@ -49,7 +49,7 @@ body.app-login-page {
   border: 1px solid var(--app-login-line);
   border-radius: var(--app-login-radius);
   box-shadow: var(--app-login-shadow);
-  padding: 2rem 1.5rem 1.5rem;
+  padding: 1.5rem 1.25rem 1.25rem;
 }
 
 .login-header {
@@ -57,13 +57,13 @@ body.app-login-page {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 1rem;
-  margin-bottom: 1.75rem;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
 }
 
 .login-logo {
-  width: 72px;
-  height: 72px;
+  width: 56px;
+  height: 56px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -145,7 +145,7 @@ body.app-login-page {
 
 .login-field input {
   width: 100%;
-  min-height: 48px;
+  min-height: 46px;
   padding: 0.8rem 0.95rem;
   border: 1px solid var(--app-login-line);
   border-radius: var(--app-login-radius-sm);
@@ -216,7 +216,7 @@ body.app-login-page {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
+  min-height: 46px;
   padding: 0.8rem 1rem;
   border-radius: 12px;
   border: 1px solid transparent;
@@ -272,7 +272,7 @@ body.app-login-page {
 }
 
 .estado-carga {
-  min-height: 1.2rem;
+  min-height: 0;
   font-size: 0.87rem;
   color: var(--app-login-primary);
   font-weight: 600;
@@ -365,6 +365,31 @@ body.app-login-page {
 
   .login-actions {
     gap: 0.7rem;
+  }
+}
+
+@media (max-height: 720px) {
+  .login-shell {
+    padding-block: 0.25rem;
+  }
+
+  .login-panel {
+    padding-block: 1.2rem 1rem;
+  }
+
+  .login-header {
+    gap: 0.4rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .login-logo {
+    width: 48px;
+    height: 48px;
+  }
+
+  .login-form,
+  .seccion-segundo-factor {
+    gap: 0.8rem;
   }
 }
 

@@ -57,7 +57,7 @@ const MODULO_CONEXION = '../../../conexiones/frontend/farmacia.conexion.js';
  * despliegue y de los permisos validados por backend.
  */
 const RUTAS = Object.freeze({
-  login: controlSesion.DEFAULT_ROUTES?.login || '/Frontend/Login/index.html',
+  login: controlSesion.DEFAULT_ROUTES?.login || '/Frontend/Login/login.html',
   mayor: '/Frontend/Farmacia/Inventario_Mayor/',
   transferencias: '/Frontend/Farmacia/Transferencias/',
   kardex: '/Frontend/Farmacia/Kardex/',
