@@ -214,7 +214,7 @@ async function validarAccesoJefeAlmacen() {
     return true;
   } catch (error) {
     console.error('Acceso no autorizado o sesión vencida:', error);
-    const destino = controlSesion.DEFAULT_ROUTES?.login || '/Frontend/Login/index.html';
+    const destino = controlSesion.DEFAULT_ROUTES?.login || '/Frontend/Login/login.html';
     window.location.assign(destino);
     return false;
   }
@@ -679,7 +679,7 @@ function enlazarEventos() {
           console.warn('No se pudo cerrar la sesión del servidor, se continuará con la redirección visual.', error);
         }
       }
-      const destino = controlSesion.DEFAULT_ROUTES?.login || '/Frontend/Login/index.html';
+      const destino = controlSesion.DEFAULT_ROUTES?.login || '/Frontend/Login/login.html';
       window.location.assign(destino);
     });
   }

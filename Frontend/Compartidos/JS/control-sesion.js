@@ -39,7 +39,7 @@ const DEPARTAMENTOS = Object.freeze({
 });
 
 const DEFAULT_ROUTES = Object.freeze({
-  login: '/Frontend/Login/index.html',
+  login: '/Frontend/Login/login.html',
   superadmin: '/Frontend/SuperAdmin/index.html',
   farmacia: '/Frontend/Farmacia/index.html',
   jefesFarmacia: '/Frontend/Jefes/Farmacia/index.html',

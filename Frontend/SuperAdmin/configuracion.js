@@ -225,7 +225,7 @@ async function validarAccesoSuperAdmin() {
     state.accesoValidado = true;
     return true;
   } catch {
-    const destino = controlSesion.DEFAULT_ROUTES?.login || '/Frontend/Login/index.html';
+    const destino = controlSesion.DEFAULT_ROUTES?.login || '/Frontend/Login/login.html';
     window.location.assign(destino);
     return false;
   }
